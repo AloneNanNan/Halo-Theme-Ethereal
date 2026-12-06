@@ -259,7 +259,7 @@ spec:
               name: logoDark
               label: 深色模式 Logo
               value: ""
-              help: "深色模式下替换菜单栏 Logo，留空沿用上面的 Logo"
+              help: "深色模式下替换菜单栏 Logo，需先配置上方 Logo，留空则沿用上方 Logo"
             - $formkit: number
               name: logoHeight
               label: Logo 高度
@@ -267,7 +267,8 @@ spec:
               min: 20
               max: 52
               step: 1
-              help: "菜单栏 Logo 的显示高度（20~52 px，默认 28），宽度等比缩放"
+              validation: "min:20|max:52"
+              help: "菜单栏 Logo 的显示高度（20~52 px），宽度等比缩放；移动端抽屉菜单头部不跟随"
             - $formkit: switch
               name: showTitle
               id: mobileMenu_showTitle
