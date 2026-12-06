@@ -87,10 +87,10 @@ import PageHeader from "../components/control/PageHeader.astro";
       </div>
 
       <!-- 收款码（插件「收款设置」，两张卡满宽双列、只配一种时降级单卡居中；
-           底色统一取 --card-bg（深浅自适应、与父卡一致），卡片不做悬浮反馈
-           （大卡不叠主色，分档见 AGENTS「卡片悬浮语言」）；仅二维码白盒恒为白色
-           保证识别（.reward-qr-box），文字用 text-90 / text-50 跟进。
-           底侧内边距比顶侧大 4px（pt-4 + pb-5），抵消标题行高） -->
+           子卡不写底色、透出父卡表面——父卡本就是同一底色，写死 --card-bg 会在
+           父卡磨砂透明时留下实心白块。卡片不做悬浮反馈（大卡不叠主色，分档见
+           AGENTS「卡片悬浮语言」）；仅二维码白盒恒为白色保证识别（.reward-qr-box），
+           文字用 text-90 / text-50 跟进；底侧内边距比顶侧大 4px 以抵消标题行高） -->
       <div
         th:if="${hasQr}"
         class="grid grid-cols-1 gap-4"
@@ -98,7 +98,7 @@ import PageHeader from "../components/control/PageHeader.astro";
       >
         <div
           th:if="${!#strings.isEmpty(reward?.wechatQr)}"
-          class="flex flex-col items-center gap-3 rounded-xl border border-(--primary)/18 bg-(--card-bg) px-4 pt-4 pb-5"
+          class="flex flex-col items-center gap-3 rounded-xl border border-(--primary)/18 px-4 pt-4 pb-5"
         >
           <!-- 标题：图标 text-2xl + 标题 text-xl font-semibold。
                文字色用 text-90 随深浅色切换；图标沿用模态框的主题色 text-(--primary) -->
@@ -125,7 +125,7 @@ import PageHeader from "../components/control/PageHeader.astro";
         </div>
         <div
           th:if="${!#strings.isEmpty(reward?.alipayQr)}"
-          class="flex flex-col items-center gap-3 rounded-xl border border-(--primary)/18 bg-(--card-bg) px-4 pt-4 pb-5"
+          class="flex flex-col items-center gap-3 rounded-xl border border-(--primary)/18 px-4 pt-4 pb-5"
         >
           <div class="flex items-center gap-3 text-90">
             <span class="icon-[fa6-brands--alipay] text-2xl text-(--primary)"></span>
@@ -151,13 +151,14 @@ import PageHeader from "../components/control/PageHeader.astro";
       </div>
 
       <!-- 爱发电入口（插件「爱发电 → 爱发电主页」，未启用时不渲染）：横向条目卡，
-           置于收款码下方；小条目可叠主色淡底，走 card-hover-lift 统一悬浮 -->
+           置于收款码下方，底色随父卡（原因见上）；小条目可叠主色淡底，
+           走 card-hover-lift 统一悬浮 -->
       <a
         th:if="${hasAfdian}"
         th:href="${reward.afdianPageUrl}"
         target="_blank"
         rel="noopener noreferrer"
-        class="card-hover-lift modal-entry-card mt-4 flex items-center gap-3 rounded-xl border border-(--primary)/18 bg-(--card-bg) px-4 py-3 hover:border-(--primary)/40"
+        class="card-hover-lift modal-entry-card mt-4 flex items-center gap-3 rounded-xl border border-(--primary)/18 px-4 py-3 hover:border-(--primary)/40"
       >
         <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-(--primary)/10 text-(--primary)">
           <span class="icon-[fa6-solid--heart] text-[0.95rem]"></span>
