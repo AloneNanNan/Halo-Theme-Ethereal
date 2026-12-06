@@ -7,6 +7,14 @@ import PageHeader from "../components/control/PageHeader.astro";
   title="|#{page.categories.title} - ${site.title}|"
   description="#{page.categories.description(${site.title})}"
 >
+  <Fragment slot="head">
+    <!-- 归档页 canonical（开关见「杂项设置 → SEO 设置」）；og 标签由 Layout.astro 统一输出 -->
+    <link
+      rel="canonical"
+      th:href="@{${site.url + site.routes.categoriesUri}}"
+      th:if="${theme.config?.misc?.seo?.enable_metadata != false}"
+    />
+  </Fragment>
   <!-- 页面 <title> 由 Layout.astro 统一输出，此处不再重复定义 -->
   <!-- 头部卡：新版页头（modern，含图标水印）+ 内容卡分离 -->
   <div class="card-base page-head-card onload-animation mb-4">

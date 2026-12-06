@@ -93,7 +93,7 @@ const basePath = import.meta.env.BASE_URL.replace(/\/+$/, "");
       </div>
 
       <div class="onload-animation">
-        <PostMeta class="mb-5" />
+        <PostMeta class="mb-5" showAuthor />
         <div
           th:if="${not #strings.isEmpty(post.spec.cover) and theme.config?.post?.contentDisplay?.showCover != false}"
           id="post-cover"
@@ -253,17 +253,18 @@ const basePath = import.meta.env.BASE_URL.replace(/\/+$/, "");
           https://example.com/post
         </a>
         <div class="mt-2 flex flex-wrap gap-6">
-          <div>
+          <div th:if="${post.owner != null and not #strings.isEmpty(post.owner.displayName)}">
             <div
               class="text-sm text-black/50 transition dark:text-white/50"
               th:text="#{common.author}"
             >
               作者
             </div>
-            <div
-              class="line-clamp-2 text-black/75 transition dark:text-white/75"
+            <a
+              th:href="@{${post.owner.permalink}}"
               th:text="${post.owner.displayName}"
-            ></div>
+              class="line-clamp-2 text-black/75 transition hover:text-(--primary) dark:text-white/75"
+            ></a>
           </div>
           <div>
             <div

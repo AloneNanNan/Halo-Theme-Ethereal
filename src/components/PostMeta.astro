@@ -4,12 +4,15 @@ interface Props {
   hideTagsForMobile?: boolean;
   hideUpdateDate?: boolean;
   hideDate?: boolean;
+  /** 仅文章页头部使用：在元数据中展示可点击的作者名，列表卡片不传 */
+  showAuthor?: boolean;
 }
 
 const {
   hideTagsForMobile = false,
   hideUpdateDate = false,
   hideDate = false,
+  showAuthor = false,
 } = Astro.props;
 const className = Astro.props.class;
 ---
@@ -31,6 +34,24 @@ const className = Astro.props.class;
       Pinned
     </span>
   </div>
+
+  {showAuthor && (
+    <div
+      class="flex items-center"
+      th:if="${post.owner != null and not #strings.isEmpty(post.owner.displayName)}"
+    >
+      <div class="meta-icon">
+        <span class="icon-[material-symbols--person-outline-rounded] text-xl"></span>
+      </div>
+      <a
+        th:href="@{${post.owner.permalink}}"
+        class="link-lg whitespace-nowrap text-sm font-medium text-50 transition hover:text-(--primary) active:scale-95 dark:hover:text-(--primary)"
+        th:text="${post.owner.displayName}"
+      >
+        Author
+      </a>
+    </div>
+  )}
 
   <div class="flex items-center" hidden={hideDate}>
     <div class="meta-icon">

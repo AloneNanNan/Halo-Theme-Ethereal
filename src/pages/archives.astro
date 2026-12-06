@@ -29,6 +29,14 @@ const yearCountThWith = `postCount=\${#aggregates.sum(archive.months.![posts.siz
   title="|#{page.archives.title} - ${site.title}|"
   description="#{page.archives.description(${site.title})}"
 >
+  <Fragment slot="head">
+    <!-- 归档页 canonical（开关见「杂项设置 → SEO 设置」）；og 标签由 Layout.astro 统一输出 -->
+    <link
+      rel="canonical"
+      th:href="@{${site.url + site.routes.archivesUri}}"
+      th:if="${theme.config?.misc?.seo?.enable_metadata != false}"
+    />
+  </Fragment>
   <!-- 页面 <title> 由 Layout.astro 统一输出，此处不再重复定义 -->
   <div th:remove="tag" th:with={topWith}>
     <!-- 头部卡：新版页头（modern，含图标水印）+ 胶囊池分组——氛围渐变由
