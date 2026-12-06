@@ -291,7 +291,8 @@ if (!window.__navbarPanelToggleBound) {
 })();
 
 // 导航栏「顶部透明、下滑玻璃」：滚动超过阈值给 <html> 挂 .navbar-scrolled（样式只在
-// 「全屏 + 首页 + 高级材质」下生效）。rAF 节流；换页过渡期间保持现状，避免背景闪烁。
+// 「全屏 + 首页」下生效，高级材质开启/关闭各有一套）。rAF 节流；换页过渡期间保持现状，
+// 避免背景闪烁。
 if (!window.__navbarScrollGlassBound) {
   window.__navbarScrollGlassBound = true;
 

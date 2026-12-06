@@ -1170,11 +1170,13 @@
     border-bottom: 1px solid rgb(255 255 255 / 0.08);
   }
 
-  /* 全屏模式首页：导航栏「顶部透明、下滑玻璃」——顶部（无 .navbar-scrolled）背景/模糊/
-     投影/描边归零、壁纸完整露出；滚动 > 50px 后恢复玻璃底。仅「全屏 + 首页 + 高级材质」
-     生效；过渡时长与卡片磨砂同源（--dur-banner）。 */
+  /* 全屏模式导航栏过渡：磨砂态与纯色态共用一条，两处各写一份容易改漏一侧、重现
+     「只有一个方向有渐变」的不对称。恒声明且不能绑定 body.is-home——换页时 is-home 在
+     content:replace 先切换，离开首页那一侧会立刻退回 transition:none、底色瞬间跳变；
+     值不变时过渡无副作用。时长与卡片磨砂同源（--dur-banner）。 */
+  html[data-banner-display="fullscreen"] body.navbar-blur-enabled .navbar-blur,
   html[data-banner-display="fullscreen"]
-    body.is-home.navbar-blur-enabled
+    body:not(.navbar-blur-enabled)
     .navbar-blur {
     transition:
       background-color var(--dur-banner, 700ms)
@@ -1189,6 +1191,9 @@
         var(--default-transition-timing-function, cubic-bezier(0.4, 0, 0.2, 1)) !important;
   }
 
+  /* 磨砂态：全屏 + 首页 + 高级材质，顶部（无 .navbar-scrolled）背景/模糊/投影/描边
+     归零、壁纸完整露出，滚动超过阈值后恢复玻璃底（阈值见 navbar.ts 的
+     NAVBAR_SCROLL_THRESHOLD，勿在此写死） */
   html[data-banner-display="fullscreen"]:not(.navbar-scrolled)
     body.is-home.navbar-blur-enabled
     .navbar-blur {
@@ -1212,11 +1217,22 @@
     background-color: var(--card-bg) !important;
   }
 
+  /* 纯色态（高级材质关闭，全屏 + 首页）：同一套逻辑——顶部透明、下滑恢复纯色卡片底，
+     否则纯色背景会从首屏就盖住壁纸。过渡见上方共用声明；投影与描边一并归零：
+     透明底上底部残留的 1px 边框会成一条突兀横线 */
+  html[data-banner-display="fullscreen"]:not(.navbar-scrolled)
+    body.is-home:not(.navbar-blur-enabled)
+    .navbar-blur {
+    background-color: transparent !important;
+    box-shadow: none !important;
+    border-color: transparent !important;
+  }
+
   /* 卡片边框和阴影（样式开关）：导航栏仅在「高级材质关闭」的纯色卡片形态下
-     加边框（navbar-blur 恒挂载，磨砂态见上方，不叠加）。全屏首页「顶部透明」
-     态只存在于高级材质开启时（与本条 :not(.navbar-blur-enabled) 互斥），无需
-     额外防闪现；#navbar 的两层 .navbar-blur（延伸层 + 主层）同时命中，延伸层
-     位于视口上方负区域、常态不可见，两层相接处边框重合为一条线 */
+     加边框（navbar-blur 恒挂载，磨砂态见上方，不叠加）。全屏首页顶部透明态在
+     高级材质开启/关闭两种形态下都存在，本条命中的边框与投影由上方「透明」规则
+     以更高 specificity 压掉；#navbar 的两层 .navbar-blur（延伸层 + 主层）同时命中，
+     延伸层位于视口上方负区域、常态不可见，两层相接处边框重合为一条线 */
   body.card-border-enabled:not(.navbar-blur-enabled) .navbar-blur {
     border: 1px solid var(--line-divider);
     box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
