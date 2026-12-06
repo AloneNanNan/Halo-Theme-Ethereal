@@ -116,7 +116,11 @@ if (!window.__navbarPanelToggleBound) {
         // 跳过占位链接（#、纯锚点）与空链接
         if (href !== "#" && href.charAt(0) !== "#") {
           try {
-            match = new URL(href, window.location.origin).pathname === path;
+            var url = new URL(href, window.location.origin);
+            // 必须连 origin 一起比：只比 pathname 时，与当前页 path 相同的外链
+            // （首页 / 最典型）会误高亮
+            match =
+              url.origin === window.location.origin && url.pathname === path;
           } catch (e) {
             match = false;
           }
@@ -161,8 +165,26 @@ if (!window.__navbarPanelToggleBound) {
         if (submenuId) toggleSubmenu(toggleBtn, submenuId);
         return;
       }
-      // 手风琴模式：点击面板内链接后关闭面板
-      if (e.target && e.target.closest("#nav-menu-panel a")) {
+      // 手风琴模式：点击面板内链接后关闭面板。占位链接（#）且本行有子菜单时，
+      // 整行兼作展开器——拦下默认跳转改切子菜单、面板保持打开（箭头按钮之外
+      // 的点击区域也生效）；真实链接不拦，照旧关闭面板并跳转
+      var panelLink =
+        e.target && e.target.closest
+          ? e.target.closest("#nav-menu-panel a")
+          : null;
+      if (panelLink) {
+        if (panelLink.getAttribute("href") === "#") {
+          var linkRow = panelLink.parentElement;
+          var rowToggle = linkRow
+            ? linkRow.querySelector(".submenu-toggle")
+            : null;
+          if (rowToggle) {
+            e.preventDefault();
+            var rowSubmenuId = rowToggle.getAttribute("data-submenu-id");
+            if (rowSubmenuId) toggleSubmenu(rowToggle, rowSubmenuId);
+            return;
+          }
+        }
         toggleAccordionPanel(false);
         return;
       }

@@ -247,6 +247,10 @@ widget.sticky == false and widgets.subList(0, widgetStat.index).?[#this.sticky =
 - 上浮 + 主题色阴影由 `.card-hover-lift` 与后台「卡片悬浮效果」开关统一控制，不要各自另写。
 - **过渡时长统一**：唯一取值是 `--card-hover-duration`（`variables.css`，300ms）。`.card-hover-lift` 在 `components.css` 的非分层段统一兜底（原因见该处注释）；关于页卡、页脚友链、状态弹窗、打赏模态框直接引用该变量，勿写死 `0.3s`。
 
+### 6.9 移动端菜单的 `#` 占位项
+
+`href` 填 `#` 的菜单项只作分组标题、不承担跳转。三处依赖该约定：`navbar.ts` 手风琴样式下该行兼作子菜单展开器、`NavMenuPanel.astro` 抽屉样式下不渲染该父项、`navbar.ts` 抽屉高亮跳过占位链接——改约定（如再支持 `javascript:;`）须三处同步。
+
 ## 7. 常见坑（务必注意）
 
 **构建与产物**

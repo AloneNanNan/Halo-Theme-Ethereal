@@ -43,19 +43,23 @@ import SiteLogo from "../SiteLogo.astro";
     </div>
 
     <!-- 菜单内容：一级菜单为一组，组间分割线分隔；组内平铺（一级自身 + 子项）。
-         一级链接恒渲染；子项用 th:each（无子项时为空集合不渲染，天然平铺） -->
+         一级链接仅在填了真实地址时渲染——占位链接（#）只作分组标题，渲染出来
+         点了没反应又多占一行；子项用 th:each（无子项时为空集合不渲染，天然平铺） -->
     <div class="nav-drawer-body px-2 pb-4">
       <div class="contents" th:if="${menu != null}">
         <div
           th:each="menuItem, itemStat : ${menu.menuItems}"
-          th:with="menuIcon = ${#annotations.get(menuItem, 'icon')}"
+          th:with="menuIcon = ${#annotations.get(menuItem, 'icon')},
+            hasParentLink = ${menuItem.status.href != '#'},
+            hasChildren = ${menuItem.children != null && !menuItem.children.isEmpty()}"
         >
-          <!-- 组间分割线（除第一组外） -->
+          <!-- 组间分割线（除第一组外）；该组无可渲染条目时一并隐藏（见上） -->
           <div
-            th:unless="${itemStat.index == 0}"
+            th:unless="${itemStat.index == 0 or (!hasParentLink and !hasChildren)}"
             class="nav-drawer-divider my-2 border-t border-black/10 dark:border-white/10"
           ></div>
           <a
+            th:if="${hasParentLink}"
             th:href="@{${menuItem.status.href}}"
             th:target="${menuItem.spec.target?.value}"
             class="nav-drawer-link"
