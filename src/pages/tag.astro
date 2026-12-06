@@ -1,6 +1,6 @@
 ---
 import PostList from "../components/PostList.astro";
-import TaxonomyHeader from "../components/control/TaxonomyHeader.astro";
+import PageHeader from "../components/control/PageHeader.astro";
 import MainGridLayout from "../layouts/MainGridLayout.astro";
 ---
 
@@ -17,11 +17,23 @@ import MainGridLayout from "../layouts/MainGridLayout.astro";
     />
   </Fragment>
   <!-- 页面 <title> 由 Layout.astro 统一输出，此处不再重复定义 -->
-  <TaxonomyHeader
-    labelExpr="#{page.tags.title}"
-    label="标签"
-    titleExpr="${tag.spec.displayName}"
-    title="Tag"
-  />
+  <!-- 头部卡：新版页头（modern，含图标水印）；标签无简介字段，只展示文章数 -->
+  <div class="card-base page-head-card onload-animation mb-4">
+    <PageHeader
+      containerClass=""
+      titleExpr="${tag.spec.displayName}"
+      title="标签"
+      iconClass="icon-[mingcute--hashtag-fill]"
+      eyebrow="TAG"
+      stats={[
+        {
+          valueExpr: "${posts.total}",
+          value: "0",
+          labelExpr: "#{common.stat.posts}",
+          label: "文章",
+        },
+      ]}
+    />
+  </div>
   <PostList />
 </MainGridLayout>

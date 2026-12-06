@@ -1,10 +1,11 @@
 ---
-// 分组页页头统一组件（眉题 + 标题 + 已筛选钮 + 统计片 + 右侧 slot），容器自带内边距
-// （样式见 components.css 的 .page-head-modern，页面头部卡不再包 px/py）。
+// 页头统一组件（分组页与分类 / 标签 / 作者详情页共用：眉题 + 标题 + 简介 + 已筛选钮 +
+// 统计片 + 右侧 slot），容器自带内边距（样式见 components.css 的 .page-head-modern）。
 //
 // 约定（Thymeleaf 表达式字符串传 props，与 FilterTab 一致）：
 // - titleExpr / filteredExpr / filteredClearExpr 传完整表达式（含 ${} 或 #{}）；
 //   titleExpr 缺省时 h1 改由默认 slot 渲染。
+// - descriptionExpr 供术语页简介（分类描述 / 作者简介），只认 `${...}`，为空整行不渲染。
 // - iconClass 只传 icon-[...] 名字面量（尾缀扫描生成图标规则，勿运行时拼接）。
 // - filteredExpr 缺省则清除钮不渲染（wishes 为客户端筛选、无 URL 参数）。
 // - 右侧按钮 / 徽章放 slot="right"；stats 的 valueExpr 传数值、labelExpr 传词条，
@@ -23,6 +24,8 @@ interface Props {
   containerClass: string;
   titleExpr?: string;
   title?: string;
+  descriptionExpr?: string;
+  description?: string;
   iconClass: string;
   /** 英文大写眉题：静态设计词（如 ARCHIVES / MOMENTS），不走 i18n */
   eyebrow?: string;
@@ -36,12 +39,17 @@ const {
   containerClass,
   titleExpr,
   title = "",
+  descriptionExpr,
+  description = "",
   iconClass,
   eyebrow,
   filteredExpr,
   filteredClearExpr,
   stats,
 } = Astro.props;
+
+// th:if 里要裸表达式：剥掉 ${...} 外壳再交给 #strings.isEmpty
+const inner = (expr: string) => expr.replace(/^\$\{/, "").replace(/\}$/, "");
 
 // 右侧区（已筛选钮 + 统计片 + 动作槽）是否有内容渲染：都没有时整个右区不输出
 const hasRight = Astro.slots.has("right");
@@ -90,5 +98,15 @@ const hasRight = Astro.slots.has("right");
       </div>
     ) : null}
   </div>
+  <!-- 简介必须在标题行之外：留在左列会把统计片顶到简介底部，与标题错位 -->
+  {descriptionExpr && (
+    <p
+      class="mt-2.5 max-w-[46rem] text-sm leading-relaxed text-75"
+      th:if={`\${not #strings.isEmpty(${inner(descriptionExpr)})}`}
+      th:text={descriptionExpr}
+    >
+      {description}
+    </p>
+  )}
   <span class={`ph-watermark ${iconClass}`} aria-hidden="true"></span>
 </div>

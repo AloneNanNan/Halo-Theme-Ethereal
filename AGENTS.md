@@ -223,9 +223,9 @@ widget.sticky == false and widgets.subList(0, widgetStat.index).?[#this.sticky =
 `src/components/control/` 下的 `FilterTab.astro` / `FilterTabs.astro` / `PageHeader.astro` 把 Thymeleaf 表达式当**字符串 prop** 传，务必遵守（否则只在 Halo 渲染期才暴露错误）：
 
 - `activeExpr` / `allActiveExpr` 传**裸布尔表达式**（无 `${}`，如 `#lists.contains(param.group, group.spec.displayName)`）；组件会把它注入 `th:classappend` 的三元追加激活类。
-- 其余表达式 prop（`hrefExpr` / `labelExpr` / `countExpr` / `showIfExpr` / `withExpr` / `countShowIfExpr` / `subExpr` / `titleExpr` / `filteredExpr` / `sepShowIfExpr` 及 `all*` 系列）传**完整表达式**（含 `${}` 或 `#{}`）。
+- 其余表达式 prop（`hrefExpr` / `labelExpr` / `countExpr` / `showIfExpr` / `withExpr` / `countShowIfExpr` / `subExpr` / `titleExpr` / `descriptionExpr` / `filteredExpr` / `sepShowIfExpr` 及 `all*` 系列）传**完整表达式**（含 `${}` 或 `#{}`）。
 - 动态 tab 列表用 `<div class="contents" th:each=...>` 包裹（组件标签上的 `th:each` 不会转发到根元素）。
-- `iconClass` 只传 `icon-[...]` 名字面量，组件统一追加 `text-base text-(--primary)`；图标名必须留在页面源码（内容扫描才能生成图标规则），勿用 `icon-[${name}]` 动态拼接。
+- `iconClass` 只传 `icon-[...]` 名字面量：同一份名字既作眉题行内图标（组件补 `text-[0.9rem]`，颜色随眉题行）又作右下角水印；图标名必须留在页面源码（内容扫描才能生成图标规则），勿用 `icon-[${name}]` 动态拼接。
 - **沉默 footgun**：把字面量误当表达式传（或漏写 `${}`）时 `astro build` 不报错，只在 Halo 服务端渲染时抛 Thymeleaf 解析异常。改这些组件前先读懂对应 `.astro` 文件顶部的传参注释。
 - `WidgetSwitch.astro` 不吃表达式 prop：片段内固定用参数 `widget`（引用处传 `${widget}`），自定义 HTML 条目取 `${widget.html}`。
 
