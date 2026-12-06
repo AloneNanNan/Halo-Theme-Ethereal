@@ -953,7 +953,7 @@
   /* 卡片磨砂：需同时开启「全屏透明」与「高级材质」。卡片只做半透明背景、不加
      backdrop-filter——磨砂来自壁纸自身的模糊透出；加了会在换页/入场动画中形成
      backdrop root、磨砂消失。勿用 .bg-(--card-bg) 通配（会让包装容器变成
-     backdrop root）、勿覆盖 .bg-(--primary)（选中态高亮）。 */
+     backdrop root）、勿覆盖 .bg-(--primary)（选中态高亮）。分页页码组见末尾 */
   html[data-banner-display="transparent"]
     body.navbar-blur-enabled
     .card-base:not(.btn-regular):not(.bg-\(--primary\)),
@@ -963,13 +963,13 @@
   html[data-banner-display="transparent"]
     body.navbar-blur-enabled
     .btn-card:not(.btn-regular):not(.floating-btn .btn-card):not(
-      .bg-\(--primary\)
-    ),
+      .pagination-pages .btn-card
+    ):not(.bg-\(--primary\)),
   html[data-banner-display="fullscreen"][data-fullscreen-layout="hero"]
     body.navbar-blur-enabled
     .btn-card:not(.btn-regular):not(.floating-btn .btn-card):not(
-      .bg-\(--primary\)
-    ),
+      .pagination-pages .btn-card
+    ):not(.bg-\(--primary\)),
   html[data-banner-display="transparent"] body.navbar-blur-enabled .float-panel,
   html[data-banner-display="fullscreen"][data-fullscreen-layout="hero"]
     body.navbar-blur-enabled
@@ -998,13 +998,13 @@
   :root.dark[data-banner-display="transparent"]
     body.navbar-blur-enabled
     .btn-card:not(.btn-regular):not(.floating-btn .btn-card):not(
-      .bg-\(--primary\)
-    ),
+      .pagination-pages .btn-card
+    ):not(.bg-\(--primary\)),
   :root.dark[data-banner-display="fullscreen"][data-fullscreen-layout="hero"]
     body.navbar-blur-enabled
     .btn-card:not(.btn-regular):not(.floating-btn .btn-card):not(
-      .bg-\(--primary\)
-    ),
+      .pagination-pages .btn-card
+    ):not(.bg-\(--primary\)),
   :root.dark[data-banner-display="transparent"]
     body.navbar-blur-enabled
     .float-panel,
@@ -1027,6 +1027,42 @@
     background-color: rgb(
       23 23 23 / var(--transparent-card-alpha, 0.6)
     ) !important;
+  }
+
+  /* 分页页码组：容器自带 bg-(--card-bg) 却不在上面的卡片清单里，磨砂下会残留不
+     透明底，故按一张卡片取同一透明度。组内页码已从 .btn-card 清单排除、此处置
+     透明，否则叠在容器上会更白（0.6 叠 0.6 ≈ 0.84，同 .floating-btn .btn-card） */
+  html[data-banner-display="transparent"]
+    body.navbar-blur-enabled
+    .pagination-pages,
+  html[data-banner-display="fullscreen"][data-fullscreen-layout="hero"]
+    body.navbar-blur-enabled
+    .pagination-pages {
+    background-color: rgb(
+      255 255 255 / var(--transparent-card-alpha, 0.6)
+    ) !important;
+  }
+
+  :root.dark[data-banner-display="transparent"]
+    body.navbar-blur-enabled
+    .pagination-pages,
+  :root.dark[data-banner-display="fullscreen"][data-fullscreen-layout="hero"]
+    body.navbar-blur-enabled
+    .pagination-pages {
+    background-color: rgb(
+      23 23 23 / var(--transparent-card-alpha, 0.6)
+    ) !important;
+  }
+
+  html[data-banner-display="transparent"]
+    body.navbar-blur-enabled
+    .pagination-pages
+    .btn-card,
+  html[data-banner-display="fullscreen"][data-fullscreen-layout="hero"]
+    body.navbar-blur-enabled
+    .pagination-pages
+    .btn-card {
+    background-color: transparent !important;
   }
 
   /* 全屏模式（经典 / 沉浸）：署名胶囊隐藏——内容区直接压在壁纸上，胶囊失去
