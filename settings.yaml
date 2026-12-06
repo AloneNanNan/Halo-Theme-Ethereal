@@ -2685,6 +2685,11 @@ spec:
         - $formkit: group
           name: auth
           label: 认证设置
+          value:
+            loginPage: halo
+            asideContent: characters
+            asideImage: ""
+            asideHtml: ""
           children:
             - $formkit: select
               name: loginPage
@@ -2696,6 +2701,40 @@ spec:
                   value: theme
                 - label: Halo 默认
                   value: halo
+            - $formkit: select
+              name: asideContent
+              id: auth_aside_content
+              key: asideContent
+              preserve: true
+              if: "$get(login_page).value === 'theme'"
+              label: 左侧视觉区
+              value: characters
+              options:
+                - label: 字符动画（默认）
+                  value: characters
+                - label: 自定义图片
+                  value: image
+                - label: 自定义 HTML
+                  value: html
+              help: "自定义图片与自定义 HTML 将完全接管左栏"
+            - $formkit: attachment
+              name: asideImage
+              key: asideImage
+              preserve: true
+              if: "$get(login_page).value === 'theme' && $get(auth_aside_content).value === 'image'"
+              label: 左栏图片
+              value: ""
+              accepts:
+                - "image/*"
+              help: "铺满左栏并居中裁剪，建议竖图 3:4，支持 GIF/WebP 动图；留空则回到字符动画"
+            - $formkit: textarea
+              name: asideHtml
+              key: asideHtml
+              preserve: true
+              if: "$get(login_page).value === 'theme' && $get(auth_aside_content).value === 'html'"
+              label: 左栏 HTML
+              value: ""
+              help: "原样输出，完全接管左栏；留空则回到字符动画"
         - $formkit: group
           name: seo
           label: SEO 设置

@@ -226,6 +226,36 @@
           line-height: 1.4;
         }
 
+        /* ---- 自定义左栏（图片 / HTML） ----
+           两种模式都不渲染 logo、角色与版权，内边距随之撤掉，内容尺寸交给图片或用户自行决定 */
+        .auth-aside.aside-media,
+        .auth-aside.aside-html {
+          padding: 0;
+        }
+        /* 图片铺满时撤掉网格底纹与柔光斑，否则会叠在图上发脏；
+           HTML 模式保留底色与网格作为画布，由用户内容自行覆盖 */
+        .auth-aside.aside-media {
+          background-image: none;
+        }
+        .auth-aside.aside-media::before,
+        .auth-aside.aside-media::after {
+          display: none;
+        }
+        .aside-media-img {
+          position: absolute;
+          inset: 0;
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
+        }
+        .aside-custom {
+          position: relative;
+          z-index: 10;
+          width: 100%;
+          height: 100%;
+          overflow: auto;
+        }
+
         /* ---- 角色（纯 CSS 图形，绝对定位在场景内的固定像素坐标） ---- */
         .character {
           position: absolute;
@@ -761,120 +791,143 @@
       th:unless="${theme.config?.misc?.auth?.loginPage != null && theme.config?.misc?.auth?.loginPage == 'halo'}"
     >
       <div class="auth-shell">
-        <!-- 左栏：动画角色面板 -->
-        <aside class="auth-aside">
-          <div class="aside-top">
-            <img
-              class="aside-logo"
-              th:src="${(theme.config?.sidebar?.profile?.avatar ?: '/themes/Ethereal/assets/images/demo-avatar.png')}"
-              th:alt="${site.title}"
-              alt="Logo"
-            />
-            <span class="aside-site" th:text="${site.title}">Ethereal</span>
-          </div>
+        <!-- 左栏：默认渲染角色动画，可由后台替换为自定义图片或自定义 HTML。
+             asideMode 已把「内容是否填写」并入判定，留空时回落 characters，避免左栏一片空白 -->
+        <aside
+          class="auth-aside"
+          th:with="asideMode=${theme.config?.misc?.auth?.asideContent == 'image' and !#strings.isEmpty(theme.config?.misc?.auth?.asideImage) ? 'image' : (theme.config?.misc?.auth?.asideContent == 'html' and !#strings.isEmpty(theme.config?.misc?.auth?.asideHtml) ? 'html' : 'characters')}"
+          th:classappend="${asideMode == 'image' ? 'aside-media' : (asideMode == 'html' ? 'aside-html' : '')}"
+        >
+          <!-- 自定义图片：铺满左栏，比例不一致时以中心为基准裁剪 -->
+          <img
+            th:if="${asideMode == 'image'}"
+            class="aside-media-img"
+            th:src="${theme.config?.misc?.auth?.asideImage}"
+            alt=""
+            decoding="async"
+          />
 
-          <div class="characters-wrapper">
-            <div class="characters-scene" id="characters-scene">
-              <!-- 紫色矩形角色 -->
-              <div class="character char-purple" id="char-purple">
-                <div
-                  class="eyes"
-                  id="purple-eyes"
-                  style="left: 45px; top: 40px; gap: 28px"
-                >
+          <!-- 自定义 HTML：原样输出，完全接管左栏 -->
+          <div
+            th:if="${asideMode == 'html'}"
+            class="aside-custom"
+            th:utext="${theme.config?.misc?.auth?.asideHtml}"
+          ></div>
+
+          <th:block th:if="${asideMode == 'characters'}">
+            <div class="aside-top">
+              <img
+                class="aside-logo"
+                th:src="${(theme.config?.sidebar?.profile?.avatar ?: '/themes/Ethereal/assets/images/demo-avatar.png')}"
+                th:alt="${site.title}"
+                alt="Logo"
+              />
+              <span class="aside-site" th:text="${site.title}">Ethereal</span>
+            </div>
+
+            <div class="characters-wrapper">
+              <div class="characters-scene" id="characters-scene">
+                <!-- 紫色矩形角色 -->
+                <div class="character char-purple" id="char-purple">
                   <div
-                    class="eyeball"
-                    id="purple-eye-l"
-                    style="width: 18px; height: 18px"
+                    class="eyes"
+                    id="purple-eyes"
+                    style="left: 45px; top: 40px; gap: 28px"
                   >
                     <div
-                      class="pupil"
-                      id="purple-pupil-l"
-                      style="width: 7px; height: 7px"
-                    ></div>
+                      class="eyeball"
+                      id="purple-eye-l"
+                      style="width: 18px; height: 18px"
+                    >
+                      <div
+                        class="pupil"
+                        id="purple-pupil-l"
+                        style="width: 7px; height: 7px"
+                      ></div>
+                    </div>
+                    <div
+                      class="eyeball"
+                      id="purple-eye-r"
+                      style="width: 18px; height: 18px"
+                    >
+                      <div
+                        class="pupil"
+                        id="purple-pupil-r"
+                        style="width: 7px; height: 7px"
+                      ></div>
+                    </div>
                   </div>
+                </div>
+                <!-- 黑色矩形角色 -->
+                <div class="character char-black" id="char-black">
                   <div
-                    class="eyeball"
-                    id="purple-eye-r"
-                    style="width: 18px; height: 18px"
+                    class="eyes"
+                    id="black-eyes"
+                    style="left: 26px; top: 32px; gap: 20px"
                   >
                     <div
-                      class="pupil"
-                      id="purple-pupil-r"
-                      style="width: 7px; height: 7px"
-                    ></div>
-                  </div>
-                </div>
-              </div>
-              <!-- 黑色矩形角色 -->
-              <div class="character char-black" id="char-black">
-                <div
-                  class="eyes"
-                  id="black-eyes"
-                  style="left: 26px; top: 32px; gap: 20px"
-                >
-                  <div
-                    class="eyeball"
-                    id="black-eye-l"
-                    style="width: 16px; height: 16px"
-                  >
+                      class="eyeball"
+                      id="black-eye-l"
+                      style="width: 16px; height: 16px"
+                    >
+                      <div
+                        class="pupil"
+                        id="black-pupil-l"
+                        style="width: 6px; height: 6px"
+                      ></div>
+                    </div>
                     <div
-                      class="pupil"
-                      id="black-pupil-l"
-                      style="width: 6px; height: 6px"
-                    ></div>
+                      class="eyeball"
+                      id="black-eye-r"
+                      style="width: 16px; height: 16px"
+                    >
+                      <div
+                        class="pupil"
+                        id="black-pupil-r"
+                        style="width: 6px; height: 6px"
+                      ></div>
+                    </div>
+                  </div>
+                </div>
+                <!-- 橙色半圆角色 -->
+                <div class="character char-orange" id="char-orange">
+                  <div
+                    class="eyes"
+                    id="orange-eyes"
+                    style="left: 82px; top: 90px; gap: 28px"
+                  >
+                    <div class="bare-pupil" id="orange-pupil-l"></div>
+                    <div class="bare-pupil" id="orange-pupil-r"></div>
                   </div>
                   <div
-                    class="eyeball"
-                    id="black-eye-r"
-                    style="width: 16px; height: 16px"
+                    class="orange-mouth"
+                    id="orange-mouth"
+                    style="left: 90px; top: 120px"
+                  ></div>
+                </div>
+                <!-- 黄色圆角角色 -->
+                <div class="character char-yellow" id="char-yellow">
+                  <div
+                    class="eyes"
+                    id="yellow-eyes"
+                    style="left: 52px; top: 40px; gap: 20px"
                   >
-                    <div
-                      class="pupil"
-                      id="black-pupil-r"
-                      style="width: 6px; height: 6px"
-                    ></div>
+                    <div class="bare-pupil" id="yellow-pupil-l"></div>
+                    <div class="bare-pupil" id="yellow-pupil-r"></div>
                   </div>
+                  <div
+                    class="yellow-mouth"
+                    id="yellow-mouth"
+                    style="left: 40px; top: 88px"
+                  ></div>
                 </div>
-              </div>
-              <!-- 橙色半圆角色 -->
-              <div class="character char-orange" id="char-orange">
-                <div
-                  class="eyes"
-                  id="orange-eyes"
-                  style="left: 82px; top: 90px; gap: 28px"
-                >
-                  <div class="bare-pupil" id="orange-pupil-l"></div>
-                  <div class="bare-pupil" id="orange-pupil-r"></div>
-                </div>
-                <div
-                  class="orange-mouth"
-                  id="orange-mouth"
-                  style="left: 90px; top: 120px"
-                ></div>
-              </div>
-              <!-- 黄色圆角角色 -->
-              <div class="character char-yellow" id="char-yellow">
-                <div
-                  class="eyes"
-                  id="yellow-eyes"
-                  style="left: 52px; top: 40px; gap: 20px"
-                >
-                  <div class="bare-pupil" id="yellow-pupil-l"></div>
-                  <div class="bare-pupil" id="yellow-pupil-r"></div>
-                </div>
-                <div
-                  class="yellow-mouth"
-                  id="yellow-mouth"
-                  style="left: 40px; top: 88px"
-                ></div>
               </div>
             </div>
-          </div>
 
-          <div class="aside-bottom">
-            <span th:text="'© ' + ${site.title}">© Ethereal</span>
-          </div>
+            <div class="aside-bottom">
+              <span th:text="'© ' + ${site.title}">© Ethereal</span>
+            </div>
+          </th:block>
         </aside>
 
         <!-- 右栏：Halo 注入的认证表单 -->
@@ -896,7 +949,9 @@
           var $ = function (id) {
             return document.getElementById(id);
           };
-          if (!$("characters-scene")) return;
+          // 自定义图片 / HTML 模式下不渲染角色场景，动画初始化需跳过；
+          // 但下方的表单增强（按钮滑出、保持登录行、错误提示）必须照常执行，故不能提前 return
+          var sceneReady = !!$("characters-scene");
 
           var mouseX = 0,
             mouseY = 0;
@@ -908,11 +963,13 @@
             isLoginError = false;
           var typingTimer = null;
 
-          document.addEventListener("mousemove", function (e) {
-            mouseX = e.clientX;
-            mouseY = e.clientY;
-            if (!isTyping && !isLoginError) updateCharacters();
-          });
+          if (sceneReady) {
+            document.addEventListener("mousemove", function (e) {
+              mouseX = e.clientX;
+              mouseY = e.clientY;
+              if (!isTyping && !isLoginError) updateCharacters();
+            });
+          }
 
           // 监听 Halo 注入的输入框：聚焦用户名时角色对视，聚焦密码时转头回避
           var haloInputs = document.querySelectorAll(
@@ -965,12 +1022,14 @@
               Math.random() * 4000 + 3000,
             );
           }
-          scheduleBlink(function (v) {
-            isPurpleBlinking = v;
-          });
-          scheduleBlink(function (v) {
-            isBlackBlinking = v;
-          });
+          if (sceneReady) {
+            scheduleBlink(function (v) {
+              isPurpleBlinking = v;
+            });
+            scheduleBlink(function (v) {
+              isBlackBlinking = v;
+            });
+          }
 
           function calcPosition(el) {
             var r = el.getBoundingClientRect();
@@ -1338,7 +1397,7 @@
             }
           })();
 
-          updateCharacters();
+          if (sceneReady) updateCharacters();
 
           // 连语言选择器的容器一起隐藏，不留空白
           var langSel = document.querySelector(".form-inner select");
