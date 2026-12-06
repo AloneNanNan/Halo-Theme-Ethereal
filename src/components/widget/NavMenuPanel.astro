@@ -127,23 +127,27 @@ import SiteLogo from "../SiteLogo.astro";
   </div>
 </div>
 
-<!-- 手风琴模式（默认，layout.mobileMenu.style = accordion 或未配置） -->
+<!-- 手风琴模式（默认，layout.mobileMenu.style = accordion 或未配置）：
+     宽度按内容自适应，见 components.css 的 #nav-menu-panel.float-panel -->
 <div
   th:unless="${theme.config?.layout?.mobileMenu?.style == 'drawer'}"
   id="nav-menu-panel"
   th:with="menu = ${not #strings.isEmpty(theme.config?.layout?.mobileMenu?.menu) ? menuFinder.getByName(theme.config?.layout?.mobileMenu?.menu) : menuFinder.getPrimary()}"
-  class="float-panel float-panel-closed fixed right-4 px-2 py-2 w-40"
+  class="float-panel float-panel-closed fixed right-4 px-2 py-2"
 >
   <div class="contents" th:if="${menu != null}">
     <div
       th:each="menuItem, itemStat : ${menu.menuItems}"
       th:with="menuIcon = ${#annotations.get(menuItem, 'icon')}"
     >
-      <div class="flex items-center">
+      <!-- 高亮与按压内凹都挂在整行容器上（文字 + 右侧箭头按钮一起响应），挂在
+           <a> 上会让箭头段留白；group 也随之上移，悬停箭头时文字同步变主题色。
+           scale 取 0.97，与抽屉 .nav-drawer-link 同参 -->
+      <div class="group flex items-center rounded-lg transition hover:bg-(--btn-plain-bg-hover) active:scale-[0.97] active:bg-(--btn-plain-bg-active)">
         <a
           th:href="@{${menuItem.status.href}}"
           th:target="${menuItem.spec.target?.value}"
-          class="group flex-1 flex items-center justify-between gap-3 rounded-lg py-2 pl-3 pr-1 transition hover:bg-(--btn-plain-bg-hover) active:bg-(--btn-plain-bg-active)"
+          class="flex-1 flex items-center justify-between gap-3 py-2 pl-3 pr-1"
         >
           <span class="flex min-w-0 items-center gap-2">
             <span
@@ -179,7 +183,7 @@ import SiteLogo from "../SiteLogo.astro";
           th:data-submenu-id="|submenu-${itemStat.index}|"
           th:aria-label="${menuItem.status.displayName}"
           aria-expanded="false"
-          class="px-2 py-2 submenu-toggle flex-shrink-0"
+          class="flex items-center justify-center px-2 py-2 submenu-toggle flex-shrink-0"
         >
           <span class="icon-[material-symbols--chevron-right-rounded] text-[1.3rem] text-black/20 transition-transform duration-200 dark:text-white/20 inline-block"></span>
         </button>
@@ -195,7 +199,7 @@ import SiteLogo from "../SiteLogo.astro";
           th:with="childIcon = ${#annotations.get(childItem, 'icon')}"
           th:href="@{${childItem.status.href}}"
           th:target="${childItem.spec.target?.value}"
-          class="group flex items-center justify-between gap-3 rounded-lg py-2 pl-3 pr-1 transition hover:bg-(--btn-plain-bg-hover) active:bg-(--btn-plain-bg-active)"
+          class="group flex items-center justify-between gap-3 rounded-lg py-2 pl-3 pr-1 transition hover:bg-(--btn-plain-bg-hover) active:scale-[0.97] active:bg-(--btn-plain-bg-active)"
         >
           <span class="flex min-w-0 items-center gap-2">
             <span

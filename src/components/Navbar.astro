@@ -84,10 +84,11 @@ const className = Astro.props.class;
               ></span>
             </div>
           </a>
-          <!-- PC 端子菜单下拉 -->
+          <!-- PC 端子菜单下拉（宽度与 left 见 components.css 的 .submenu-panel：
+               宽度按内容自适应，最右项改由 right: 0 兜底） -->
           <div
             th:if="${hasChildren}"
-            class="submenu-panel absolute left-0 top-full mt-5 w-44 rounded-2xl p-2 opacity-0 pointer-events-none -translate-y-1 group-hover:opacity-100 group-hover:pointer-events-auto group-hover:translate-y-0 z-50"
+            class="submenu-panel absolute top-full mt-5 rounded-2xl p-2 opacity-0 pointer-events-none -translate-y-1 group-hover:opacity-100 group-hover:pointer-events-auto group-hover:translate-y-0 z-50"
             th:id="'pc-submenu-' + ${itemStat.index}"
           >
             <!-- 父页面概览链接（仅触控设备显示） -->

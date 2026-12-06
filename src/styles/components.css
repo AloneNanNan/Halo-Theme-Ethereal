@@ -1222,12 +1222,26 @@
     box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
   }
 
+  /* 子菜单面板宽度自适应：写死固定宽度会把长名称截成省略号。绝对定位下自动宽度
+     = 收缩适应内容；min 保持短菜单的现有观感，max 封顶（条目仍带 truncate，仅超 max
+     时省略）。上限用定值即可：面板只在 ≥1024px 可见，20rem 远小于视口宽度。
+     left 写在这里而非模板：最右菜单项要反转成右对齐，模板 left-0 会压过分层规则 */
   .submenu-panel {
+    left: 0;
+    width: auto;
+    min-width: 11rem;
+    max-width: 20rem;
     /* navbar_blur 关闭：纯色背景，无模糊 */
     background-color: var(--card-bg) !important;
     transition:
       opacity 150ms cubic-bezier(0.4, 0, 0.2, 1),
       translate 150ms cubic-bezier(0.4, 0, 0.2, 1) !important;
+  }
+
+  /* 最右菜单项的面板改为从右往左生长：left-0 会让变宽的面板顶出视口右侧 */
+  #navbar .contents > .group:last-child > .submenu-panel {
+    left: auto;
+    right: 0;
   }
 
   /* 伪元素桥接 mt-5 间隙，防止鼠标穿过间隙时 group-hover 丢失 */
@@ -1302,6 +1316,16 @@
     .navbar-icon {
       display: none !important;
     }
+  }
+
+  /* 移动端手风琴面板宽度自适应：短菜单保持 10rem 观感、长名称撑开，超 max 由条目
+     truncate 省略。max 取定值而非屏宽百分比，避免内容长时铺满整屏：面板 fixed
+     right-4，18rem 在 320px 最窄屏上仍留 16px 左间距。限定 .float-panel 以免命中
+     抽屉模式的同名 id */
+  #nav-menu-panel.float-panel {
+    width: auto;
+    min-width: 10rem;
+    max-width: 18rem;
   }
 
   /* ── 移动端抽屉菜单（NavMenuPanel）──
