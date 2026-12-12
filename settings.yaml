@@ -301,6 +301,12 @@ spec:
               value: false
               help: "开启后桌面端菜单栏始终固定在页面顶部，滚动页面时不会自动收起（移动端默认始终固定）"
             - $formkit: switch
+              name: enable_user_panel
+              id: enable_user_panel
+              label: 登录面板
+              value: true
+              help: "开启后在菜单栏显示登录入口，关闭则隐藏"
+            - $formkit: switch
               name: enable_change_language
               id: enable_change_language
               label: 语言切换

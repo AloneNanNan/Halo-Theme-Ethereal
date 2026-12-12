@@ -157,6 +157,8 @@ export interface MobileMenuConfig {
   style?: "accordion" | "drawer";
   /** 固定菜单栏：开启后桌面端菜单栏始终固定在顶部，滚动时不自动收起（移动端默认始终固定） */
   navbarFixed?: boolean;
+  /** 登录面板：开启后在菜单栏显示登录入口（缺省视为开启） */
+  enable_user_panel?: boolean;
   /** 语言切换：开启后在菜单栏显示语言切换按钮（访客可切换站点显示语言） */
   enable_change_language?: boolean;
   /** 配色（深浅色）切换：开启后在菜单栏显示明暗配色切换按钮 */

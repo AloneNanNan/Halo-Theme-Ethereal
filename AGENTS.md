@@ -261,7 +261,7 @@ widget.sticky == false and widgets.subList(0, widgetStat.index).?[#this.sticky =
 
 ### 6.10 导航栏账户面板
 
-- **两套 DOM 只渲染其一**：`UserPanel.astro` 用 `sec:authorize` 输出匿名 / 已登录面板，SSR 不请求用户数据；未登录态的注册入口由 `site.allowRegistration`（后台「用户设置 → 开放注册」）决定，链接为 `/signup`。
+- **两套 DOM 只渲染其一**：`UserPanel.astro` 用 `sec:authorize` 输出匿名 / 已登录面板，SSR 不请求用户数据；未登录态的注册入口由 `site.allowRegistration`（后台「用户设置 → 开放注册」）决定，链接为 `/signup`。整体显隐由 `layout.mobileMenu.enable_user_panel` 在 `Navbar.astro` 门控，关闭时入口与脚本都不输出；缺省视为开启。
 - **首屏预热 + 打开面板刷新**：整页加载先拉一次资料与未读数（头像 / 未读红点不等面板打开），打开面板再刷新消息列表。导航栏角标只是一枚红点、不显示条数；未读布尔值缓存在 sessionStorage（`ethereal_user_unread`，资料缓存 `ethereal_user_profile`），刷新先用缓存渲染、以接口结果为准，退出登录清空两份缓存。
 - **接口**：`GET /apis/uc.api.halo.run/v1alpha1/users/-` 返回 `{ user: { metadata.name, spec.displayName, spec.avatar }, roles }`（用户名不在顶层）；通知 `GET /apis/api.notification.halo.run/v1alpha1/userspaces/{username}/notifications?page=0&size=10`；未读数同路径加 `fieldSelector=spec.unread=true` 取 `total`；全部已读用 `PUT …/notifications/-/mark-specified-as-read` + `{ names }`（2.27 角色无 `mark-all-as-read` 权限，会 403）。列表下方常显「查看全部消息」（`/uc/notifications`），消息条目复用同一链接。
 - **退出登录必须是 `POST /logout` 表单**（`th:action` 由 Spring Security 方言补 CSRF），不能改成 `<a href="/logout">`。

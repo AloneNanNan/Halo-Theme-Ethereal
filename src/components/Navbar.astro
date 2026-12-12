@@ -190,7 +190,12 @@ const className = Astro.props.class;
       >
         <LightDarkSwitch client:only="svelte" />
       </span>
-      <UserPanel />
+      <span
+        th:if="${theme.config?.layout?.mobileMenu?.enable_user_panel != false}"
+        th:remove="tag"
+      >
+        <UserPanel />
+      </span>
       <button
         th:aria-label="#{nav.menu}"
         th:name="#{nav.navMenu}"
