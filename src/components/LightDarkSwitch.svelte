@@ -15,8 +15,8 @@
   let mode: LIGHT_DARK_MODE = $state(AUTO_MODE);
   // 悬浮选框开合：点击主按钮展开，选择主题 / 再次点击 / 点击外部收起
   let panelOpen = $state(false);
-  // 主按钮 DOM 引用（bind:this）：提供圆形扩散圆心，不依赖 getElementById
-  //（macOS Chrome 下偶发查询不到导致圆心回退视口中心）
+  // 主按钮 DOM 引用（bind:this）：圆形扩散的圆心由此传入，不依赖 DOM 查询；
+  // 取不到时 theme-transition.ts 退到视口右上角
   let schemeSwitchBtn = $state<HTMLButtonElement>();
 
   function onDocumentClick(e: MouseEvent) {
@@ -66,8 +66,7 @@
       setTheme(newMode, true);
       return;
     }
-    // 按钮圆心（视口 px）：从组件引用取，macOS Chrome 下 getElementById
-    // 偶发查不到主按钮导致圆心回退视口中心
+    // 按钮圆心（视口 px）：圆心来源与缺失时的退路见 schemeSwitchBtn 声明处
     const rect = schemeSwitchBtn?.getBoundingClientRect();
     const origin = rect
       ? { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 }

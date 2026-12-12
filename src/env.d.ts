@@ -69,8 +69,6 @@ declare namespace astroHTML.JSX {
     "th:data-submenu-id"?: string;
     "th:data-empty-text"?: string;
     "th:data-theme-anim-style"?: string;
-    "th:data-theme-anim-easing"?: string;
-    "th:data-theme-anim-angle"?: string;
     // 账户面板的时段问候（五段文案随元素下发，脚本按访客本地时间选）
     "th:data-greet-morning"?: string;
     "th:data-greet-noon"?: string;
