@@ -8,7 +8,7 @@ spec:
     name: 楠南NanNan
     website: https://www.nanzhiy.cn
   description: 一款基于 Fuwari 二次开发，为 Halo 打造的 Fuwari 风格增强型主题。
-  logo: /themes/Ethereal/assets/images/favicon-light-192.png
+  logo: /themes/Ethereal/assets/images/logo-512.png
   homepage: https://github.com/AloneNanNan/halo-theme-ethereal#readme
   repo: https://github.com/AloneNanNan/halo-theme-ethereal
   issues: https://github.com/AloneNanNan/halo-theme-ethereal/issues
