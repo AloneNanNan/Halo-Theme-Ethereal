@@ -268,6 +268,8 @@ widget.sticky == false and widgets.subList(0, widgetStat.index).?[#this.sticky =
 - **时段问候**：`[data-user-greet-sub]` 上的 `th:data-greet-*` 五段文案由服务端按语言下发，`user-panel.ts` 按访客本地小时挑一条写进副行，每次打开面板重算；区间 05–11 早 / 11–14 中 / 14–18 下午 / 18–23 晚，**23–05 深夜跨午夜单独判断**（写成连续区间会漏掉 0–4 点）。改文案只改 i18n，别在脚本里写死。
 - **桌面双栏 / 手机单列共用一份 DOM**：`.user-panel-rail` 在 <640px 变 `display:contents`，身份 / 导航 / 退出被提升为 `.user-panel-body` 的直接子项，用 `order` 重排成「身份行 → 消息 → 三宫格导航 → 页脚退出」。注意 `display:contents` 只去掉盒子、不去掉继承：左栏的 `text-align: center` 仍会传给拆出来的子元素，移动端块已用 `text-align: start` 复位——改布局时别只改桌面那套。
 - **手机（<640px）是底部抽屉**（`user-panel.css` 末尾移动端块）：`.user-panel` 改 `fixed` 贴视口底 + 把手，关闭态下滑收起的 `translate` 覆盖要写在媒体查询里。fixed 成立的前提是导航栏祖先没有 transform——<1024px 的 `navbar-hidden` 被 `translate: none !important` 顶掉；桌面端导航栏整条移出视口，别把抽屉规则扩到桌面。开合由面板脚本切 `body.user-panel-open`，样式侧据此收起 `.floating-controls`（它 `z-index: 999`，在导航栏层之上会压住抽屉）。
+- **左右留白只在手机抽屉上统一**：面板自带 `padding: 0 1rem`，<640px 清掉未读条 / 查看全部 / 空态 / 提示 / 骨架屏的水平 margin 与列表的负 margin 偏移，让各盒子左边缘落在同一条线上；元素自身的内部 padding 保留。否则会出现多条左对齐线、整体显得挤。桌面双栏保留各自的水平内边距。
+- **抽屉内只有消息列表滚动**：`.user-panel-member` 在 <640px 是 flex 列，列表是唯一可收缩项、自己滚（`max-height: none` 解掉桌面那条约 3 条的上限，`min-height: 6rem` 只兜底不让它在极矮屏塌成 0），其余行 `flex: none`——10 条消息才不会把三格导航与退出挤出抽屉。列表为空时撤掉 `min-height`，避免留空壳。
 - **状态区是一枚胶囊**：所有登录用户都可点，点击复用 `profile-status.ts` 的 `openStatusModal`（经 `window.__etherealStatusApi` 桥接，插件页没有 app.ts 时整块隐藏）；没有主题配置权限的账号由模态框自己弹「暂无权限」。状态变化由该文件的 `ethereal:status-changed` 事件广播给胶囊。胶囊读状态走 `getThemeConfig()`，而写回在 app 主 bundle、读取在经典脚本——两边共用 `window.__themeConfig`（见 6.5），退回模块级缓存会让胶囊停在 SSR 的旧状态。
 - 脚本随组件加载（不依赖 app.ts 主 bundle）；导航栏在 Swup 容器外，换页靠 `page:load` 收起面板，勿把面板移进 `#swup-container`。
 

@@ -508,16 +508,17 @@
   background: transparent;
 }
 
-/* 列表下方常显的「查看全部消息」入口 */
+/* 列表下方常显的「查看全部消息」入口：高度与匿名态引导按钮一致，避免被宽高比压瘪 */
 .user-panel-more {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 0.2rem;
+  gap: 0.25rem;
+  min-height: 2.25rem;
   margin: 0.35rem 0.45rem 0;
-  padding: 0.32rem 0.5rem;
-  border-radius: 0.5rem;
-  font-size: 0.7rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.625rem;
+  font-size: 0.75rem;
   font-weight: 600;
   color: var(--primary);
   background: var(--btn-regular-bg);
@@ -715,14 +716,14 @@
   .user-panel {
     position: fixed;
     top: auto;
-    left: 0.5rem;
-    right: 0.5rem;
-    bottom: calc(0.5rem + env(safe-area-inset-bottom, 0px));
+    left: 0.75rem;
+    right: 0.75rem;
+    bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
     width: auto;
     max-width: none;
-    max-height: 74vh;
+    max-height: 85vh;
     /* dvh 跟随移动端地址栏收缩，避免抽屉底部被浏览器栏顶起 */
-    max-height: 74dvh;
+    max-height: 85dvh;
     border-radius: 1.375rem;
     translate: 0 0;
   }
@@ -738,14 +739,14 @@
     display: block;
     width: 2.125rem;
     height: 0.25rem;
-    margin: 0.4rem auto 0.1rem;
+    margin: 0.5rem auto;
     border-radius: 0.125rem;
     background: var(--up-text-3);
   }
 
   /* 匿名态顶部内边距让给把手，标题不贴边 */
   .user-panel-guest {
-    padding-top: 0.5rem;
+    padding: 0 1.25rem 1.25rem;
   }
 
   /* 抽屉覆盖右下角，而 .floating-controls 是 z-index 999（高于导航栏层）：
@@ -759,12 +760,18 @@
   }
 
   /* 成员面板在手机上转单列：左栏整栏 display:contents 拆开，
-     身份 → 头部行，导航 → 三宫格，退出 → 页脚行；桌面双栏共用这一份 DOM */
+     身份 → 头部行，导航 → 三宫格，退出 → 页脚行；桌面双栏共用这一份 DOM。
+     左右留白统一收到面板上，内部元素不带水平 margin——否则会出现多条左对齐线。
+     整块改 flex 列：消息列表吸收剩余高度并自己滚，导航与退出不被 10 条消息挤出抽屉 */
   .user-panel-member {
-    padding: 0 0.75rem 0.75rem;
+    display: flex;
+    flex-direction: column;
+    padding: 0 1rem 1.25rem;
   }
 
   .user-panel-body {
+    /* min-height: 0 是让 flex 子项能收缩到内容高度以下的关键 */
+    min-height: 0;
     flex-direction: column;
     /* 左栏的 text-align:center 会沿 DOM 继承给拆出来的子元素，单列布局要复位 */
     text-align: start;
@@ -778,7 +785,7 @@
     order: 1;
     flex-direction: row;
     align-items: center;
-    gap: 0.625rem;
+    gap: 0.75rem;
   }
 
   .user-panel-avatar,
@@ -821,25 +828,78 @@
   }
 
   .user-panel-status-pill {
-    padding: 0.2rem 0.5rem;
+    padding: 0.25rem 0.625rem;
     font-size: 0.68rem;
   }
 
   .user-panel-main {
     order: 2;
-    padding: 0.625rem 0 0;
+    /* 桌面是 flex: 1（基准 0），单列里要按内容定高再收缩，否则会撑成空壳 */
+    flex: 0 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 0.875rem 0 0;
+  }
+
+  /* 除消息列表外都不参与收缩，保证这些行始终完整可见 */
+  .user-panel-greeting,
+  .user-panel-greeting-sub,
+  .user-panel-unread,
+  .user-panel-more,
+  .user-panel-skeleton,
+  .user-panel-empty,
+  .user-panel-tip {
+    flex: none;
+  }
+
+  .user-panel-unread {
+    margin: 0.875rem 0 0.625rem;
+    padding: 0.625rem 0.75rem;
+  }
+
+  /* 抽屉内唯一的滚动区：消息多时自己滚，导航三格与退出留在下方不被挤走。
+     max-height 解掉桌面那条约 3 条的上限；min-height 兜底，极矮屏（横屏）不塌成 0 */
+  .user-panel-list {
+    max-height: none;
+    min-height: 6rem;
+  }
+
+  /* 没有消息时列表不留空壳，交给下方的空态文案占位 */
+  .user-panel-list:empty {
+    min-height: 0;
+  }
+
+  .user-panel-msg {
+    padding: 0.625rem 0.5rem 0.625rem 0.75rem;
+  }
+
+  .user-panel-more,
+  .user-panel-empty,
+  .user-panel-tip {
+    margin: 0.625rem 0 0;
+  }
+
+  /* 手机上再放宽一点当触控目标，和下方三格导航的高度节奏对齐 */
+  .user-panel-more {
+    min-height: 2.5rem;
+  }
+
+  .user-panel-skeleton {
+    padding: 0.375rem 0;
   }
 
   /* 宫格用 flex 而不是 3 列 grid：普通用户只有两项，grid 会空出半格。
-     单列布局里紧跟消息，不要桌面那条垂直居中的 auto 外边距 */
+     单列布局里紧跟消息，不要桌面那条垂直居中的 auto 外边距；
+     每格给独立底色与圆角，三格才读得成三个可点区域而不是一坨小字 */
   .user-panel-nav {
     order: 3;
-    margin: 0.625rem 0 0;
-    padding: 0.375rem 0;
+    margin: 1rem 0 0;
+    padding: 0.75rem 0;
     border-top: 1px solid var(--line-divider);
     display: flex;
     flex-direction: row;
-    gap: 0.375rem;
+    gap: 0.5rem;
   }
 
   .user-panel-nav a {
@@ -847,8 +907,10 @@
     min-width: 0;
     flex-direction: column;
     justify-content: center;
-    gap: 0.3125rem;
-    padding: 0.5rem 0.125rem 0.4375rem;
+    gap: 0.375rem;
+    padding: 0.625rem 0.25rem 0.5625rem;
+    border-radius: 0.75rem;
+    background: var(--btn-regular-bg);
   }
 
   .user-panel-nav-icon {
@@ -861,14 +923,14 @@
 
   .user-panel-logout-form {
     order: 4;
-    margin-top: 0.625rem;
-    padding-top: 0.5rem;
+    margin-top: 1rem;
+    padding-top: 0.75rem;
     display: flex;
     justify-content: flex-end;
   }
 
   .user-panel-logout {
     width: auto;
-    padding: 0.375rem 0.5rem;
+    padding: 0.5rem 0.75rem;
   }
 }
