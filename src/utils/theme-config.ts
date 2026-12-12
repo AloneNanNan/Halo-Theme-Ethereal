@@ -1,12 +1,13 @@
 /**
  * 从 DOM 中读取主题配置 JSON。
- * 多个模块共用，避免重复解析 #theme-config。
- * 注意：缓存永不清除——模块级单例，与原有 external-link-redirect.ts 行为一致。
+ * 缓存必须挂在 window.__themeConfig 上而不是模块级变量：本模块会同时被打进 app 主 bundle
+ * 和 public/assets 下的经典脚本，模块级缓存各存一份，setThemeConfig 只改得到写入方那份，
+ * 另一方永远停在 SSR 初始值。键名与 scripts/assets/_theme-config.ts 一致，两处共用同一个对象。
  */
-let cachedThemeConfig: Record<string, unknown> | null | undefined;
-
 export function getThemeConfig(): Record<string, unknown> | null {
-  if (cachedThemeConfig !== undefined) return cachedThemeConfig;
+  if (window.__themeConfig !== undefined) {
+    return window.__themeConfig as Record<string, unknown> | null;
+  }
   let config: Record<string, unknown> | null = null;
   try {
     const el = document.getElementById("theme-config");
@@ -14,7 +15,7 @@ export function getThemeConfig(): Record<string, unknown> | null {
   } catch {
     config = null;
   }
-  cachedThemeConfig = config;
+  window.__themeConfig = config;
   return config;
 }
 
@@ -24,5 +25,5 @@ export function getThemeConfig(): Record<string, unknown> | null {
  * 使同会话内后续读取立即拿到最新值，实现无需刷新的"热更新"。
  */
 export function setThemeConfig(config: Record<string, unknown>): void {
-  cachedThemeConfig = config;
+  window.__themeConfig = config;
 }

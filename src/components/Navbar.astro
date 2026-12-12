@@ -5,6 +5,7 @@ import SiteLogo from "./SiteLogo.astro";
 import DisplaySettings from "./widget/DisplaySettings.svelte";
 import LanguageSwitch from "./widget/LanguageSwitch.svelte";
 import NavMenuPanel from "./widget/NavMenuPanel.astro";
+import UserPanel from "./widget/UserPanel.astro";
 
 const className = Astro.props.class;
 ---
@@ -189,6 +190,7 @@ const className = Astro.props.class;
       >
         <LightDarkSwitch client:only="svelte" />
       </span>
+      <UserPanel />
       <button
         th:aria-label="#{nav.menu}"
         th:name="#{nav.navMenu}"

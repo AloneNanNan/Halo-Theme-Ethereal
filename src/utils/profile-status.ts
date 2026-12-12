@@ -144,7 +144,19 @@ function getCurrentStatus(): string {
   // 避免读注释的人以为「只读侧栏徽章」）：两处 data-status 同源（同一份配置
   // 服务端渲染），取第一个匹配项即可。
   const badge = document.querySelectorAll(BADGE_SELECTOR).item(0);
-  return badge?.getAttribute("data-status") || "online";
+  const fromDom = badge?.getAttribute("data-status");
+  if (fromDom) return fromDom;
+  // 兜底读配置：账户面板也能打开模态框，而当前页可能没渲染徽章
+  // （侧栏没放个人简介、或两栏布局），缺了这步会把选中态错误地落在「在线」上
+  const settings = (
+    getThemeConfig() as {
+      sidebar?: { profile?: { statusSettings?: Record<string, unknown> } };
+    } | null
+  )?.sidebar?.profile?.statusSettings;
+  const fromConfig = settings?.status;
+  return typeof fromConfig === "string" && getOption(fromConfig)
+    ? fromConfig
+    : "online";
 }
 
 /** 读取某状态的展示文案：后台自定义优先，留空用默认 */
@@ -216,6 +228,12 @@ function setBadgeStatus(status: string) {
     }
   });
   syncTooltip();
+  // 通知外部展示位（账户面板的状态胶囊）同步新状态；配置写回后 badge 与胶囊必须一致
+  document.dispatchEvent(
+    new CustomEvent("ethereal:status-changed", {
+      detail: { key: opt.key },
+    }),
+  );
 }
 
 // ── API ───────────────────────────────────────────────
@@ -301,6 +319,9 @@ function buildModal(): HTMLElement {
 /** 展示模态框：bodyNode 为内容节点，footerNode 为底部按钮节点（null 隐藏） */
 function showModal(bodyNode: HTMLElement, footerNode: HTMLElement | null) {
   const modal = getModal();
+  // 绑定必须在展示时兜住：账户面板经 window.__etherealStatusApi 直接调 openStatusModal，
+  // 绕过徽章那条 document 委托，只在点击处绑定会让模态框按钮全部无响应
+  bindModalEvents(modal);
   const body = modal.querySelector<HTMLElement>(".status-body");
   const footer = modal.querySelector<HTMLElement>(".status-footer");
   if (body) {
@@ -611,6 +632,14 @@ async function applyStatus() {
 export function initProfileStatus(): void {
   if (bound) return;
   bound = true;
+
+  // 供账户面板（classic 脚本）复用同一套状态数据与切换模态框
+  window.__etherealStatusApi = {
+    options: STATUS_OPTIONS,
+    text: getStatusText,
+    open: () => void openStatusModal(),
+    switchLabel: t("profile.switchStatus", "切换当前状态"),
+  };
 
   // 首次加载同步气泡文案（后续由 Swup page:view 与 setBadgeStatus 维持）
   syncTooltip();

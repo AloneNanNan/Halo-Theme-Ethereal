@@ -15,6 +15,7 @@ import "../styles/scrollbar.css";
 import "../styles/external-link-modal.css";
 import "../styles/link-apply-modal.css";
 import "../styles/profile-status.css";
+import "../styles/user-panel.css";
 // 音乐播放器样式用静态导入而非动态 import：动态 import 时 Vite 预加载清单会保留独立
 // 文件名、每次开页多一个 music-player.<hash>.css 的 404 请求；静态导入并入主样式包（+1.2KB）。
 import "../styles/music-player.css";
