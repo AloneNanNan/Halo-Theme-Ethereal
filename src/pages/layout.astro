@@ -31,6 +31,8 @@ import "../styles/markdown.css";
 import "../styles/transition.css";
 import "../styles/speed.css";
 import "../styles/scrollbar.css";
+// 插件页也渲染导航栏（含账户面板），面板样式必须一起引入
+import "../styles/user-panel.css";
 
 const themeSettingScript = `<script type="application/json" id="theme-config" th:inline="javascript">
        /*[[\${theme.config}]]*/

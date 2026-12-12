@@ -266,6 +266,18 @@ widget.sticky == false and widgets.subList(0, widgetStat.index).?[#this.sticky =
 
 `href` 填 `#` 的菜单项只作分组标题、不承担跳转。三处依赖该约定：`navbar.ts` 手风琴样式下该行兼作子菜单展开器、`NavMenuPanel.astro` 抽屉样式下不渲染该父项、`navbar.ts` 抽屉高亮跳过占位链接——改约定（如再支持 `javascript:;`）须三处同步。
 
+### 6.10 导航栏账户面板
+
+- **两套 DOM 只渲染其一**：`UserPanel.astro` 用 `sec:authorize` 输出匿名 / 已登录面板，SSR 不请求用户数据；未登录态的注册入口由 `site.allowRegistration`（后台「用户设置 → 开放注册」）决定，链接为 `/signup`。
+- **首屏预热 + 打开面板刷新**：整页加载先拉一次资料与未读数（头像 / 未读红点不等面板打开），打开面板再刷新消息列表。导航栏角标只是一枚红点、不显示条数；未读布尔值缓存在 sessionStorage（`ethereal_user_unread`，资料缓存 `ethereal_user_profile`），刷新先用缓存渲染、以接口结果为准，退出登录清空两份缓存。
+- **接口**：`GET /apis/uc.api.halo.run/v1alpha1/users/-` 返回 `{ user: { metadata.name, spec.displayName, spec.avatar }, roles }`（用户名不在顶层）；通知 `GET /apis/api.notification.halo.run/v1alpha1/userspaces/{username}/notifications?page=0&size=10`；未读数同路径加 `fieldSelector=spec.unread=true` 取 `total`；全部已读用 `PUT …/notifications/-/mark-specified-as-read` + `{ names }`（2.27 角色无 `mark-all-as-read` 权限，会 403）。列表下方常显「查看全部消息」（`/uc/notifications`），消息条目复用同一链接。
+- **退出登录必须是 `POST /logout` 表单**（`th:action` 由 Spring Security 方言补 CSRF），不能改成 `<a href="/logout">`。
+- **时段问候**：`[data-user-greet-sub]` 上的 `th:data-greet-*` 五段文案由服务端按语言下发，`user-panel.ts` 按访客本地小时挑一条写进副行，每次打开面板重算；区间 05–11 早 / 11–14 中 / 14–18 下午 / 18–23 晚，**23–05 深夜跨午夜单独判断**（写成连续区间会漏掉 0–4 点）。改文案只改 i18n，别在脚本里写死。
+- **桌面双栏 / 手机单列共用一份 DOM**：`.user-panel-rail` 在 <640px 变 `display:contents`，身份 / 导航 / 退出被提升为 `.user-panel-body` 的直接子项，用 `order` 重排成「身份行 → 消息 → 三宫格导航 → 页脚退出」。注意 `display:contents` 只去掉盒子、不去掉继承：左栏的 `text-align: center` 仍会传给拆出来的子元素，移动端块已用 `text-align: start` 复位——改布局时别只改桌面那套。
+- **手机（<640px）是底部抽屉**（`user-panel.css` 末尾移动端块）：`.user-panel` 改 `fixed` 贴视口底 + 把手，关闭态下滑收起的 `translate` 覆盖要写在媒体查询里。fixed 成立的前提是导航栏祖先没有 transform——<1024px 的 `navbar-hidden` 被 `translate: none !important` 顶掉；桌面端导航栏整条移出视口，别把抽屉规则扩到桌面。开合由面板脚本切 `body.user-panel-open`，样式侧据此收起 `.floating-controls`（它 `z-index: 999`，在导航栏层之上会压住抽屉）。
+- **状态区是一枚胶囊**：所有登录用户都可点，点击复用 `profile-status.ts` 的 `openStatusModal`（经 `window.__etherealStatusApi` 桥接，插件页没有 app.ts 时整块隐藏）；没有主题配置权限的账号由模态框自己弹「暂无权限」。状态变化由该文件的 `ethereal:status-changed` 事件广播给胶囊。胶囊读状态走 `getThemeConfig()`，而写回在 app 主 bundle、读取在经典脚本——两边共用 `window.__themeConfig`（见 6.5），退回模块级缓存会让胶囊停在 SSR 的旧状态。
+- 脚本随组件加载（不依赖 app.ts 主 bundle）；导航栏在 Swup 容器外，换页靠 `page:load` 收起面板，勿把面板移进 `#swup-container`。
+
 ## 7. 常见坑（务必注意）
 
 **构建与产物**

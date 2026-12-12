@@ -1,0 +1,874 @@
+.user-panel {
+  /* 面板内部的次要文字色（主题只有 .text-50 等工具类，纯 CSS 需要自备深色适配） */
+  --up-text-2: rgba(0, 0, 0, 0.55);
+  --up-text-3: rgba(0, 0, 0, 0.42);
+  width: 29rem;
+  max-width: calc(100vw - 2rem);
+  /* 面板可能超过视口（尤其移动端横屏）：内部滚动，避免底部入口被裁掉 */
+  max-height: calc(100vh - 6rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+:root.dark .user-panel {
+  --up-text-2: rgba(255, 255, 255, 0.62);
+  --up-text-3: rgba(255, 255, 255, 0.42);
+}
+
+/* 面板内有自定义 display 的元素较多，而本文件为无层级样式（会压过 Tailwind 的
+ * utilities 层），故就地保证 .hidden 仍然生效；否则 JS 的显隐切换会失效 */
+.user-panel .hidden,
+.user-panel-trigger .hidden,
+.user-panel-login-pill .hidden {
+  display: none !important;
+}
+
+.user-panel-body {
+  display: flex;
+  align-items: stretch;
+}
+
+.user-panel :is(a, button):focus-visible,
+.user-panel-trigger:focus-visible,
+.user-panel-login-pill:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* ── 左栏（桌面）：身份 + 导航 + 退出；手机端整栏 display:contents 拆开重排，见文末移动端块 ── */
+.user-panel-rail {
+  flex: 0 0 9.25rem;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  padding: 0.875rem 0.625rem 0.75rem;
+  text-align: center;
+  /* 竖向极淡主题色 + 右侧发丝线分栏。别换回对角渐变：玻璃底上会显出一道斜向色带 */
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--primary) 9%, transparent),
+    color-mix(in oklab, var(--primary) 2%, transparent) 70%
+  );
+  border-right: 1px solid var(--line-divider);
+}
+
+.user-panel-identity {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+}
+
+.user-panel-avatar,
+.user-panel-avatar-fallback {
+  width: 3.5rem;
+  height: 3.5rem;
+  /* 圆角取关于页头像的比例（0.95rem/6.25rem ≈ 0.15~0.19），小头像才不会显得过圆 */
+  border-radius: 0.625rem;
+  display: grid;
+  place-items: center;
+}
+
+.user-panel-avatar-img {
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 0.625rem;
+  object-fit: cover;
+  display: block;
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--primary) 20%, transparent);
+}
+
+.user-panel-avatar-fallback {
+  font-size: 1.5rem;
+  color: var(--primary);
+  background: var(--btn-regular-bg);
+}
+
+/* 无头像时的文字头像：昵称首字 + 主题色底（与打赏页赞助者墙同语言）。
+ * 脚本会把 fallback 的图标类换成本类，避免 mask 图标盖住文字 */
+.user-panel-avatar-fallback.is-initial {
+  font-size: 1.375rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--primary);
+  background: color-mix(in oklab, var(--primary) 16%, transparent);
+  user-select: none;
+}
+
+/* 昵称块限宽：桌面居中列里长昵称不把左栏撑开 */
+.user-panel-id {
+  max-width: 100%;
+  min-width: 0;
+}
+
+/* 昵称独占一行：长昵称只会省略自己，不会把角色徽章挤走 */
+.user-panel-name {
+  margin-top: 0.4rem;
+  min-width: 0;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--deep-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 账号行：@name + 角色徽章 */
+.user-panel-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  max-width: 100%;
+  min-width: 0;
+  margin-top: 0.1rem;
+}
+
+.user-panel-role {
+  flex: none;
+  padding: 0.05rem 0.3rem;
+  border-radius: 0.3125rem;
+  font-size: 0.5625rem;
+  font-weight: 700;
+  color: var(--primary);
+  background: color-mix(in oklab, var(--primary) 13%, transparent);
+}
+
+.user-panel-handle {
+  /* flex 项默认 min-width:auto，不给 0 的话省略号不会生效 */
+  min-width: 0;
+  font-size: 0.65rem;
+  line-height: 1.3;
+  color: var(--up-text-3);
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 资料未拉回时用占位条撑住高度，避免填充后整栏跳动 */
+.user-panel-name:empty::after,
+.user-panel-handle:empty::after {
+  content: "";
+  display: block;
+  width: 3.5rem;
+  height: 0.6875rem;
+  border-radius: 0.3rem;
+  background: var(--btn-regular-bg);
+}
+
+.user-panel-handle:empty::after {
+  width: 2.5rem;
+  height: 0.5rem;
+  margin-top: 0.125rem;
+}
+
+.user-panel-status {
+  margin-top: 0.45rem;
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+}
+
+/* 状态胶囊：与关于页 .about-status-pill 同语言（描边 + 主色淡底 + 圆角全满） */
+.user-panel-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  max-width: 100%;
+  padding: 0.22rem 0.6rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--primary) 22%, var(--line-divider));
+  background: color-mix(in srgb, var(--primary) 7%, transparent);
+  font-size: 0.7rem;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--up-text-2);
+  cursor: pointer;
+  transition:
+    color 0.18s ease,
+    border-color 0.18s ease,
+    background-color 0.18s ease,
+    box-shadow 0.18s ease,
+    transform 0.15s ease;
+}
+
+.user-panel-status-pill:hover {
+  border-color: color-mix(in srgb, var(--primary) 55%, var(--line-divider));
+  background: color-mix(in srgb, var(--primary) 11%, transparent);
+  color: var(--primary);
+  box-shadow: 0 0 0.5rem color-mix(in srgb, var(--primary) 16%, transparent);
+}
+
+.user-panel-status-pill:active {
+  transform: scale(0.97);
+}
+
+.user-panel-status-pill-icon {
+  display: inline-block;
+  flex: none;
+  font-size: 0.9rem;
+  line-height: 1;
+}
+
+.user-panel-status-pill-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 导航：桌面竖排（手机改三宫格，见移动端块）。
+ * 上下内边距对称、条间距统一；外边距用 auto 平分剩余高度，让三项导航在
+ * 身份区与退出之间垂直居中——右栏变高时空隙不会全堆在退出上方 */
+.user-panel-nav {
+  width: 100%;
+  margin: auto 0;
+  padding: 0.5rem 0;
+  border-top: 1px solid var(--line-divider);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+/* 图标 + 文案作为一组居中，和下方「退出」的观感对齐；
+   悬浮 / 按压沿用导航栏菜单按钮那套：悬浮换主题色淡底 + 文字转主色，按下缩小内凹 */
+.user-panel-nav a {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4375rem;
+  padding: 0.4375rem 0.5rem;
+  border-radius: 0.5rem;
+  font-size: 0.71875rem;
+  font-weight: 600;
+  color: var(--up-text-2);
+  transition:
+    background-color 0.18s ease,
+    color 0.18s ease,
+    scale 0.15s ease;
+}
+
+.user-panel-nav a:hover {
+  background: var(--btn-plain-bg-hover);
+  color: var(--primary);
+}
+
+.user-panel-nav a:active {
+  background: var(--btn-plain-bg-active);
+  color: var(--primary);
+  scale: 0.95;
+}
+
+.user-panel-nav-icon {
+  flex: none;
+  font-size: 0.875rem;
+}
+
+.user-panel-nav-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.user-panel-logout-form {
+  width: 100%;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--line-divider);
+}
+
+.user-panel-logout {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  width: 100%;
+  padding: 0.35rem 0.5rem;
+  border-radius: 0.5rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: var(--up-text-2);
+  transition:
+    color 0.18s ease,
+    background-color 0.18s ease,
+    scale 0.15s ease;
+}
+
+/* 退出与导航同款交互，只把强调色换成红色 */
+.user-panel-logout:hover {
+  color: oklch(0.62 0.18 24);
+  background: color-mix(in oklab, oklch(0.62 0.18 24) 10%, transparent);
+}
+
+.user-panel-logout:active {
+  color: oklch(0.62 0.18 24);
+  background: color-mix(in oklab, oklch(0.62 0.18 24) 16%, transparent);
+  scale: 0.95;
+}
+
+.user-panel-logout-icon {
+  font-size: 0.8125rem;
+}
+
+/* ── 右栏：欢迎语 + 未读摘要 + 消息 + 入口 ── */
+.user-panel-main {
+  flex: 1;
+  min-width: 0;
+  padding: 0.875rem 0.875rem 0.75rem;
+}
+
+.user-panel-greeting {
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--deep-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 时段问候副行：脚本未执行 / 无文案时整行不占位（:empty 兜底） */
+.user-panel-greeting-sub {
+  margin-top: 0.1rem;
+  font-size: 0.72rem;
+  line-height: 1.5;
+  color: var(--up-text-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.user-panel-greeting-sub:empty {
+  display: none;
+}
+
+.user-panel-unread {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0.7rem 0 0.15rem;
+  padding: 0.45rem 0.6rem;
+  border-radius: 0.625rem;
+  font-size: 0.72rem;
+  color: var(--up-text-2);
+  background: color-mix(in oklab, var(--primary) 9%, transparent);
+}
+
+.user-panel-unread-icon {
+  font-size: 0.875rem;
+  color: var(--primary);
+}
+
+.user-panel-unread b {
+  font-size: 0.95rem;
+  line-height: 1;
+  color: var(--primary);
+}
+
+.user-panel-mark-all {
+  margin-left: auto;
+  padding: 0.15rem 0.4rem;
+  border-radius: 0.375rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--primary);
+  transition:
+    background-color 0.18s ease,
+    scale 0.15s ease;
+}
+
+.user-panel-mark-all:hover:not(:disabled) {
+  background: color-mix(in oklab, var(--primary) 12%, transparent);
+}
+
+.user-panel-mark-all:active:not(:disabled) {
+  background: color-mix(in oklab, var(--primary) 18%, transparent);
+  scale: 0.94;
+}
+
+.user-panel-mark-all:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* 悬浮位移与分类 / 热门文章小组件同款：底色换主题色淡底、左内边距 +4px、标题转主色。
+ * 只在桌面端生效——触屏上 hover 会粘住，位移会一直挂着 */
+.user-panel-msg {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-start;
+  padding: 0.45rem 0.55rem 0.45rem 0.75rem;
+  border-radius: 0.5rem;
+  transition:
+    background-color 0.18s ease,
+    padding-left 0.18s ease;
+}
+
+.user-panel-msg:active {
+  background: var(--btn-plain-bg-active);
+}
+
+@media (hover: hover) and (pointer: fine) and (min-width: 640px) {
+  .user-panel-msg:hover {
+    background: var(--btn-plain-bg-hover);
+    padding-left: 1rem;
+  }
+
+  .user-panel-msg:hover .user-panel-msg-title {
+    color: var(--primary);
+  }
+
+  /* 图标底常规是 --btn-regular-bg，与行悬浮底同色会「融掉」，悬浮时换成主题色淡底 */
+  .user-panel-msg:hover .user-panel-msg-icon {
+    background: color-mix(in oklab, var(--primary) 14%, transparent);
+  }
+}
+
+.user-panel-msg-icon {
+  flex: none;
+  width: 1.75rem;
+  height: 1.75rem;
+  margin-top: 1px;
+  border-radius: 0.5rem;
+  display: grid;
+  place-items: center;
+  font-size: 0.9rem;
+  color: var(--up-text-2);
+  background: var(--btn-regular-bg);
+  transition: background-color 0.18s ease;
+}
+
+.user-panel-msg-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.user-panel-msg-title {
+  font-size: 0.78rem;
+  font-weight: 650;
+  line-height: 1.4;
+  color: var(--deep-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: color 0.18s ease;
+}
+
+.user-panel-msg-desc {
+  font-size: 0.72rem;
+  line-height: 1.45;
+  color: var(--up-text-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.user-panel-msg-time {
+  display: block;
+  margin-top: 0.1rem;
+  font-size: 0.65rem;
+  color: var(--up-text-3);
+}
+
+.user-panel-msg-dot {
+  flex: none;
+  width: 0.375rem;
+  height: 0.375rem;
+  margin-top: 0.5rem;
+  border-radius: 50%;
+  background: oklch(0.66 0.2 24);
+}
+
+/* 消息区：约 3 条高度，超出内部滚动（面板最多取 10 条）；滚动条走主题色 */
+.user-panel-list {
+  /* 单条约 65px：12.25rem ≈ 3 条完整可见，第 4 条起内部滚动 */
+  max-height: 12.25rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: 2px;
+  margin-right: -2px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-bg) transparent;
+}
+
+.user-panel-list::-webkit-scrollbar {
+  width: 4px;
+}
+
+.user-panel-list::-webkit-scrollbar-thumb {
+  border-radius: 2px;
+  background: var(--scrollbar-bg);
+}
+
+.user-panel-list::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* 列表下方常显的「查看全部消息」入口 */
+.user-panel-more {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem;
+  margin: 0.35rem 0.45rem 0;
+  padding: 0.32rem 0.5rem;
+  border-radius: 0.5rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--primary);
+  background: var(--btn-regular-bg);
+  transition:
+    background-color 0.18s ease,
+    scale 0.15s ease;
+}
+
+.user-panel-more:hover {
+  background: var(--btn-plain-bg-hover);
+}
+
+.user-panel-more:active {
+  background: var(--btn-plain-bg-active);
+  scale: 0.98;
+}
+
+.user-panel-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: 0.35rem 0.45rem;
+}
+
+.user-panel-skeleton span {
+  display: block;
+  height: 2.1rem;
+  border-radius: 0.5rem;
+  background: linear-gradient(
+    90deg,
+    var(--btn-regular-bg) 0%,
+    var(--btn-plain-bg-hover) 50%,
+    var(--btn-regular-bg) 100%
+  );
+  background-size: 200% 100%;
+  animation: user-panel-shimmer 1.2s ease-in-out infinite;
+}
+
+@keyframes user-panel-shimmer {
+  from {
+    background-position: 150% 0;
+  }
+  to {
+    background-position: -50% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .user-panel-skeleton span {
+    animation: none;
+  }
+}
+
+.user-panel-empty,
+.user-panel-tip {
+  margin: 0.35rem 0.45rem;
+  font-size: 0.72rem;
+  line-height: 1.6;
+  color: var(--up-text-2);
+}
+
+.user-panel-tip {
+  color: oklch(0.62 0.18 24);
+}
+
+/* ── 入口按钮 ── */
+.user-panel-trigger {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 头像 + 外环：26px 照片 + 2px 环 = 30px 外观；环色与面板头像同源，
+ * 环用 box-shadow 不占尺寸 */
+.user-panel-trigger .user-panel-avatar-img {
+  width: 1.625rem;
+  height: 1.625rem;
+  border-radius: 0.3125rem;
+  box-shadow: 0 0 0 2px color-mix(in oklab, var(--primary) 20%, transparent);
+}
+
+.user-panel-trigger .user-panel-avatar-fallback {
+  width: auto;
+  height: auto;
+  background: none;
+}
+
+/* 入口里的文字头像与图片头像同尺寸、同外环（上面那条把尺寸和底色都清了） */
+.user-panel-trigger .user-panel-avatar-fallback.is-initial {
+  width: 1.625rem;
+  height: 1.625rem;
+  border-radius: 0.3125rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  background: color-mix(in oklab, var(--primary) 16%, transparent);
+  box-shadow: 0 0 0 2px color-mix(in oklab, var(--primary) 20%, transparent);
+}
+
+/* 未读角标：只是一枚红点（不带条数），描边取卡片底色把点从头像上「抠」出来 */
+.user-panel-badge {
+  position: absolute;
+  top: 0.3rem;
+  right: 0.3rem;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: oklch(0.64 0.2 24);
+  box-shadow: 0 0 0 2px var(--card-bg);
+}
+
+/* 匿名入口：与菜单栏其它图标钮同尺寸的方形按钮（44×44）；颜色与交互交给 btn-plain /
+ * scale-animation，这里只负责压成方形——不写宽度会被文字的固有宽度撑开 */
+.user-panel-login-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  padding: 0;
+}
+
+/* ── 匿名态：登录引导（一句问候 + 两个动作） ── */
+.user-panel-guest {
+  width: 20rem;
+  padding: 1.25rem 1rem 1rem;
+  text-align: center;
+}
+
+.user-panel-guest-title {
+  font-size: 1rem;
+  font-weight: 750;
+  color: var(--deep-text);
+}
+
+/* 副标题保留「登录 {站点名}」：告诉用户这一下是登录到哪 */
+.user-panel-guest-sub {
+  margin: 0.25rem 0 0.875rem;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: var(--up-text-2);
+}
+
+/* 两个动作按钮：主/次配色与交互抄 #ext-link-card 的 ext-btn-go / ext-btn-back，
+ * 只按面板宽度改成整宽堆叠 */
+.user-panel-cta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  height: 2.25rem;
+  border-radius: 0.75rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: #fff;
+  background: var(--primary);
+  transition:
+    filter 0.2s ease,
+    background-color 0.2s ease,
+    color 0.2s ease,
+    scale 0.1s ease;
+}
+
+.user-panel-cta:hover {
+  filter: brightness(1.1);
+}
+
+.user-panel-cta:active {
+  filter: brightness(0.97);
+  scale: 0.95;
+}
+
+/* 次按钮：外链模态框的「返回」同款浅底 + btn-content 文字 */
+.user-panel-cta-ghost {
+  margin-top: 0.5rem;
+  color: var(--btn-content);
+  background: var(--btn-regular-bg);
+}
+
+.user-panel-cta-ghost:hover {
+  filter: none;
+  color: var(--btn-content);
+  background: var(--btn-regular-bg-hover);
+}
+
+.user-panel-cta-ghost:active {
+  filter: none;
+  scale: 0.95;
+}
+
+/* ── 移动端：底部抽屉 + 左栏收窄 ── */
+@media (max-width: 639px) {
+  /* 抽屉贴视口底部。手机断点内导航栏祖先没有 transform（<1024px 的 navbar-hidden
+     被强制 translate:none），fixed 才以视口为基准；桌面端导航栏会整条移出视口，
+     那时 fixed 会跟着改基准，故只在移动端块里改定位 */
+  .user-panel {
+    position: fixed;
+    top: auto;
+    left: 0.5rem;
+    right: 0.5rem;
+    bottom: calc(0.5rem + env(safe-area-inset-bottom, 0px));
+    width: auto;
+    max-width: none;
+    max-height: 74vh;
+    /* dvh 跟随移动端地址栏收缩，避免抽屉底部被浏览器栏顶起 */
+    max-height: 74dvh;
+    border-radius: 1.375rem;
+    translate: 0 0;
+  }
+
+  /* 关闭态改为下滑收起：.float-panel-closed 默认的 -translate-y-1 是顶部下拉的动势 */
+  .user-panel.float-panel-closed {
+    translate: 0 0.75rem;
+  }
+
+  /* 抽屉把手（纯装饰，随内容滚动） */
+  .user-panel::before {
+    content: "";
+    display: block;
+    width: 2.125rem;
+    height: 0.25rem;
+    margin: 0.4rem auto 0.1rem;
+    border-radius: 0.125rem;
+    background: var(--up-text-3);
+  }
+
+  /* 匿名态顶部内边距让给把手，标题不贴边 */
+  .user-panel-guest {
+    padding-top: 0.5rem;
+  }
+
+  /* 抽屉覆盖右下角，而 .floating-controls 是 z-index 999（高于导航栏层）：
+     开着时收起悬浮按钮，否则会压住「全部已读」与底部入口。
+     按钮自身是 pointer-events:auto，必须一起关掉，否则看不见但仍吃点击 */
+  body.user-panel-open .floating-controls,
+  body.user-panel-open .floating-btn {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 200ms ease;
+  }
+
+  /* 成员面板在手机上转单列：左栏整栏 display:contents 拆开，
+     身份 → 头部行，导航 → 三宫格，退出 → 页脚行；桌面双栏共用这一份 DOM */
+  .user-panel-member {
+    padding: 0 0.75rem 0.75rem;
+  }
+
+  .user-panel-body {
+    flex-direction: column;
+    /* 左栏的 text-align:center 会沿 DOM 继承给拆出来的子元素，单列布局要复位 */
+    text-align: start;
+  }
+
+  .user-panel-rail {
+    display: contents;
+  }
+
+  .user-panel-identity {
+    order: 1;
+    flex-direction: row;
+    align-items: center;
+    gap: 0.625rem;
+  }
+
+  .user-panel-avatar,
+  .user-panel-avatar-img,
+  .user-panel-avatar-fallback {
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 0.5rem;
+  }
+
+  .user-panel-avatar-fallback {
+    font-size: 1.3rem;
+  }
+
+  .user-panel-id {
+    flex: 1;
+    min-width: 0;
+    text-align: left;
+  }
+
+  .user-panel-meta-row {
+    justify-content: flex-start;
+  }
+
+  .user-panel-name {
+    margin-top: 0;
+    font-size: 0.875rem;
+  }
+
+  .user-panel-handle {
+    font-size: 0.6875rem;
+  }
+
+  /* 状态胶囊移到身份行右端（桌面是居中挂在头像下方） */
+  .user-panel-status {
+    flex: none;
+    width: auto;
+    margin: 0 0 0 auto;
+    justify-content: flex-end;
+  }
+
+  .user-panel-status-pill {
+    padding: 0.2rem 0.5rem;
+    font-size: 0.68rem;
+  }
+
+  .user-panel-main {
+    order: 2;
+    padding: 0.625rem 0 0;
+  }
+
+  /* 宫格用 flex 而不是 3 列 grid：普通用户只有两项，grid 会空出半格。
+     单列布局里紧跟消息，不要桌面那条垂直居中的 auto 外边距 */
+  .user-panel-nav {
+    order: 3;
+    margin: 0.625rem 0 0;
+    padding: 0.375rem 0;
+    border-top: 1px solid var(--line-divider);
+    display: flex;
+    flex-direction: row;
+    gap: 0.375rem;
+  }
+
+  .user-panel-nav a {
+    flex: 1 1 0;
+    min-width: 0;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.3125rem;
+    padding: 0.5rem 0.125rem 0.4375rem;
+  }
+
+  .user-panel-nav-icon {
+    font-size: 1.0625rem;
+  }
+
+  .user-panel-nav-label {
+    font-size: 0.65625rem;
+  }
+
+  .user-panel-logout-form {
+    order: 4;
+    margin-top: 0.625rem;
+    padding-top: 0.5rem;
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .user-panel-logout {
+    width: auto;
+    padding: 0.375rem 0.5rem;
+  }
+}

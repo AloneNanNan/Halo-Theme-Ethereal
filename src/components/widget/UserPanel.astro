@@ -1,0 +1,237 @@
+---
+// 导航栏账户面板（桌面双栏：左栏身份 + 导航，右栏消息；手机单列）。
+// 登录态、接口与缓存契约见 AGENTS.md「6.10 导航栏账户面板」。
+// 退出登录用 POST 表单：Halo 的 /logout 只接受 POST，th:action 由 Spring Security 方言
+// 自动补 CSRF 隐藏域（与 Halo 自带 logout 片段一致，勿改成 <a href="/logout">）。
+---
+
+<div class="contents">
+  <!-- ===== 入口：匿名 = 登录胶囊 / 已登录 = 头像 + 未读角标 ===== -->
+  <button
+    type="button"
+    sec:authorize="isAnonymous()"
+    data-user-panel-trigger
+    class="user-panel-login-pill btn-plain scale-animation h-11 rounded-lg active:scale-95"
+    aria-controls="user-panel-guest"
+    aria-expanded="false"
+    th:aria-label="#{userPanel.login}"
+    aria-label="登录"
+  >
+    <!-- 与搜索 / 配色 / 深浅色同尺寸的方形图标钮 -->
+    <span class="icon-[material-symbols--account-circle-outline] text-[1.25rem]"></span>
+  </button>
+
+  <button
+    type="button"
+    sec:authorize="isAuthenticated()"
+    data-user-panel-trigger
+    class="user-panel-trigger btn-plain scale-animation h-11 w-11 rounded-lg active:scale-90"
+    aria-controls="user-panel"
+    aria-expanded="false"
+    th:aria-label="#{userPanel.openMenu}"
+    aria-label="账户菜单"
+  >
+    <img data-user-avatar class="user-panel-avatar-img hidden" alt="" />
+    <span
+      data-user-fallback
+      class="user-panel-avatar-fallback icon-[material-symbols--person-rounded] text-[1.35rem]"
+    ></span>
+    <span data-trigger-badge class="user-panel-badge hidden"></span>
+  </button>
+
+  <!-- ===== 匿名：登录引导 ===== -->
+  <div
+    id="user-panel-guest"
+    data-user-panel
+    data-mode="guest"
+    sec:authorize="isAnonymous()"
+    class="user-panel user-panel-guest float-panel float-panel-closed absolute right-4"
+    role="group"
+    th:aria-label="#{userPanel.loginTitle(${site.title})}"
+    aria-label="登录"
+  >
+    <!-- 匿名态不铺垫能力清单：一句问候 + 登录目标站点，下面是两个动作 -->
+    <div class="user-panel-guest-title" th:text="#{userPanel.greeting}">
+      欢迎回来
+    </div>
+    <p
+      class="user-panel-guest-sub"
+      th:text="#{userPanel.loginTitle(${site.title})}"
+    >
+      登录
+    </p>
+    <a class="user-panel-cta" th:href="@{/login}">
+      <span class="icon-[material-symbols--login-rounded]"></span>
+      <span th:text="#{userPanel.loginAction}">使用已有账号登录</span>
+    </a>
+    <a
+      th:if="${site.allowRegistration}"
+      class="user-panel-cta user-panel-cta-ghost"
+      th:href="@{/signup}"
+      th:text="#{userPanel.signupAction}"
+    >
+      创建新账号
+    </a>
+  </div>
+
+  <!-- ===== 已登录：身份栏（含导航）+ 消息 ===== -->
+  <div
+    id="user-panel"
+    data-user-panel
+    data-mode="member"
+    sec:authorize="isAuthenticated()"
+    class="user-panel user-panel-member float-panel float-panel-closed absolute right-4"
+    role="group"
+    th:aria-label="#{userPanel.title}"
+    aria-label="账户菜单"
+  >
+    <div class="user-panel-body">
+      <!-- 左栏（桌面）：身份 + 导航 + 退出；手机端整栏拆开重排，见 user-panel.css 移动端块 -->
+      <aside class="user-panel-rail">
+        <div class="user-panel-identity">
+          <div class="user-panel-avatar">
+            <img data-user-avatar class="user-panel-avatar-img hidden" alt="" />
+            <span
+              data-user-fallback
+              class="user-panel-avatar-fallback icon-[material-symbols--person-rounded]"
+            ></span>
+          </div>
+          <div class="user-panel-id">
+            <div class="user-panel-name" data-user-name></div>
+            <div class="user-panel-meta-row">
+              <span class="user-panel-handle" data-user-handle></span>
+              <span
+                sec:authorize="hasRole('super-role')"
+                class="user-panel-role"
+                th:text="#{userPanel.adminRole}"
+              >
+                管理员
+              </span>
+            </div>
+          </div>
+          <div
+            th:if="${theme.config?.sidebar?.profile?.statusSettings?.enable != false}"
+            data-status-block
+            class="user-panel-status hidden"
+          >
+            <div data-status-pill-host class="user-panel-status-host"></div>
+          </div>
+        </div>
+
+        <nav class="user-panel-nav" th:aria-label="#{userPanel.title}">
+          <!-- 写文章直接进控制台编辑器；无发文权限的用户由控制台自行拦截 -->
+          <a th:href="@{/console/posts/editor}">
+            <span class="user-panel-nav-icon icon-[material-symbols--draw-rounded]"></span>
+            <span class="user-panel-nav-label" th:text="#{userPanel.writePost}">
+              写写文章
+            </span>
+          </a>
+          <a th:href="@{/uc/profile}">
+            <span class="user-panel-nav-icon icon-[material-symbols--person-outline]"></span>
+            <span class="user-panel-nav-label" th:text="#{userPanel.profile}">
+              个人中心
+            </span>
+          </a>
+          <a sec:authorize="hasRole('super-role')" th:href="@{/console}">
+            <span class="user-panel-nav-icon icon-[material-symbols--dashboard-outline]"></span>
+            <span class="user-panel-nav-label" th:text="#{userPanel.console}">
+              管理后台
+            </span>
+          </a>
+        </nav>
+
+        <form
+          th:action="@{/logout}"
+          method="post"
+          class="user-panel-logout-form"
+        >
+          <button type="submit" class="user-panel-logout">
+            <span class="user-panel-logout-icon icon-[material-symbols--logout-rounded]"></span>
+            <span th:text="#{userPanel.logout}">退出</span>
+          </button>
+        </form>
+      </aside>
+
+      <div class="user-panel-main">
+        <div class="user-panel-greeting">
+          <span th:text="#{userPanel.greeting}">欢迎回来</span>，
+          <span data-user-greet></span>
+        </div>
+        <!-- 时段问候（访客本地时间）：五段文案随 data-* 下发，脚本按小时挑一条 -->
+        <div
+          class="user-panel-greeting-sub"
+          data-user-greet-sub
+          th:data-greet-morning="#{userPanel.greetMorning}"
+          th:data-greet-noon="#{userPanel.greetNoon}"
+          th:data-greet-afternoon="#{userPanel.greetAfternoon}"
+          th:data-greet-evening="#{userPanel.greetEvening}"
+          th:data-greet-late="#{userPanel.greetLate}"
+        ></div>
+
+        <div class="user-panel-unread">
+          <span class="user-panel-unread-icon icon-[material-symbols--notifications-outline]"></span>
+          <b data-unread-count>0</b>
+          <span th:text="#{userPanel.unreadSuffix}">条未读消息</span>
+          <button
+            type="button"
+            data-mark-all
+            class="user-panel-mark-all"
+            disabled
+            th:text="#{userPanel.markAllRead}"
+          >
+            全部已读
+          </button>
+        </div>
+
+        <div class="user-panel-list" data-message-list></div>
+        <a
+          class="user-panel-more"
+          data-view-all-unread
+          th:href="@{/uc/notifications}"
+        >
+          <span th:text="#{userPanel.viewAll}">查看全部消息</span>
+          <span class="icon-[material-symbols--chevron-right-rounded]"></span>
+        </a>
+        <div class="user-panel-skeleton" data-message-skeleton>
+          <span></span>
+          <span></span>
+          <span></span>
+        </div>
+        <p
+          class="user-panel-empty hidden"
+          data-message-empty
+          th:text="#{userPanel.emptyMessages}"
+        >
+          暂无消息
+        </p>
+        <p
+          class="user-panel-tip hidden"
+          data-tip-error
+          th:text="#{userPanel.loadFailed}"
+        >
+          消息加载失败，请稍后再试
+        </p>
+        <p
+          class="user-panel-tip hidden"
+          data-tip-auth
+          th:text="#{userPanel.sessionExpired}"
+        >
+          登录状态已失效，请重新登录
+        </p>
+        <p
+          class="user-panel-tip hidden"
+          data-tip-permission
+          th:text="#{userPanel.noPermissionMessages}"
+        >
+          暂无权限查看站内消息
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script
+  src={`${import.meta.env.BASE_URL.replace(/\/+$/, "")}/assets/user-panel.js?v=${ASSET_VERSION}`}
+  defer
+  is:inline
+></script>

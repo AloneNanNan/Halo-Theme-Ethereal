@@ -26,6 +26,7 @@ interface Window {
 declare namespace astroHTML.JSX {
   interface HTMLAttributes {
     "th:each"?: string;
+    "th:action"?: string;
     "th:href"?: string;
     "th:text"?: string;
     "th:if"?: string;
@@ -70,5 +71,13 @@ declare namespace astroHTML.JSX {
     "th:data-theme-anim-style"?: string;
     "th:data-theme-anim-easing"?: string;
     "th:data-theme-anim-angle"?: string;
+    // 账户面板的时段问候（五段文案随元素下发，脚本按访客本地时间选）
+    "th:data-greet-morning"?: string;
+    "th:data-greet-noon"?: string;
+    "th:data-greet-afternoon"?: string;
+    "th:data-greet-evening"?: string;
+    "th:data-greet-late"?: string;
+    // Spring Security 方言（Halo 全局可用）：按登录态 / 角色条件渲染
+    "sec:authorize"?: string;
   }
 }
