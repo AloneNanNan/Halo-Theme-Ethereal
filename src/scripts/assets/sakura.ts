@@ -32,6 +32,22 @@ const baseDir = scriptUrl ? scriptUrl.replace(/[^/]*$/, "") : "";
 const IMG_URL = `${baseDir}images/effects/sakura.png${scriptQuery}`;
 const WORKER_URL = `${baseDir}sakura-worker.js${scriptQuery}`;
 
+/** 地址栏显隐引起的高度抖动阈值（px）：宽度未变且高度变化不超过该值时忽略 resize，
+ *  避免重置画布与压低逻辑视口导致花瓣批量重置（移动端滚动跳动） */
+const RESIZE_HEIGHT_THRESHOLD = 120;
+
+function isSignificantResize(
+  prevWidth: number,
+  prevHeight: number,
+  width: number,
+  height: number,
+): boolean {
+  return (
+    width !== prevWidth ||
+    Math.abs(height - prevHeight) > RESIZE_HEIGHT_THRESHOLD
+  );
+}
+
 /* ── 开关判定（与 setting-utils.ts 的 getStoredSakuraEnabled 语义一致：
  *    不可切换时忽略 localStorage，跟随全局默认） ── */
 
@@ -91,11 +107,23 @@ class MainThreadSakuraManager implements SakuraManagerLike {
     if (this.resizeRafId !== null) return;
     this.resizeRafId = requestAnimationFrame(() => {
       this.resizeRafId = null;
-      this.viewport.width = window.innerWidth;
-      this.viewport.height = window.innerHeight;
+      const width = window.innerWidth;
+      const height = window.innerHeight;
+      if (
+        !isSignificantResize(
+          this.viewport.width,
+          this.viewport.height,
+          width,
+          height,
+        )
+      ) {
+        return;
+      }
+      this.viewport.width = width;
+      this.viewport.height = height;
       if (this.canvas) {
-        this.canvas.width = this.viewport.width;
-        this.canvas.height = this.viewport.height;
+        this.canvas.width = width;
+        this.canvas.height = height;
       }
     });
   };
@@ -184,16 +212,24 @@ class WorkerSakuraManager implements SakuraManagerLike {
   private worker: Worker | null = null;
   private resizeRafId: number | null = null;
   private running = false;
+  private lastWidth = window.innerWidth;
+  private lastHeight = window.innerHeight;
 
   private readonly onResize = (): void => {
     // rAF 节流：避免高频 resize 向 Worker 发送大量跨线程消息
     if (this.resizeRafId !== null) return;
     this.resizeRafId = requestAnimationFrame(() => {
       this.resizeRafId = null;
+      const width = window.innerWidth;
+      const height = window.innerHeight;
+      if (!isSignificantResize(this.lastWidth, this.lastHeight, width, height))
+        return;
+      this.lastWidth = width;
+      this.lastHeight = height;
       this.worker?.postMessage({
         type: "resize",
-        width: window.innerWidth,
-        height: window.innerHeight,
+        width,
+        height,
       });
     });
   };
@@ -234,13 +270,17 @@ class WorkerSakuraManager implements SakuraManagerLike {
         }
       };
 
+      const width = window.innerWidth;
+      const height = window.innerHeight;
+      this.lastWidth = width;
+      this.lastHeight = height;
       worker.postMessage(
         {
           type: "init",
           config: SAKURA_CONFIG,
           canvas: offscreen,
-          width: window.innerWidth,
-          height: window.innerHeight,
+          width,
+          height,
           imgUrl: IMG_URL,
         },
         [offscreen],
