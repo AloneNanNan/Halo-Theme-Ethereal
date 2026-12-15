@@ -9,6 +9,7 @@
 
 import { getThemeConfig, setThemeConfig } from "./theme-config";
 import { lockPageScroll, unlockPageScroll } from "./scroll-lock";
+import { splitGraphemes } from "./text-graphemes";
 
 // 客户端 i18n：复用 Layout.astro 注入的全局助手（缺失时退化为回退文案）
 const t =
@@ -600,7 +601,9 @@ async function applyStatus() {
   // 同时清理历史嵌套 statusText 结构；避免切换状态后旧状态文案残留。
   const textInput =
     getModal().querySelector<HTMLInputElement>("#status-text-input");
-  const text = textInput ? textInput.value.trim().slice(0, 10) : "";
+  const text = textInput
+    ? splitGraphemes(textInput.value.trim()).slice(0, 10).join("")
+    : "";
   clearStatusTexts(statusSettings);
   statusSettings[key] = text;
 

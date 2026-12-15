@@ -2,6 +2,7 @@
 import { getThemeConfig } from "./theme-config";
 import type { ExternalLink } from "../types/config";
 import { lockPageScroll, unlockPageScroll } from "./scroll-lock";
+import { splitGraphemes } from "./text-graphemes";
 
 // 客户端 i18n：复用 Layout.astro 注入的全局助手（缺失时退化为回退文案）
 const t =
@@ -208,8 +209,9 @@ function createOrUpdateModal(targetUrl: string) {
     typeof rawAvatar === "string" && /^https?:\/\//i.test(rawAvatar)
       ? rawAvatar
       : "";
+  const urlChars = splitGraphemes(targetUrl);
   const displayUrl =
-    targetUrl.length > 70 ? targetUrl.slice(0, 70) + "..." : targetUrl;
+    urlChars.length > 70 ? urlChars.slice(0, 70).join("") + "..." : targetUrl;
 
   let siteName = "";
   try {

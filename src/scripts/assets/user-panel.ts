@@ -4,6 +4,7 @@
  * 消息标题 / 正文一律 textContent 渲染（服务端数据不可信，禁止 innerHTML）。
  */
 import { getThemeConfig } from "../../utils/theme-config";
+import { splitGraphemes } from "../../utils/text-graphemes";
 
 const USER_INFO_URL = "/apis/uc.api.halo.run/v1alpha1/users/-";
 const NOTIFICATION_BASE = "/apis/api.notification.halo.run/v1alpha1/userspaces";
@@ -211,9 +212,9 @@ if (panelEl && triggerEl && !window.__userPanelBound) {
     if (text) greetingSubEl.textContent = text;
   }
 
-  /** 头像首字：按字符取（emoji / 组合字不被截成半个） */
+  /** 头像首字：按字素取（emoji / 组合字不被截成半个） */
   function initialOf(name: string): string {
-    return Array.from(name.trim())[0] || "?";
+    return splitGraphemes(name.trim())[0] || "?";
   }
 
   function applyProfile(user: UserProfile) {
@@ -611,7 +612,8 @@ if (panelEl && triggerEl && !window.__userPanelBound) {
   }
 
   function truncate(text: string, max: number): string {
-    return text.length > max ? text.slice(0, max) + "…" : text;
+    const chars = splitGraphemes(text);
+    return chars.length > max ? chars.slice(0, max).join("") + "…" : text;
   }
 
   function formatTime(raw?: string): string {

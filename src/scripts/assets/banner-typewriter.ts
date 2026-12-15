@@ -1,9 +1,15 @@
 // @ts-nocheck —— legacy 手写脚本迁入源码目录（保持 ES5 原样，不做类型改造）
 // 打字机效果
+import { splitGraphemes } from "../../utils/text-graphemes";
+
 (function () {
   var TypewriterEffect = function (el, lines) {
     this.el = el;
     this.lines = lines;
+    // 按字素簇预切分：emoji / 组合字符不会被按 UTF-16 码元劈成半个代理项
+    this.segments = lines.map(function (line) {
+      return splitGraphemes(line);
+    });
     this.index = 0;
     this.charIdx = 0;
     this.deleting = false;
@@ -26,11 +32,11 @@
 
   TypewriterEffect.prototype.type = function () {
     var self = this;
-    var text = self.lines[self.index];
+    var chars = self.segments[self.index];
     if (!self.deleting) {
       self.charIdx++;
-      self.setText(text.substring(0, self.charIdx));
-      if (self.charIdx >= text.length) {
+      self.setText(chars.slice(0, self.charIdx).join(""));
+      if (self.charIdx >= chars.length) {
         if (self.lines.length > 1) {
           self.deleting = true;
           self.timeoutId = setTimeout(function () {
@@ -44,7 +50,7 @@
       }, self.typeSpeed);
     } else {
       self.charIdx--;
-      self.setText(text.substring(0, self.charIdx));
+      self.setText(chars.slice(0, self.charIdx).join(""));
       if (self.charIdx <= 0) {
         self.deleting = false;
         self.index = (self.index + 1) % self.lines.length;

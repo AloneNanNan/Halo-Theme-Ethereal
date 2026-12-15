@@ -1,6 +1,7 @@
 // @ts-nocheck —— 主体为从 post.bundle.js 提取的 legacy 画布海报代码（800+ 行 ES5），保持
 // 逐字迁移不作类型改造；仅外围 loadQRCode 为新逻辑。产物 public/assets/post-share.js
 //（esbuild 编译，勿手改）：文章分享图生成器 + 当前文章 URL 同步。
+import { splitGraphemes } from "../../utils/text-graphemes";
 
 // 客户端 i18n：复用 Layout.astro 注入的全局助手（缺失时退化为回退文案）
 var t =
@@ -139,8 +140,10 @@ var t =
     if (!text) return [];
     var lines = [],
       line = "";
-    for (var i = 0; i < text.length; i++) {
-      var ch = text.charAt(i);
+    // 按字素簇切分，避免把 emoji / 组合字符拆到两行产生乱码
+    var chars = splitGraphemes(text);
+    for (var i = 0; i < chars.length; i++) {
+      var ch = chars[i];
       if (ch === "\n") {
         lines.push(line);
         line = "";
@@ -155,6 +158,17 @@ var t =
     }
     if (line) lines.push(line);
     return lines;
+  }
+
+  // 末行超宽时按字素回退并追加省略号，避免把 emoji / 组合字符切成半个
+  function fitEllipsis(ctx, text, maxWidth) {
+    var chars = splitGraphemes(text);
+    while (
+      chars.length &&
+      ctx.measureText(chars.join("") + "...").width > maxWidth
+    )
+      chars.pop();
+    return chars.join("") + "...";
   }
 
   function roundedRect(ctx, x, y, w, h, r) {
@@ -367,9 +381,9 @@ var t =
     saveBtn.addEventListener("click", function () {
       try {
         var safeTitle =
-          (title || "post")
-            .replace(/[\\/:*?"<>|\s]+/g, "-")
+          splitGraphemes((title || "post").replace(/[\\/:*?"<>|\s]+/g, "-"))
             .slice(0, 40)
+            .join("")
             .replace(/-+$/, "") || "post";
         var link = document.createElement("a");
         link.download = safeTitle + "-share.png";
@@ -452,10 +466,7 @@ var t =
     var lines = wrapText(ctx, text, maxWidth);
     if (lines.length <= maxLines) return lines;
     var out = lines.slice(0, maxLines);
-    var last = out[maxLines - 1];
-    while (ctx.measureText(last + "...").width > maxWidth && last.length)
-      last = last.slice(0, -1);
-    out[maxLines - 1] = last + "...";
+    out[maxLines - 1] = fitEllipsis(ctx, out[maxLines - 1], maxWidth);
     return out;
   }
 
@@ -612,10 +623,7 @@ var t =
       var titleLines = wrapText(ctx, data.title, iw);
       if (titleLines.length > 2) {
         titleLines = titleLines.slice(0, 2);
-        var last = titleLines[1];
-        while (ctx.measureText(last + "...").width > iw && last.length)
-          last = last.slice(0, -1);
-        titleLines[1] = last + "...";
+        titleLines[1] = fitEllipsis(ctx, titleLines[1], iw);
       }
       var titleY = dividerY + 36;
       for (var ti = 0; ti < titleLines.length; ti++) {
@@ -738,7 +746,7 @@ var t =
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.fillText(
-        (data.author && data.author.charAt(0)) || "?",
+        (data.author && splitGraphemes(data.author)[0]) || "?",
         avatarX + avatarSize / 2,
         avatarY + avatarSize / 2,
       );
@@ -819,10 +827,7 @@ var t =
     var lines = wrapText(ctx, title, maxW);
     if (lines.length > 2) {
       lines = lines.slice(0, 2);
-      var last = lines[1];
-      while (ctx.measureText(last + "...").width > maxW && last.length)
-        last = last.slice(0, -1);
-      lines[1] = last + "...";
+      lines[1] = fitEllipsis(ctx, lines[1], maxW);
     }
     var lineH = 54;
     var baseY = cy + coverH - 22;
