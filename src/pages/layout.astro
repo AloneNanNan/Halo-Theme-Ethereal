@@ -92,6 +92,15 @@ const contentSlot = `<th:block th:replace="\${content}" />`;
       }}
     >
       (() => {
+        // 存储被禁用时访问 localStorage 会抛错，统一走兜底读取
+        var lsGet = function (key) {
+          try {
+            var s = window.localStorage;
+            return s ? s.getItem(key) : null;
+          } catch (e) {
+            return null;
+          }
+        };
         const configHue = document.documentElement.dataset.hue || "250";
         const fixedHue = document.documentElement.dataset.hueFixed === "true";
 
@@ -106,8 +115,8 @@ const contentSlot = `<th:block th:replace="\${content}" />`;
         var enableChange =
           typeof __eecs !== "undefined" && __eecs !== null ? __eecs : true;
         var storedTheme;
-        if (enableChange && localStorage.getItem("__user_chose_theme")) {
-          storedTheme = localStorage.getItem("theme") || defaultScheme;
+        if (enableChange && lsGet("__user_chose_theme")) {
+          storedTheme = lsGet("theme") || defaultScheme;
         } else {
           storedTheme = defaultScheme;
         }
@@ -138,9 +147,7 @@ const contentSlot = `<th:block th:replace="\${content}" />`;
         );
         document.documentElement.classList.add("color-scheme-" + contractMode);
 
-        const hue = fixedHue
-          ? configHue
-          : localStorage.getItem("hue") || configHue;
+        const hue = fixedHue ? configHue : lsGet("hue") || configHue;
         document.documentElement.style.setProperty("--hue", hue);
         document.documentElement.style.setProperty(
           "--page-width",

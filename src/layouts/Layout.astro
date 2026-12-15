@@ -314,8 +314,13 @@ const themeSettingScript = `<script type="application/json" id="theme-config" th
         }
         var cur = window.__etherealLangTag(document.documentElement.lang);
         if (cur === defaultLang) return;
-        if (sessionStorage.getItem("__ethereal_lang_bootstrapped")) return;
-        sessionStorage.setItem("__ethereal_lang_bootstrapped", "1");
+        try {
+          if (sessionStorage.getItem("__ethereal_lang_bootstrapped")) return;
+          sessionStorage.setItem("__ethereal_lang_bootstrapped", "1");
+        } catch (e) {
+          // 存储被禁用时拿不到防重标记，直接放弃跳转，避免无限刷新
+          return;
+        }
         window.__etherealSetLanguage(defaultLang);
         window.location.replace(window.location.href);
       })();
@@ -336,6 +341,15 @@ const themeSettingScript = `<script type="application/json" id="theme-config" th
       }}
     >
       (() => {
+        // 存储被禁用时访问 localStorage 会抛错，统一走兜底读取
+        var lsGet = function (key) {
+          try {
+            var s = window.localStorage;
+            return s ? s.getItem(key) : null;
+          } catch (e) {
+            return null;
+          }
+        };
         const configHue = document.documentElement.dataset.hue || "250";
         const fixedHue = document.documentElement.dataset.hueFixed === "true";
 
@@ -352,8 +366,8 @@ const themeSettingScript = `<script type="application/json" id="theme-config" th
           typeof __eecs !== "undefined" && __eecs !== null ? __eecs : true;
         // 允许切换时：仅当用户手动选择过才读 localStorage，否则始终用后台默认
         var storedTheme;
-        if (enableChange && localStorage.getItem("__user_chose_theme")) {
-          storedTheme = localStorage.getItem("theme") || defaultScheme;
+        if (enableChange && lsGet("__user_chose_theme")) {
+          storedTheme = lsGet("theme") || defaultScheme;
         } else {
           storedTheme = defaultScheme;
         }
@@ -384,9 +398,7 @@ const themeSettingScript = `<script type="application/json" id="theme-config" th
         );
         document.documentElement.classList.add("color-scheme-" + contractMode);
 
-        const hue = fixedHue
-          ? configHue
-          : localStorage.getItem("hue") || configHue;
+        const hue = fixedHue ? configHue : lsGet("hue") || configHue;
         document.documentElement.style.setProperty("--hue", hue);
         document.documentElement.style.setProperty(
           "--page-width",
@@ -527,6 +539,21 @@ const themeSettingScript = `<script type="application/json" id="theme-config" th
          开关关闭时忽略并清理对应 localStorage（与 __eecs 语义一致）。 -->
     <script is:inline>
       (function () {
+        // 存储被禁用时访问 localStorage 会抛错，统一走兜底读写
+        var lsGet = function (key) {
+          try {
+            var s = window.localStorage;
+            return s ? s.getItem(key) : null;
+          } catch (e) {
+            return null;
+          }
+        };
+        var lsRemove = function (key) {
+          try {
+            var s = window.localStorage;
+            if (s) s.removeItem(key);
+          } catch (e) {}
+        };
         var carrier = document.getElementById("config-carrier");
         if (!carrier) return;
         var d = carrier.dataset;
@@ -542,33 +569,33 @@ const themeSettingScript = `<script type="application/json" id="theme-config" th
 
         // 卡片样式：边框和阴影 / 跟随主题色 / 高级材质
         // （卡片悬浮效果已不对访客开放：恒用后台默认，仅清理历史残留键）
-        localStorage.removeItem("cardHoverLift");
+        lsRemove("cardHoverLift");
         if (appearanceOn) {
-          var cardBorder = localStorage.getItem("cardBorder");
+          var cardBorder = lsGet("cardBorder");
           if (cardBorder != null) {
             body.classList.toggle("card-border-enabled", cardBorder === "true");
           }
-          var followTheme = localStorage.getItem("cardFollowTheme");
+          var followTheme = lsGet("cardFollowTheme");
           if (followTheme != null) {
             body.classList.toggle(
               "card-follow-theme-enabled",
               followTheme === "true",
             );
           }
-          var blur = localStorage.getItem("navbarBlur");
+          var blur = lsGet("navbarBlur");
           if (blur != null) {
             body.classList.toggle("navbar-blur-enabled", blur === "true");
           }
         } else {
-          localStorage.removeItem("cardBorder");
-          localStorage.removeItem("cardFollowTheme");
-          localStorage.removeItem("navbarBlur");
+          lsRemove("cardBorder");
+          lsRemove("cardFollowTheme");
+          lsRemove("navbarBlur");
         }
 
         // 透明设置（全屏透明模式）：覆盖 body 内联变量
         if (wallpaperOn) {
           var num = function (key) {
-            var n = parseFloat(localStorage.getItem(key) || "");
+            var n = parseFloat(lsGet(key) || "");
             return isNaN(n) ? null : n;
           };
           var opacity = num("wallpaperOpacity");
@@ -590,9 +617,9 @@ const themeSettingScript = `<script type="application/json" id="theme-config" th
             body.style.setProperty("--transparent-card-alpha", String(alpha));
           }
         } else {
-          localStorage.removeItem("wallpaperOpacity");
-          localStorage.removeItem("wallpaperBlur");
-          localStorage.removeItem("wallpaperCardAlpha");
+          lsRemove("wallpaperOpacity");
+          lsRemove("wallpaperBlur");
+          lsRemove("wallpaperCardAlpha");
         }
 
         // 壁纸模式访客覆盖：写 html[data-banner-display] + 切 body.enable-banner，
@@ -601,7 +628,7 @@ const themeSettingScript = `<script type="application/json" id="theme-config" th
         // BANNER_EXTEND_ROUNDING，勿硬编码到别处）。内容解析前生效无 FOUC
         if (wallpaperOn) {
           var bannerModes = ["disabled", "banner", "fullscreen", "transparent"];
-          var mode = localStorage.getItem("bannerDisplay");
+          var mode = lsGet("bannerDisplay");
           if (bannerModes.indexOf(mode) === -1) {
             mode = d.bannerDisplayDefault || "banner";
           }
@@ -626,7 +653,7 @@ const themeSettingScript = `<script type="application/json" id="theme-config" th
             mode === "banner" || mode === "fullscreen",
           );
         } else {
-          localStorage.removeItem("bannerDisplay");
+          lsRemove("bannerDisplay");
         }
 
         // 全屏布局访客覆盖（classic/hero）：写 html[data-fullscreen-layout]，
@@ -634,7 +661,7 @@ const themeSettingScript = `<script type="application/json" id="theme-config" th
         // 保留属性值；访客开关关闭时清 localStorage、交回后台默认（SSR 已写入）
         if (wallpaperOn) {
           var fsLayouts = ["classic", "hero"];
-          var fsLayout = localStorage.getItem("fullscreenLayout");
+          var fsLayout = lsGet("fullscreenLayout");
           if (fsLayouts.indexOf(fsLayout) === -1) {
             fsLayout = d.fullscreenLayoutDefault || "classic";
           }
@@ -643,33 +670,33 @@ const themeSettingScript = `<script type="application/json" id="theme-config" th
             fsLayout,
           );
         } else {
-          localStorage.removeItem("fullscreenLayout");
+          lsRemove("fullscreenLayout");
         }
 
         // 壁纸设置访客覆盖（波浪 + 首页壁纸标题）：关闭时给 body 加对应
         // 隐藏类（CSS 门控）；开启/缺省时由后台默认决定
         if (wallpaperOn) {
           var waveDefault = d.waveDefault !== "false";
-          var waveStored = localStorage.getItem("bannerWave");
+          var waveStored = lsGet("bannerWave");
           var waveOn = waveStored == null ? waveDefault : waveStored === "true";
           if (!waveOn) body.classList.add("wave-disabled");
 
           var bannerTitleDefault = d.bannerTitleDefault !== "false";
-          var bannerTitleStored = localStorage.getItem("bannerTitle");
+          var bannerTitleStored = lsGet("bannerTitle");
           var bannerTitleOn =
             bannerTitleStored == null
               ? bannerTitleDefault
               : bannerTitleStored === "true";
           if (!bannerTitleOn) body.classList.add("banner-title-disabled");
         } else {
-          localStorage.removeItem("bannerWave");
-          localStorage.removeItem("bannerTitle");
+          lsRemove("bannerWave");
+          lsRemove("bannerTitle");
         }
 
         // 特效（樱花）：可切换时由 sakura.js 自行读取 localStorage 决定启停；
         // 关闭时清理，交回全局默认（与 setting-utils 的忽略语义一致）
         if (!effectsOn) {
-          localStorage.removeItem("sakuraEnabled");
+          lsRemove("sakuraEnabled");
         }
       })();
     </script>

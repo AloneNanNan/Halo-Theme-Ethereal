@@ -2,6 +2,8 @@
 // 访客文章布局覆盖（显示设置「列表/网格」）：同步脚本（无 defer），PostList 容器解析后
 // 立即执行、首帧绘制前完成换类。必须先于 post-list-layout.js（标签顺序保证），瀑布流
 // 初始化才能读到覆盖后的布局类。换页由 SwupScriptsPlugin 重执行。
+import { safeGetItem, safeRemoveItem } from "../../utils/safe-storage";
+
 (function () {
   var container = document.getElementById("post-list-container");
   if (!container) return;
@@ -22,11 +24,11 @@
     (!carrier || carrier.dataset.visitorEnable !== "false") &&
     (!carrier || carrier.dataset.visitorAppearance !== "false");
   if (!switchable) {
-    localStorage.removeItem("postListLayout");
+    safeRemoveItem("postListLayout");
     return;
   }
 
-  var mode = localStorage.getItem("postListLayout");
+  var mode = safeGetItem("postListLayout");
   if (mode !== "list" && mode !== "grid") return;
   if (mode === container.dataset.serverLayout) return;
 
@@ -51,10 +53,10 @@
     (!carrier || carrier.dataset.visitorEnable !== "false") &&
     (!carrier || carrier.dataset.visitorAppearance !== "false");
   if (!switchable) {
-    localStorage.removeItem("postListMasonry");
+    safeRemoveItem("postListMasonry");
     return;
   }
-  var masonry = localStorage.getItem("postListMasonry");
+  var masonry = safeGetItem("postListMasonry");
   if (masonry === "true" || masonry === "false") {
     container.setAttribute("data-masonry", masonry);
   }

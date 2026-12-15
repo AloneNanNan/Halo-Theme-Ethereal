@@ -13,6 +13,7 @@ import {
   type SakuraContext,
   type SakuraViewport,
 } from "./_sakura-core";
+import { safeGetItem } from "../../utils/safe-storage";
 
 interface SakuraManagerLike {
   init: () => void;
@@ -50,7 +51,7 @@ function isVisitorSwitchable(): boolean {
 function getEnabledOnLoad(): boolean {
   const def = getDefaultEnabled();
   if (!isVisitorSwitchable()) return def;
-  const stored = localStorage.getItem("sakuraEnabled");
+  const stored = safeGetItem("sakuraEnabled");
   return stored == null ? def : stored === "true";
 }
 

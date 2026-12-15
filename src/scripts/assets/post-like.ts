@@ -1,5 +1,10 @@
 // 构建产物：public/assets/post-like.js（源码在 src/scripts/assets/，esbuild 编译，勿手改产物）
 import { getThemeConfig } from "./_theme-config";
+import {
+  safeGetItem,
+  safeRemoveItem,
+  safeSetItem,
+} from "../../utils/safe-storage";
 
 // 文章点赞按钮（Halo API 服务端存储）
 (function () {
@@ -26,11 +31,11 @@ import { getThemeConfig } from "./_theme-config";
   var postName = likeBtn.getAttribute("data-post");
   var svCount = parseInt(likeBtn.getAttribute("data-count") || "0", 10);
   var key = "ethereal-like-" + postName;
-  var liked = localStorage.getItem(key) === "1";
+  var liked = safeGetItem(key) === "1";
   var countEl = document.getElementById("post-like-count");
   var count = Math.max(
     svCount,
-    parseInt(localStorage.getItem(key + "-count") || "0", 10) || 0,
+    parseInt(safeGetItem(key + "-count") || "0", 10) || 0,
   );
 
   if (liked) likeBtn.classList.add("liked");
@@ -48,9 +53,9 @@ import { getThemeConfig } from "./_theme-config";
     if (Date.now() < cooldownUntil) return;
     // 乐观更新：先本地标记已赞、计数 +1（失败时回滚，与 upvote.js 瞬间版行为对齐）
     likeBtn.classList.add("liked");
-    localStorage.setItem(key, "1");
+    safeSetItem(key, "1");
     count++;
-    localStorage.setItem(key + "-count", String(count));
+    safeSetItem(key + "-count", String(count));
     if (countEl) {
       countEl.textContent = String(count);
       countEl.style.display = "flex";
@@ -72,8 +77,8 @@ import { getThemeConfig } from "./_theme-config";
       .catch(function (e) {
         // 点赞失败：回滚乐观更新（计数 -1、撤销已赞、清除本地标记、抖动提示）
         console.warn("[Like] 点赞失败", e && e.message);
-        localStorage.removeItem(key);
-        localStorage.removeItem(key + "-count");
+        safeRemoveItem(key);
+        safeRemoveItem(key + "-count");
         likeBtn.classList.remove("liked");
         count = Math.max(svCount, count - 1);
         if (countEl) {

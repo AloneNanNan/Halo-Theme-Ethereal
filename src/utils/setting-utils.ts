@@ -10,6 +10,7 @@ import {
 } from "../constants/constants.ts";
 import type { LIGHT_DARK_MODE } from "../types/config";
 import { readDurBannerMs } from "./dur-banner";
+import { safeGetItem, safeRemoveItem, safeSetItem } from "./safe-storage";
 
 let restoreTransitionFrame = 0;
 
@@ -51,14 +52,14 @@ export function getHue(): number {
   if (isHueFixed()) {
     return getDefaultHue();
   }
-  const stored = localStorage.getItem("hue");
+  const stored = safeGetItem("hue");
   return stored ? Number.parseInt(stored, 10) : getDefaultHue();
 }
 
 export function setHue(hue: number): void {
   const nextHue = isHueFixed() ? getDefaultHue() : hue;
   if (!isHueFixed()) {
-    localStorage.setItem("hue", String(nextHue));
+    safeSetItem("hue", String(nextHue));
   }
   const r = document.querySelector(":root") as HTMLElement;
   if (!r) {
@@ -112,8 +113,8 @@ let currentColorScheme: LIGHT_DARK_MODE = DEFAULT_THEME;
 export function setTheme(theme: LIGHT_DARK_MODE, store = false): void {
   currentColorScheme = theme;
   if (store) {
-    localStorage.setItem("theme", theme);
-    localStorage.setItem("__user_chose_theme", "1");
+    safeSetItem("theme", theme);
+    safeSetItem("__user_chose_theme", "1");
   }
   applyThemeToDocument(theme);
 }
@@ -146,8 +147,8 @@ export function getStoredTheme(): LIGHT_DARK_MODE {
   }
 
   // 允许切换时：仅当用户手动选择过才读取 localStorage，否则始终用后台默认
-  if (localStorage.getItem("__user_chose_theme")) {
-    return (localStorage.getItem("theme") as LIGHT_DARK_MODE) || defaultScheme;
+  if (safeGetItem("__user_chose_theme")) {
+    return (safeGetItem("theme") as LIGHT_DARK_MODE) || defaultScheme;
   }
   return defaultScheme;
 }
@@ -245,7 +246,7 @@ function triggerContentTransition(afterExit: () => void): void {
 
 export function getStoredPostListLayout(): PostListLayoutMode | null {
   if (!getVisitorSwitches().appearance) return null;
-  const stored = localStorage.getItem("postListLayout");
+  const stored = safeGetItem("postListLayout");
   return stored === "list" || stored === "grid" ? stored : null;
 }
 
@@ -270,7 +271,7 @@ export function applyPostListLayout(mode: PostListLayoutMode): void {
 }
 
 export function setPostListLayout(mode: PostListLayoutMode): void {
-  localStorage.setItem("postListLayout", mode);
+  safeSetItem("postListLayout", mode);
   applyPostListLayout(mode);
 }
 
@@ -292,34 +293,34 @@ export function getDefaultCardFollowTheme(): boolean {
 
 export function getStoredNavbarBlur(): boolean {
   if (!getVisitorSwitches().appearance) return getDefaultNavbarBlur();
-  const stored = localStorage.getItem("navbarBlur");
+  const stored = safeGetItem("navbarBlur");
   return stored == null ? getDefaultNavbarBlur() : stored === "true";
 }
 
 export function getStoredCardBorder(): boolean {
   if (!getVisitorSwitches().appearance) return getDefaultCardBorder();
-  const stored = localStorage.getItem("cardBorder");
+  const stored = safeGetItem("cardBorder");
   return stored == null ? getDefaultCardBorder() : stored === "true";
 }
 
 export function getStoredCardFollowTheme(): boolean {
   if (!getVisitorSwitches().appearance) return getDefaultCardFollowTheme();
-  const stored = localStorage.getItem("cardFollowTheme");
+  const stored = safeGetItem("cardFollowTheme");
   return stored == null ? getDefaultCardFollowTheme() : stored === "true";
 }
 
 export function setNavbarBlur(enabled: boolean): void {
-  localStorage.setItem("navbarBlur", String(enabled));
+  safeSetItem("navbarBlur", String(enabled));
   document.body.classList.toggle("navbar-blur-enabled", enabled);
 }
 
 export function setCardBorder(enabled: boolean): void {
-  localStorage.setItem("cardBorder", String(enabled));
+  safeSetItem("cardBorder", String(enabled));
   document.body.classList.toggle("card-border-enabled", enabled);
 }
 
 export function setCardFollowTheme(enabled: boolean): void {
-  localStorage.setItem("cardFollowTheme", String(enabled));
+  safeSetItem("cardFollowTheme", String(enabled));
   document.body.classList.toggle("card-follow-theme-enabled", enabled);
 }
 
@@ -331,7 +332,7 @@ export function getDefaultPostListMasonry(): boolean {
 
 export function getStoredPostListMasonry(): boolean {
   if (!getVisitorSwitches().appearance) return getDefaultPostListMasonry();
-  const stored = localStorage.getItem("postListMasonry");
+  const stored = safeGetItem("postListMasonry");
   return stored == null ? getDefaultPostListMasonry() : stored === "true";
 }
 
@@ -355,7 +356,7 @@ export function applyPostListMasonry(enabled: boolean): void {
 }
 
 export function setPostListMasonry(enabled: boolean): void {
-  localStorage.setItem("postListMasonry", String(enabled));
+  safeSetItem("postListMasonry", String(enabled));
   applyPostListMasonry(enabled);
 }
 
@@ -387,15 +388,12 @@ export function getStoredWallpaperParams(): WallpaperParams {
   if (!getVisitorSwitches().wallpaper) return defaults;
   return {
     opacity: parseNum(
-      localStorage.getItem("wallpaperOpacity") ?? undefined,
+      safeGetItem("wallpaperOpacity") ?? undefined,
       defaults.opacity,
     ),
-    blur: parseNum(
-      localStorage.getItem("wallpaperBlur") ?? undefined,
-      defaults.blur,
-    ),
+    blur: parseNum(safeGetItem("wallpaperBlur") ?? undefined, defaults.blur),
     cardAlpha: parseNum(
-      localStorage.getItem("wallpaperCardAlpha") ?? undefined,
+      safeGetItem("wallpaperCardAlpha") ?? undefined,
       defaults.cardAlpha,
     ),
   };
@@ -416,7 +414,7 @@ export function setWallpaperParam(
   key: "wallpaperOpacity" | "wallpaperBlur" | "wallpaperCardAlpha",
   value: number,
 ): void {
-  localStorage.setItem(key, String(value));
+  safeSetItem(key, String(value));
   applyWallpaperParams(getStoredWallpaperParams());
 }
 
@@ -446,7 +444,7 @@ export function getDefaultBannerDisplay(): BannerDisplayMode {
 
 export function getStoredBannerDisplay(): BannerDisplayMode {
   if (!getVisitorSwitches().wallpaper) return getDefaultBannerDisplay();
-  const stored = localStorage.getItem("bannerDisplay");
+  const stored = safeGetItem("bannerDisplay");
   return isBannerDisplayMode(stored) ? stored : getDefaultBannerDisplay();
 }
 
@@ -503,7 +501,7 @@ export function applyBannerDisplay(mode: BannerDisplayMode): void {
 }
 
 export function setBannerDisplay(mode: BannerDisplayMode): void {
-  localStorage.setItem("bannerDisplay", mode);
+  safeSetItem("bannerDisplay", mode);
   applyBannerDisplay(mode);
 }
 
@@ -530,7 +528,7 @@ export function getDefaultFullscreenLayout(): FullscreenLayoutMode {
 
 export function getStoredFullscreenLayout(): FullscreenLayoutMode {
   if (!getVisitorSwitches().wallpaper) return getDefaultFullscreenLayout();
-  const stored = localStorage.getItem("fullscreenLayout");
+  const stored = safeGetItem("fullscreenLayout");
   return isFullscreenLayoutMode(stored) ? stored : getDefaultFullscreenLayout();
 }
 
@@ -547,13 +545,13 @@ export function applyFullscreenLayout(mode: FullscreenLayoutMode): void {
 }
 
 export function setFullscreenLayout(mode: FullscreenLayoutMode): void {
-  localStorage.setItem("fullscreenLayout", mode);
+  safeSetItem("fullscreenLayout", mode);
   applyFullscreenLayout(mode);
 }
 
 /** 恢复后台默认布局（面板 Reset；与现有 reset* 系列一致：清 localStorage 后应用默认值） */
 export function resetFullscreenLayout(): void {
-  localStorage.removeItem("fullscreenLayout");
+  safeRemoveItem("fullscreenLayout");
   applyFullscreenLayout(getDefaultFullscreenLayout());
 }
 
@@ -565,7 +563,7 @@ export function getDefaultWave(): boolean {
 
 export function getStoredWave(): boolean {
   if (!getVisitorSwitches().wallpaper) return getDefaultWave();
-  const stored = localStorage.getItem("bannerWave");
+  const stored = safeGetItem("bannerWave");
   return stored == null ? getDefaultWave() : stored === "true";
 }
 
@@ -576,7 +574,7 @@ export function applyWave(enabled: boolean): void {
 }
 
 export function setWave(enabled: boolean): void {
-  localStorage.setItem("bannerWave", String(enabled));
+  safeSetItem("bannerWave", String(enabled));
   applyWave(enabled);
 }
 
@@ -588,7 +586,7 @@ export function getDefaultBannerTitle(): boolean {
 
 export function getStoredBannerTitle(): boolean {
   if (!getVisitorSwitches().wallpaper) return getDefaultBannerTitle();
-  const stored = localStorage.getItem("bannerTitle");
+  const stored = safeGetItem("bannerTitle");
   return stored == null ? getDefaultBannerTitle() : stored === "true";
 }
 
@@ -621,7 +619,7 @@ export function applyBannerTitle(enabled: boolean): void {
 }
 
 export function setBannerTitle(enabled: boolean): void {
-  localStorage.setItem("bannerTitle", String(enabled));
+  safeSetItem("bannerTitle", String(enabled));
   applyBannerTitle(enabled);
 }
 
@@ -635,7 +633,7 @@ export function getDefaultSakuraEnabled(): boolean {
 /** 访客当前樱花开关：特效切换关闭时忽略 localStorage，跟随全局默认 */
 export function getStoredSakuraEnabled(): boolean {
   if (!getVisitorSwitches().effects) return getDefaultSakuraEnabled();
-  const stored = localStorage.getItem("sakuraEnabled");
+  const stored = safeGetItem("sakuraEnabled");
   return stored == null ? getDefaultSakuraEnabled() : stored === "true";
 }
 
@@ -647,7 +645,7 @@ export function applySakura(enabled: boolean): void {
 }
 
 export function setSakuraEnabled(enabled: boolean): void {
-  localStorage.setItem("sakuraEnabled", String(enabled));
+  safeSetItem("sakuraEnabled", String(enabled));
   applySakura(enabled);
 }
 
@@ -656,7 +654,7 @@ export function setSakuraEnabled(enabled: boolean): void {
 /** 布局默认值是服务端渲染的初始类，由 visitor-post-layout.js 记到 data-server-layout。
  *  已是默认布局时 applyPostListLayout 内部会跳过，无需在此重复判断 */
 export function resetPostListLayout(): void {
-  localStorage.removeItem("postListLayout");
+  safeRemoveItem("postListLayout");
   const container = document.getElementById("post-list-container");
   const server = container?.dataset.serverLayout;
   if (server === "grid" || server === "list") {
@@ -665,10 +663,10 @@ export function resetPostListLayout(): void {
 }
 
 export function resetCardStyle(): void {
-  localStorage.removeItem("cardBorder");
-  localStorage.removeItem("cardFollowTheme");
-  localStorage.removeItem("navbarBlur");
-  localStorage.removeItem("postListMasonry");
+  safeRemoveItem("cardBorder");
+  safeRemoveItem("cardFollowTheme");
+  safeRemoveItem("navbarBlur");
+  safeRemoveItem("postListMasonry");
   document.body.classList.toggle("card-border-enabled", getDefaultCardBorder());
   document.body.classList.toggle(
     "card-follow-theme-enabled",
@@ -680,28 +678,28 @@ export function resetCardStyle(): void {
 }
 
 export function resetWallpaperParams(): void {
-  localStorage.removeItem("wallpaperOpacity");
-  localStorage.removeItem("wallpaperBlur");
-  localStorage.removeItem("wallpaperCardAlpha");
+  safeRemoveItem("wallpaperOpacity");
+  safeRemoveItem("wallpaperBlur");
+  safeRemoveItem("wallpaperCardAlpha");
   applyWallpaperParams(getDefaultWallpaperParams());
 }
 
 export function resetWallpaperMode(): void {
-  localStorage.removeItem("bannerDisplay");
+  safeRemoveItem("bannerDisplay");
   applyBannerDisplay(getDefaultBannerDisplay());
 }
 
 export function resetWave(): void {
-  localStorage.removeItem("bannerWave");
+  safeRemoveItem("bannerWave");
   applyWave(getDefaultWave());
 }
 
 export function resetBannerTitle(): void {
-  localStorage.removeItem("bannerTitle");
+  safeRemoveItem("bannerTitle");
   applyBannerTitle(getDefaultBannerTitle());
 }
 
 export function resetSakura(): void {
-  localStorage.removeItem("sakuraEnabled");
+  safeRemoveItem("sakuraEnabled");
   applySakura(getDefaultSakuraEnabled());
 }
