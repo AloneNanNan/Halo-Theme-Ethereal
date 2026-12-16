@@ -2495,7 +2495,7 @@ spec:
               name: enable_apply_btn
               value: true
               label: 显示申请友链按钮
-              help: "在友链页面申请友链流程卡片下方显示「申请友链」按钮，点击弹出申请表单。需安装 Links 插件并开启访客提交友链功能"
+              help: "在友链页面标题右侧和申请流程卡片下方显示「申请友链」按钮：标题右侧按钮滚动到申请流程处，下方按钮弹出申请表单。需安装 Links 插件并开启访客提交友链功能"
 
             - $formkit: switch
               name: enable_random_visit

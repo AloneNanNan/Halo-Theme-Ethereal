@@ -1,5 +1,5 @@
 // 友链页脚本合并（构建产物：public/assets/links.bundle.js，源码在 src/scripts/assets/，esbuild 编译，勿手改产物）
-// 由 requirements / collapse / copy / link-apply / random-visit / search 合并，各 IIFE 守卫独立保留；
+// 由 requirements / collapse / copy / link-apply / random-visit / search / apply-anchor 合并，各 IIFE 守卫独立保留；
 // link-apply 与 random-visit 的原 th:if 门控移除，改由内部守卫（元素不存在即不绑定/不执行）
 
 import {
@@ -710,4 +710,36 @@ import {
     apply();
     input.focus();
   });
+})();
+
+// 页头「申请友链」锚点钮：平滑滚到申请流程卡片顶部。
+// 捕获阶段拦截：Swup 的点击委托挂在 document 冒泡阶段且按元素顶边滚动（不认
+// 偏移），不拦住会被它再滚一次并压到固定导航栏下方。
+(function () {
+  if (window.__linkApplyAnchorBound) return;
+  window.__linkApplyAnchorBound = true;
+
+  // 与 moment.astro 的 #comment 落位同口径：导航栏 4.5rem + 1.5rem 留白
+  var NAV_OFFSET = 6 * 16;
+
+  document.addEventListener(
+    "click",
+    function (e) {
+      var target = e.target;
+      if (!(target instanceof Element)) return;
+      if (!target.closest("#link-apply-anchor")) return;
+      var flow = document.getElementById("link-apply-flow");
+      if (!flow) return;
+      e.preventDefault();
+      e.stopPropagation();
+      window.scrollTo({
+        top: Math.max(
+          0,
+          flow.getBoundingClientRect().top + window.scrollY - NAV_OFFSET,
+        ),
+        behavior: "smooth",
+      });
+    },
+    true,
+  );
 })();

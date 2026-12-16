@@ -189,6 +189,20 @@ import PageHeader from "../components/control/PageHeader.astro";
           随机访问
         </span>
       </button>
+      <!-- 页头申请友链入口：显隐条件与下方 #link-apply-btn 同步；点击锚点滚到
+           申请流程卡片（行为见 links.bundle.js 的 apply-anchor IIFE）。 -->
+      <a
+        th:if="${theme.config?.links?.features?.enable_apply_btn != false and linkApplicationEnabled == true}"
+        id="link-apply-anchor"
+        href="#link-apply-flow"
+        class="act-outline group w-fit active:scale-95"
+        title="申请友链"
+        th:title="#{page.links.applyTitle}"
+        slot="right"
+      >
+        <span class="icon-[material-symbols--rocket-launch-rounded] text-base"></span>
+        <span th:text="#{page.links.applyButton}">申请友链</span>
+      </a>
     </PageHeader>
 
     <div class="px-6 pb-5 md:px-9" th:if="${not #lists.isEmpty(groups)}">
@@ -476,6 +490,7 @@ import PageHeader from "../components/control/PageHeader.astro";
       >
         <div
           class="flex flex-col rounded-xl border p-4 pb-3"
+          id="link-apply-flow"
           style="border-color: color-mix(in oklab, var(--primary) 18%, transparent)"
         >
           <h3 class="mb-4 mt-1 flex items-center gap-2 text-base font-bold text-90">
@@ -685,8 +700,8 @@ import PageHeader from "../components/control/PageHeader.astro";
     </div>
   </div>
 
-  <!-- 友链页脚本：由 requirements/collapse/copy/link-apply/random-visit/search
-       六个脚本合并为单请求；link-apply 与 random-visit 的原 th:if 门控改由脚本内部守卫
+  <!-- 友链页脚本：由 requirements/collapse/copy/link-apply/random-visit/search/apply-anchor
+       七个脚本合并为单请求；link-apply 与 random-visit 的原 th:if 门控改由脚本内部守卫
        （按钮/模态框不存在即不绑定，行为等价，见 links.bundle.js 各 IIFE 注释） -->
   <script
     src={`${import.meta.env.BASE_URL.replace(/\/+$/, "")}/assets/links.bundle.js?v=${ASSET_VERSION}`}
