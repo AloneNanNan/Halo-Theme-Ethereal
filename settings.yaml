@@ -391,6 +391,12 @@ spec:
               name: customButtons
               label: 自定义按钮
               help: "自定义浮动按钮，按钮将显示在默认按钮上方"
+              itemFormMode: accordion
+              itemLabels:
+                - type: text
+                  label: $value.name
+                - type: text
+                  label: $value.url
               children:
                 - $formkit: text
                   name: name
@@ -703,6 +709,7 @@ spec:
                   label: 链接
                   value: []
                   help: "未选图标的条目将按名称渲染为文字按钮，图标与名称都留空的条目不显示"
+                  itemFormMode: accordion
                   itemLabels:
                     - type: text
                       label: $value.name
@@ -999,6 +1006,7 @@ spec:
                   sticky: false
                 - value: categories
                 - value: tag
+              itemFormMode: accordion
               itemLabels:
                 - type: text
                   label: $value.value
@@ -1062,6 +1070,7 @@ spec:
               value:
                 - value: hitokoto
                 - value: site-stats
+              itemFormMode: accordion
               itemLabels:
                 - type: text
                   label: $value.value
@@ -1123,6 +1132,7 @@ spec:
               label: 移动端小组件
               help: "单独配置移动端显示的小组件以及顺序，留空则沿用上面两个列表的条目与顺序（左栏+右栏）"
               value: []
+              itemFormMode: accordion
               itemLabels:
                 - type: text
                   label: $value.value
@@ -1197,6 +1207,12 @@ spec:
             - $formkit: array
               name: social_media
               label: 社交媒体
+              itemFormMode: accordion
+              itemLabels:
+                - type: text
+                  label: $value.name
+                - type: text
+                  label: $value.url
               children:
                 - $formkit: iconify
                   name: social_icon
@@ -2060,6 +2076,12 @@ spec:
                   label: 卡片按钮
                   help: "最多 3 个；第 1 个为主按钮（主题色高亮），后两个为次按钮"
                   max: 3
+                  itemFormMode: accordion
+                  itemLabels:
+                    - type: text
+                      label: $value.label
+                    - type: text
+                      label: $value.url
                   # 刻意不预置默认条目：按钮的「文字 + 链接」都标了 required，
                   # 预置空链接的示例会让后台一打开就报校验错误、存不下去。
                   children:
@@ -2099,6 +2121,12 @@ spec:
                       url: /links
                     - label: 朋友圈
                       url: /friends
+                  itemFormMode: accordion
+                  itemLabels:
+                    - type: text
+                      label: $value.label
+                    - type: text
+                      label: $value.url
                   children:
                     - $formkit: text
                       name: label
@@ -2298,6 +2326,12 @@ spec:
                   label: 页脚卡片按钮
                   help: "最多5条"
                   max: 5
+                  itemFormMode: accordion
+                  itemLabels:
+                    - type: text
+                      label: $value.label
+                    - type: text
+                      label: $value.url
                   children:
                     - $formkit: text
                       name: label
@@ -2420,6 +2454,12 @@ spec:
               name: items
               label: 链接项
               help: "在页脚添加自定义超链接或HTML内容，填写HTML后优先渲染HTML，覆盖名称和链接"
+              itemFormMode: accordion
+              itemLabels:
+                - type: text
+                  label: $value.name
+                - type: text
+                  label: $value.url
               children:
                 - $formkit: text
                   name: name
@@ -2566,6 +2606,10 @@ spec:
                   desc: "在本页下方评论区留言提交申请"
                 - title: "等待审核"
                   desc: "确认信息无误后会尽快添加您的友链"
+              itemFormMode: accordion
+              itemLabels:
+                - type: text
+                  label: $value.title
               children:
                 - $formkit: text
                   name: title
@@ -2597,6 +2641,10 @@ spec:
                     <li>本博客严格遵守中华人民共和国法律法规，友情链接及其他外链，仅为了方便学习与交流而收集整理</li>
                     <li>本人能力有限，无法逐一甄别每篇文章的全部内容，也无法实时跟进并确认原作者后续是否对链接内容进行篡改，包括但不限于发布违法信息、植入恶意代码、诱导点击或破坏用户计算机等行为</li>
                     </ul>
+              itemFormMode: accordion
+              itemLabels:
+                - type: text
+                  label: $value.title
               children:
                 - $formkit: text
                   name: title
