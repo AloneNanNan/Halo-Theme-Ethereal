@@ -18,7 +18,6 @@ export function unlockPageScroll(): void {
   document.documentElement.classList.remove(LOCK_CLASS);
 }
 
-/** 换页复位：弹层随页面失效，直接清掉锁（不依赖调用方成对 unlock） */
 export function resetPageScrollLock(): void {
   locked = false;
   document.documentElement.classList.remove(LOCK_CLASS);

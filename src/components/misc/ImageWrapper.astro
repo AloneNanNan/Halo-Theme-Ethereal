@@ -7,9 +7,7 @@ interface Props {
   position?: string;
   loading?: "lazy" | "eager";
   fetchpriority?: "high" | "low" | "auto";
-  /** 可选：srcset 属性值（如 MainGridLayout 传入的 bannerSrcsetExpr 结果），原样输出到 th:srcset */
   srcset?: string;
-  /** 可选：sizes 属性值，如 "100vw"（全宽 Banner）、"(min-width: 1024px) 256px, 192px"（头像） */
   sizes?: string;
 }
 

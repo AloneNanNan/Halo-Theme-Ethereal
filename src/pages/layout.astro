@@ -1,9 +1,4 @@
 ---
-// Halo 2.26+ 页面布局契约模板：供插件自有前台页面（如插件模板通过
-// `th:replace="~{layout :: html(head=..., content=...)}"` 调用）复用主题外壳。
-// 契约声明见 <html th:fragment="html (head, content)">，构建后输出 templates/layout.html。
-// 该模板仅作为插件页的兜底外壳，复用全局样式 + 导航栏 + 页脚；侧边栏小组件、
-// banner、Swup 过渡、访客样式覆盖等不在契约范围内（契约只传 head / content 两个槽位）。
 import Navbar from "../components/Navbar.astro";
 import Footer from "../components/Footer.astro";
 import {
@@ -18,9 +13,6 @@ import {
   speedCustomStyleThExpr,
 } from "../utils/speed-style";
 
-// 引入全局样式：顺序与 src/scripts/app.ts 的相对顺序保持一致（CSS 级联覆盖
-// 依赖导入顺序），仅省略插件页用不到的小组件样式（comment-widget /
-// external-link-modal / link-apply-modal / profile-status）。改顺序先对照 app.ts
 import "../styles/global.css";
 import "../styles/utilities.css";
 import "../styles/variables.css";
@@ -38,7 +30,6 @@ const themeSettingScript = `<script type="application/json" id="theme-config" th
        /*[[\${theme.config}]]*/
     </script>`;
 
-// th:block 无法作为 Astro JSX 标签（含冒号），按 halo:comment 惯例用字符串注入
 const headSlot = `<th:block th:if="\${head != null}">
       <th:block th:replace="\${head}" />
     </th:block>`;
@@ -69,14 +60,11 @@ const contentSlot = `<th:block th:replace="\${content}" />`;
       th:content="${site.title}"
       th:if="${theme.config?.misc?.seo?.enable_metadata != false}"
     />
-    <!-- 契约：调用方经 head 传标题时由其提供；本布局仅在 head 为空时输出站点标题 -->
     <title th:if="${head == null}" th:text="${site.title}"></title>
-    <!-- favicon 由 Halo 注入，主题不输出（避免与注入重复） -->
 
     <Fragment set:html={themeSettingScript} />
     <script th:inline="javascript" is:inline>
-      // @ts-nocheck 本脚本组多处使用 define:vars 注入常量，检查器无法感知（构建期注入）
-      // 后台配色配置（与 Layout.astro 同式，供下方暗色模式初始化读取）
+      // @ts-nocheck
       var __ecs =
         /*[[${theme.config?.style?.colorScheme?.color_scheme}]]*/ "auto";
       var __eecs = /*[[${theme.config?.layout?.mobileMenu?.enable_change_color_scheme ?: theme.config?.style?.colorScheme?.enable_change_color_scheme}]]*/ true;
@@ -92,7 +80,6 @@ const contentSlot = `<th:block th:replace="\${content}" />`;
       }}
     >
       (() => {
-        // 存储被禁用时访问 localStorage 会抛错，统一走兜底读取
         var lsGet = function (key) {
           try {
             var s = window.localStorage;
@@ -134,7 +121,6 @@ const contentSlot = `<th:block th:replace="\${content}" />`;
           document.documentElement.classList.remove("dark");
         }
 
-        // 插件配色契约：与 setting-utils.applyThemeToDocument、Layout.astro 启动脚本同步（契约见 AGENTS.md 6.5）
         const contractMode =
           storedTheme === LIGHT_MODE || storedTheme === DARK_MODE
             ? storedTheme
@@ -155,14 +141,12 @@ const contentSlot = `<th:block th:replace="\${content}" />`;
         );
       })();
     </script>
-    <!-- 插件页自身的 head 片段（title / meta / 样式等） -->
     <Fragment set:html={headSlot} />
   </head>
   <body
     class="relative min-h-screen transition"
     th:classappend="${(theme.config?.style?.styleSwitches?.navbar_blur ? ' navbar-blur-enabled' : '') + (theme.config?.style?.styleSwitches?.card_hover_lift != false ? ' card-hover-lift-enabled' : '')}"
   >
-    <!-- 与 MainGridLayout 同款导航栏外壳：顶部行 + 导航栏 -->
     <div
       id="top-row"
       class="pointer-events-none relative z-50 mx-auto w-full max-w-(--page-width) px-0 transition md:px-4"
@@ -175,7 +159,6 @@ const contentSlot = `<th:block th:replace="\${content}" />`;
       </div>
     </div>
 
-    <!-- 插件页正文 -->
     <div id="main-panel-wrapper" class="relative z-30">
       <div class="relative mx-auto w-full max-w-(--page-width) px-4 py-6 md:px-4">
         <main id="main-grid" class="min-w-0">
@@ -190,8 +173,6 @@ const contentSlot = `<th:block th:replace="\${content}" />`;
       <Footer />
     </div>
 
-    <!-- Halo 核心页脚注入（备案/统计等）；halo: 前缀元素无法直接写 JSX，按
-         halo:comment 惯例用字符串注入，避免 Astro 把 <halo:footer /> 改写为 <halo :footer> -->
     <Fragment set:html={"<halo:footer />"} />
   </body>
 </html>

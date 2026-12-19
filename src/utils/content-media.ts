@@ -1,4 +1,3 @@
-// 图片灯箱 & 相册图库
 type Destroyable = { destroy?: () => void };
 
 let lightbox: Destroyable | undefined;

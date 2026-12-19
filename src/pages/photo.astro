@@ -10,7 +10,6 @@ import { exifHasDataExpr } from "../utils/photo-exif";
   description="${not #strings.isEmpty(photo.spec.description) ? #strings.abbreviate(photo.spec.description, 120) : (not #strings.isEmpty(photo.spec.displayName) ? photo.spec.displayName : #messages.msg('page.photo.description', site.title))}"
 >
   <Fragment slot="head">
-    <!-- 页面标题由 Layout.astro 统一输出；此处仅保留页面特有 head 内容 -->
     <meta
       property="og:image"
       th:content="${not #strings.isEmpty(photo.spec.cover) ? photo.spec.cover : photo.spec.url}"
@@ -110,7 +109,6 @@ import { exifHasDataExpr } from "../utils/photo-exif";
         th:aria-label="#{page.photos.openImage}"
         aria-label="Open full image"
       >
-        <!-- 用 EXIF 原始宽高比预占空间，避免大图加载瞬间黑色容器高度跳动（CLS）；无 EXIF 时不设 -->
         <img
           id="photo-detail-image"
           alt=""
@@ -127,7 +125,6 @@ import { exifHasDataExpr } from "../utils/photo-exif";
           th:if={exifHasDataExpr}
           class="rounded-xl bg-(--btn-regular-bg) px-4 py-4"
         >
-          <!-- 是否渲染由外层 th:if 控制，组件内不再重复判定 -->
           <PhotoExifMeta />
         </div>
         <div

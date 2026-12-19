@@ -1,7 +1,4 @@
 ---
-// 最近日程小组件（配套 halo-plugin-schedule-calendar）：数据取
-// scheduleCalendarFinder.upcoming(limit)（未来 365 天按开始时间排序）；插件不可用时经
-// pluginFinder.available 降级、避免全站 500；显示条数读 sidebar.schedule.limit（默认 3）。
 import WidgetLayout from "./WidgetLayout.astro";
 
 interface Props {
@@ -21,13 +18,11 @@ const className = Astro.props.class;
     th:remove="tag"
     th:with="schedulePluginAvailable=${pluginFinder.available('schedule-calendar')}"
   >
-    <!-- 插件可用：渲染最近日程列表 -->
     <div
       th:if="${schedulePluginAvailable}"
       th:remove="tag"
       th:with="scheduleItems=${scheduleCalendarFinder.upcoming(theme.config?.sidebar?.schedule?.limit ?: 3)}"
     >
-      <!-- 空状态 -->
       <div
         th:if="${#lists.isEmpty(scheduleItems)}"
         class="px-3 py-8 text-center text-50"
@@ -37,7 +32,6 @@ const className = Astro.props.class;
           暂无日程
         </p>
       </div>
-      <!-- 日程列表 -->
       <ul th:unless="${#lists.isEmpty(scheduleItems)}" class="space-y-1 px-2.5">
         <li
           th:each="item, itemStat : ${scheduleItems}"
@@ -78,7 +72,6 @@ const className = Astro.props.class;
         </li>
       </ul>
     </div>
-    <!-- 插件未安装：优雅降级提示 -->
     <div
       th:unless="${schedulePluginAvailable}"
       class="px-3 py-6 text-center text-xs text-30"

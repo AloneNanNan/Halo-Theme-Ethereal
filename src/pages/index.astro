@@ -3,17 +3,12 @@ import PostList from "../components/PostList.astro";
 import MainGridLayout from "../layouts/MainGridLayout.astro";
 ---
 
-<!-- 首页 description 让位：站长配置了系统 SEO 描述时不再输出主题描述（不抑制会与
-     Halo 注入的描述并存、首页出现两条；见 AGENTS.md 6.7） -->
 <MainGridLayout
   title="${site.title}"
   isHomePage={true}
   description="${theme.config?.sidebar?.profile?.bio}"
   descriptionShowIfExpr="!#strings.isEmpty(theme.config?.sidebar?.profile?.bio) and #strings.isEmpty(site.seo?.description)"
 >
-  <!-- 页面 <title> 由 Layout.astro 统一输出，此处不再重复定义 -->
-  <!-- 首页 h1 兜底：banner 标题缺失时用隐藏站点名（sr-only），保证首页始终有且只有一个
-       h1（Swup 无障碍插件要求）；与 MainGridLayout 的 banner h1 渲染条件精确互斥。 -->
   <h1
     th:if="${not ((theme.config?.style?.bannerText == null or theme.config?.style?.bannerText?.enable == null or theme.config?.style?.bannerText?.enable) and theme.config?.style?.bannerText?.title != null)}"
     class="sr-only"

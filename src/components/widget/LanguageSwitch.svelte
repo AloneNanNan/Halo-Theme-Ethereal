@@ -2,9 +2,6 @@
   import { onMount } from "svelte";
   import { t } from "../../utils/i18n";
 
-  // 前台语言面板：仅三种可选手动语言（跟随系统不提供，默认语言由后台「主题语言」配置决定）。
-  // 切换机制：写入 Halo 官方 language cookie（ThemeLocaleContextResolver 原生支持，
-  // 优先级高于站点首选语言与浏览器语言），随后整页刷新由 Thymeleaf 服务端用新语言重渲染。
   const LANGS: { code: string; icon: string; label: string }[] = [
     {
       code: "zh-CN",
@@ -26,9 +23,6 @@
   let panelOpen = $state(false);
   let currentLang = $state("");
 
-  // 当前生效语言：优先取 language cookie（访客显式选择），否则回退到
-  // 服务端渲染的 <html lang>（站点默认 / 浏览器语言解析结果）。
-  // 归一化逻辑复用 Layout.astro 注入的全局 __etherealLangTag（单一来源）
   function detectCurrent(): string {
     const match = document.cookie.match(/(?:^|;\s*)language=([^;]*)/);
     const value = match ? match[1].trim() : "";
@@ -37,7 +31,6 @@
 
   function onDocumentClick(e: MouseEvent) {
     const target = e.target as Element | null;
-    // 点击按钮/面板范围之外则收起（与深浅色切换面板同款 document 级委托）
     if (target && !target.closest("#language-switch, #language-panel")) {
       panelOpen = false;
     }
@@ -56,10 +49,8 @@
   function switchLang(code: string) {
     panelOpen = false;
     if (code === detectCurrent()) return;
-    // 防重复触发：同一次会话内连点语言项只发一次重载（页面刷新后标记自然清空）
     if (window.__etherealLangSwitching) return;
     window.__etherealLangSwitching = true;
-    // 写语言 cookie（复用全局助手）+ 显式选择标记：标记存在时默认语言引导不再覆盖访客选择
     window.__etherealSetLanguage(code);
     document.cookie =
       "ethereal_lang_chosen=1; path=/; max-age=31536000; samesite=Lax";
@@ -87,9 +78,6 @@
     </div>
   </button>
 
-  <!-- 点击主按钮展开的悬浮选框：打开时 float-panel-closed 移除（浮层显示），
-       选择语言 / 再次点击 / 点击外部三种方式收起。面板容器 role="none"
-       让 menu 的直接语义子项收敛为 menuitem（严格 ARIA） -->
   <div
     id="language-panel"
     role="none"

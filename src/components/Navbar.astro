@@ -11,19 +11,13 @@ const className = Astro.props.class;
 ---
 
 <div id="navbar" class="z-50">
-  <!-- 顶部延伸层（开高级材质时模糊，关闭时纯色卡片背景）：
-       navbar-blur 类恒挂载，由 body.navbar-blur-enabled 单一控制（访客/后台同源），
-       模糊与纯色样式见 components.css -->
   <div class="navbar-blur absolute left-0 right-0 -top-8 h-8 transition"></div>
 
-  <!-- 分离的模糊背景层：承载 backdrop-filter，避免 Backdrop Root 阻断子元素 -->
   <div
     class="navbar-blur absolute left-0 right-0 top-0 h-[4.5rem] rounded-(--radius-large) !rounded-t-none transition"
     style="max-width: var(--page-width); margin: 0 auto;"
   ></div>
 
-  <!-- 内容层：无 backdrop-filter，z-index 高于模糊层，背景透明（露下层模糊/纯色）；
-       id="navbar-card" 供欢迎弹窗等按导航栏卡片实际边缘（max-w 居中后）对齐 -->
   <div
     id="navbar-card"
     class:list={[
@@ -31,9 +25,6 @@ const className = Astro.props.class;
       "relative z-10 mx-auto flex h-[4.5rem] max-w-(--page-width) items-center justify-between px-4 rounded-(--radius-large) !rounded-t-none",
     ]}
   >
-    <!-- 首页链接：可见文本即站点标题，作为天然可访问名，故不设静态 aria-label
-         （避免与可见文本不一致触发 WCAG 2.5.3 Label in Name 违规）。
-         仅当「显示网站名」关闭（标题文字隐藏、无可见文本）时才补 aria-label=site.title -->
     <a
       th:href="@{/}"
       th:aria-label="${theme.config?.layout?.mobileMenu?.showTitle == false ? site.title : null}"
@@ -85,14 +76,11 @@ const className = Astro.props.class;
               ></span>
             </div>
           </a>
-          <!-- PC 端子菜单下拉（宽度与 left 见 components.css 的 .submenu-panel：
-               宽度按内容自适应，最右项改由 right: 0 兜底） -->
           <div
             th:if="${hasChildren}"
             class="submenu-panel absolute top-full mt-5 rounded-2xl p-2 opacity-0 pointer-events-none -translate-y-1 group-hover:opacity-100 group-hover:pointer-events-auto group-hover:translate-y-0 z-50"
             th:id="'pc-submenu-' + ${itemStat.index}"
           >
-            <!-- 父页面概览链接（仅触控设备显示） -->
             <a
               th:href="@{${menuItem.status.href}}"
               th:target="${menuItem.spec.target?.value}"
@@ -164,16 +152,12 @@ const className = Astro.props.class;
 
     <div class="flex items-center">
       <Search client:only="svelte" />
-      <!-- 语言切换按钮：位于显示设置按钮左边。后台开关：布局设置 → 菜单栏设置 → 语言切换；
-           面板仅列三种手动语言，默认语言由「样式设置 → 主题语言」配置 -->
       <span
         th:if="${theme.config?.layout?.mobileMenu?.enable_change_language == null || theme.config?.layout?.mobileMenu?.enable_change_language}"
         th:remove="tag"
       >
         <LanguageSwitch client:only="svelte" />
       </span>
-      <!-- 面板切换不再使用内联 onclick（CSP 友好），由 public/assets/navbar.js 的 document 级事件委托统一处理。
-           入口可见性：总开关开启且任一标签页可用（外观/壁纸/特效）；总开关关闭则入口隐藏 -->
       <button
         th:if="${theme.config?.layout?.mobileMenu?.visitorStyle?.enable != false and ((theme.config?.layout?.mobileMenu?.visitorStyle?.appearance != false) or (theme.config?.layout?.mobileMenu?.visitorStyle?.wallpaper != false) or (theme.config?.layout?.mobileMenu?.visitorStyle?.effects != false))}"
         th:aria-label="#{nav.displaySettings}"
@@ -210,8 +194,6 @@ const className = Astro.props.class;
     </div>
 
     <NavMenuPanel />
-    <!-- 显示设置面板：与入口按钮同条件门控——总开关关闭或全部标签页关闭时，
-         面板及其 client:only chunk 不随页面传输（th:if 包住组件输出，含 module script 标签） -->
     <span
       th:if="${theme.config?.layout?.mobileMenu?.visitorStyle?.enable != false and ((theme.config?.layout?.mobileMenu?.visitorStyle?.appearance != false) or (theme.config?.layout?.mobileMenu?.visitorStyle?.wallpaper != false) or (theme.config?.layout?.mobileMenu?.visitorStyle?.effects != false))}"
       th:remove="tag"

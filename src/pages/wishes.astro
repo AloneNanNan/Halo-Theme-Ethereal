@@ -3,30 +3,20 @@ import MainGridLayout from "../layouts/MainGridLayout.astro";
 import PageHeader from "../components/control/PageHeader.astro";
 ---
 
-<!--
-  心愿便签页（Wishboard 插件适配）：便签墙视框风格——视框内便签可拖动（带 macOS 窗口圆点），
-  筛选标签 / 纪念日徽章 / 发布输入栏悬浮在视框内。
-  两种渲染模式：插件内置页（enableBuiltinPage=true，插件拦截 /wishes 并注入 pageTitle 等变量）
-  与 Halo 自定义页（后台选「心愿便签」模板，注入 singlePage 变量）。
--->
 <MainGridLayout
   title="${(singlePage != null ? singlePage.spec.title : (pageTitle ?: #messages.msg('page.wishes.title'))) + ' - ' + site.title}"
   description="#{page.wishes.description(${site.title})}"
 >
   <Fragment slot="head">
-    <!-- 独立页面 canonical：插件内置页模式（无 singlePage）不输出；og 标签由 Layout.astro
-         统一输出；开关见「杂项设置 → SEO 设置」 -->
     <link
       rel="canonical"
       th:href="@{${site.url + singlePage.status.permalink}}"
       th:if="${singlePage != null and theme.config?.misc?.seo?.enable_metadata != false}"
     />
-    <!-- 页面标题由 Layout.astro 统一输出；以下为页面特有 head 内容 -->
     <link
       rel="stylesheet"
       href={`${import.meta.env.BASE_URL.replace(/\/+$/, "")}/assets/wishes.css?v=${ASSET_VERSION}`}
     />
-    <!-- 页面级 i18n 注入（参照 PhotoI18n 模式，合并到全局 i18nResources，供 wishes.js 读取） -->
     <script is:inline th:inline="javascript">
       window.i18nResources = {
         ...(window.i18nResources || {}),
@@ -51,7 +41,6 @@ import PageHeader from "../components/control/PageHeader.astro";
     </script>
   </Fragment>
 
-  <!-- 插件未安装提示 -->
   <section
     th:if="${wishFinder == null}"
     class="card-base onload-animation mb-4 px-6 py-16 text-center text-50"
@@ -79,7 +68,6 @@ import PageHeader from "../components/control/PageHeader.astro";
              wishes=${wishFinder.listApproved()},
              typeMap=${wishFinder.getTypeMap()}"
   >
-    <!-- ===== 头部卡：新版页头（modern，含图标水印）+ 类型筛选池 ===== -->
     <div class="card-base page-head-card onload-animation mb-4">
       <div class="wish-board-header">
         <PageHeader
@@ -97,7 +85,6 @@ import PageHeader from "../components/control/PageHeader.astro";
           ]}
         >
           <span th:text="${wishesTitle}">心愿便签</span>
-          <!-- 纪念日片（与页头统计片同款，容器复用全局 .stat；天数由 JS 写入） -->
           <div
             th:if="${wishesDays}"
             class="stat"
@@ -112,9 +99,6 @@ import PageHeader from "../components/control/PageHeader.astro";
           </div>
         </PageHeader>
       </div>
-      <!-- 类型筛选池（上移至此与其他页分组池一致）：data-seg-ready 直出显示滑块；滑块由
-           页尾内联脚本驱动、不走全局 filter-seg.js——wishes.js 只切 .active。「全部」不带
-           计数；类型项计数由插件 countByType() 提供（客户端过滤范式）。 -->
       <div class="px-6 pb-5 md:px-9">
         <div class="seg-scroll">
           <div class="seg" id="wishTabs" data-seg-ready>
@@ -147,10 +131,8 @@ import PageHeader from "../components/control/PageHeader.astro";
       </div>
     </div>
 
-    <!-- ===== 内容卡：便签画布（散布与拖动区域） ===== -->
     <div id="wishBoard" class="wish-board card-base onload-animation mb-4">
       <div class="wish-board-body">
-        <!-- 便签卡片（JS 随机散布 + 可拖动） -->
         <article
           th:each="wish, iter : ${wishes}"
           class="wish-card"
@@ -225,7 +207,6 @@ import PageHeader from "../components/control/PageHeader.astro";
           </div>
         </article>
 
-        <!-- 空状态（完全无便签） -->
         <div
           th:if="${#lists.isEmpty(wishes)}"
           class="wish-empty"
@@ -233,12 +214,10 @@ import PageHeader from "../components/control/PageHeader.astro";
         >
           <span th:text="#{page.wishes.empty}">还没有便签，来贴第一张吧</span>
         </div>
-        <!-- 空状态（筛选后无结果，JS 控制） -->
         <div class="wish-empty" id="wishFilterEmpty" style="display: none">
           <span th:text="#{page.wishes.emptyFiltered}">该类型下暂无便签</span>
         </div>
 
-        <!-- 发布输入栏（底部悬浮） -->
         <div th:if="${wishesSubmit}" class="wish-input-bar" id="wishInputBar">
           <input
             type="text"
@@ -325,9 +304,6 @@ import PageHeader from "../components/control/PageHeader.astro";
 
   <div id="wishToast" class="wish-toast" role="status" aria-live="polite"></div>
 
-  <!-- 心愿池滑块：wishes.js 点击只切 .active（客户端筛选），此处独立驱动
-       .seg-thumb。不走全局 filter-seg.js——其依 .seg-active 定位且 refresh
-       会把滑块弹回；本脚本以 .active 为准，点击/载入/缩放时校正。 -->
   <script is:inline>
     (function () {
       function placeTo(el, animate) {
@@ -352,8 +328,6 @@ import PageHeader from "../components/control/PageHeader.astro";
           animate,
         );
       }
-      // 页头「x 便签」统计片：类型筛选是客户端行为，需按当前可见卡片重算。放内联脚本而非
-      // wishes.js：外部脚本 URL 带固定 ?v=<主题版本>，版本未升时可能命中旧缓存。
       function syncNotesStat() {
         var stat = document.querySelector('[data-stat="wish-notes"] b');
         if (!stat) return;
@@ -373,8 +347,6 @@ import PageHeader from "../components/control/PageHeader.astro";
           var btn =
             e.target && e.target.closest ? e.target.closest(".wish-tab") : null;
           if (btn) {
-            // 点击预移动（与全局 filter-seg.js 同款手感）：先滑向被点项，
-            // 再等 wishes.js 切换 .active 后校正（同一次点击，注册顺序不定）
             placeTo(btn, true);
             setTimeout(function () {
               place(true);

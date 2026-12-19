@@ -1,6 +1,3 @@
-// src/scripts/app.ts — 应用入口：协调所有初始化逻辑
-
-// ── 全局样式 ──
 import "../styles/global.css";
 import "../styles/utilities.css";
 import "../styles/variables.css";
@@ -16,14 +13,10 @@ import "../styles/external-link-modal.css";
 import "../styles/link-apply-modal.css";
 import "../styles/profile-status.css";
 import "../styles/user-panel.css";
-// 音乐播放器样式用静态导入而非动态 import：动态 import 时 Vite 预加载清单会保留独立
-// 文件名、每次开页多一个 music-player.<hash>.css 的 404 请求；静态导入并入主样式包（+1.2KB）。
 import "../styles/music-player.css";
 
-// ── 第三方 ──
 import "overlayscrollbars/styles/overlayscrollbars.css";
 
-// ── 工具模块 ──
 import {
   HERO_TITLE_REVEAL_WINDOW_MS,
   SWUP_SCROLL_END_FALLBACK_MS,
@@ -55,7 +48,6 @@ import {
   destroyAll,
 } from "../utils/content-media";
 
-// ── 自定义滚动条（懒加载，等入场动画结束后初始化） ──
 let scrollbarInitialized = false;
 function initCustomScrollbar() {
   if (scrollbarInitialized) return;
@@ -65,7 +57,7 @@ function initCustomScrollbar() {
   import("overlayscrollbars").then(({ OverlayScrollbars }) => {
     let mounted = false;
     const mount = () => {
-      if (mounted) return; // 防重入：Promise.all 与 setTimeout 兜底可能双调
+      if (mounted) return;
       mounted = true;
       OverlayScrollbars(
         { target: bodyElement, cancel: { nativeScrollbarsOverlaid: true } },
@@ -76,10 +68,6 @@ function initCustomScrollbar() {
             autoHideDelay: 500,
             autoHideSuspend: false,
           },
-          // 降低滚动/事件驱动的同步测量频率（默认 event: [33, 99]：滚动中 33ms
-          // 内即触发 update，OS 内部对 target 读尺寸 → 每帧强制重排）。放大首
-          // 延迟与间隔后，滚动时测量节流到 100ms/250ms 档，显著减少 layout
-          // thrash；其余字段保持库默认值
           update: {
             debounce: {
               mutation: [0, 33],
@@ -91,11 +79,6 @@ function initCustomScrollbar() {
         },
       );
     };
-    // OverlayScrollbars 初始化会把 body 内容裹进滚动容器（appendChild 移动全部元素），
-    // Chrome 对被移动且动画未结束的元素会重建动画对象，导致入场动画重放（时间点即
-    // overlayscrollbars 下载完成瞬间）。等 fade-in-up 全部结束再初始化（2s 兜底防动画
-    // 异常卡住），此时动画已被下方的一次性保护清理，移动不再触发重放。挂载触发一次全量
-    // 重排（数百 ms），用 requestIdleCallback 错峰到主线程空闲；不可用时立即执行。
     const runWhenIdle = (task: () => void): void => {
       if ("requestIdleCallback" in window) {
         window.requestIdleCallback(task, { timeout: 1500 });
@@ -122,10 +105,6 @@ function initCustomScrollbar() {
   });
 }
 
-// ── 入场动画一次性保护 ──
-// 元素移动（滚动容器包裹等）/样式重算会让 CSS 动画从头重放。用 document 级委托在动画
-// 结束/取消后清理：.onload-animation 元素移除类；banner 标题/副标题/链接行（动画由
-// CSS 选择器定义、无类可移）内联固化终态（opacity: 1 + animation: none）。
 function removeOnloadAnimation(e: AnimationEvent) {
   const el = e.target as Element | null;
   if (!el) return;
@@ -145,35 +124,23 @@ function removeOnloadAnimation(e: AnimationEvent) {
 document.addEventListener("animationend", removeOnloadAnimation);
 document.addEventListener("animationcancel", removeOnloadAnimation);
 
-// ── Banner 显示 ──
-// 揭示逻辑（媒体就绪判定 + 首帧门槛 + 摘 opacity-0/scale-105）统一放在
-// MainGridLayout 的内联脚本里，经 window.__etherealRevealBanners 暴露：首屏由它
-// 在解析期直接调用（不等本模块，避免主 bundle 拖慢 LCP），Swup 换页后重建的 banner
-// 由这里再调一次。保持单一实现——双容器/多媒体的就绪判定不再各写一份。
 function showBanner() {
   const revealBanners = (window as any).__etherealRevealBanners;
   if (typeof revealBanners === "function") {
     revealBanners();
     return;
   }
-  // 内联脚本缺失（异常构建）时的兜底：直接显示，宁可丢动画也不能让 banner 永久隐藏
   document.querySelectorAll(".banner-reveal").forEach((banner) => {
     banner.classList.remove("opacity-0", "scale-105");
   });
 }
 
-// ── Banner overlay 显隐同步 ──
-// #banner-overlay 在 Swup 容器外、跨页不被替换，SSR 非首页设 display:none 需手动同步。
-// 首载由 banner-responsive.ts initOverlay() 处理，此处仅覆盖 Swup 导航场景。
 function syncBannerOverlay() {
   const overlay = document.getElementById("banner-overlay");
   if (!overlay) return;
   if (overlay.style.display === "none") {
     overlay.style.display = "";
   }
-  // 非首页 → 首页的全屏换页（home-switch）期间保持隐藏：标题的出现时机统一
-  // 交给换入过渡落位（animation:in:end，见 revealBannerTitleOnSwitchEnd），
-  // 否则标题会在内容位移途中就冒出来
   if (document.documentElement.classList.contains("home-switch")) {
     overlay.classList.add("banner-text-hidden");
     return;
@@ -186,11 +153,6 @@ function syncBannerOverlay() {
   }
 }
 
-// ── 换页落位后显现首页标题 ──
-// 非首页 → 首页的换页期间标题由 banner-text-hidden 保持隐藏（含 hero 模式：
-// fullscreen-hero 在 home-switch 期间也不写内联 opacity），位移动画结束
-// （animation:in:end，home-switch 已移除）后才淡入。hero-title-revealing 是允许
-// overlay 过渡的窗口类（hero 平时带 transition: none，防滚动时逐帧写 opacity 拖尾）
 let heroTitleRevealTimer = 0;
 function revealBannerTitleOnSwitchEnd() {
   const overlay = document.getElementById("banner-overlay");
@@ -198,11 +160,9 @@ function revealBannerTitleOnSwitchEnd() {
   if (!overlay.classList.contains("banner-text-hidden")) return;
   const root = document.documentElement;
   root.classList.add("hero-title-revealing");
-  // 强制样式重算：让窗口类的过渡声明先落地，再摘隐藏类才能触发淡入
   void overlay.offsetWidth;
   overlay.classList.remove("banner-text-hidden");
   document.dispatchEvent(new CustomEvent("banner:visible"));
-  // 到时摘掉过渡窗口（hero 恢复 transition: none，避免拖慢滚动逐帧写入）
   window.clearTimeout(heroTitleRevealTimer);
   heroTitleRevealTimer = window.setTimeout(
     () => root.classList.remove("hero-title-revealing"),
@@ -210,9 +170,6 @@ function revealBannerTitleOnSwitchEnd() {
   );
 }
 
-// ── 换页撑高（#page-height-extend）──
-// 300vh 撑高恒渲染且在 Swup 容器外（跨页不替换）：app.ts 对它的显示/隐藏
-// 统一走这两个入口（元素本体在 Layout.astro，moment.astro 只读它的高度）
 function showPageHeightExtend(): void {
   document.getElementById("page-height-extend")?.classList.remove("hidden");
 }
@@ -221,7 +178,6 @@ function hidePageHeightExtend(): void {
   document.getElementById("page-height-extend")?.classList.add("hidden");
 }
 
-// ── 点击外部关闭面板 ──
 function setClickOutsideToClose(panel: string, ignores: string[]) {
   document.addEventListener("click", (event) => {
     const panelDom = document.getElementById(panel);
@@ -235,7 +191,6 @@ function setClickOutsideToClose(panel: string, ignores: string[]) {
   });
 }
 
-// ── 恢复 history 原始方法 ──
 function restoreOriginalHistoryStateHandlers() {
   const originalHistory = (window as any).__etherealOriginalHistory;
   if (!originalHistory) return;
@@ -289,8 +244,6 @@ class TableOfContents extends HTMLElement {
     } else {
       this.refresh();
     }
-
-    // 换页后刷新由 app.ts 中 swup.hooks.on("content:replace") 的真实钩子承担。
   }
 
   disconnectedCallback() {
@@ -385,9 +338,6 @@ class TableOfContents extends HTMLElement {
     this.tocEl.addEventListener("click", this.handleAnchorClick, {
       capture: true,
     });
-    // 条目先追加到 DocumentFragment，最后一次性 insertBefore：避免逐条
-    // 插入（每次 childList 变化都会使布局失效，长文换页后 TOC 初始化时
-    // 反复触发整页重排——实测 visit:end 后 300ms 级卡顿来源）
     const fragment = document.createDocumentFragment();
     this.headings.forEach((heading, index) => {
       if (!heading.id) {
@@ -401,7 +351,6 @@ class TableOfContents extends HTMLElement {
       link.href = `#${heading.id}`;
       link.className =
         "px-2 flex gap-2 relative transition-all duration-(--toc-transition-duration) w-full min-h-9 rounded-xl hover:bg-(--toc-btn-hover) hover:pl-3 active:bg-(--toc-btn-active) py-2";
-      // 三栏布局：调整条目边距以适配更窄的 TOC 宽度
       if (this.closest(".layout-three-column")) {
         link.style.marginLeft = "0.75rem";
         link.style.marginRight = "0.75rem";
@@ -436,9 +385,6 @@ class TableOfContents extends HTMLElement {
       scrollTicking = true;
       requestAnimationFrame(() => {
         scrollTicking = false;
-        // 换页期间（html.toc-not-ready）目录被 CSS 隐藏，跳过高亮计算：
-        // 平滑回顶滚动时每帧读 rect + 写 class 纯属浪费（不可见），
-        // 显示后（类移除）自动恢复
         if (document.documentElement.classList.contains("toc-not-ready")) {
           return;
         }
@@ -467,9 +413,6 @@ class TableOfContents extends HTMLElement {
   toggleActiveHeading() {
     let min = this.active.length;
     let max = -1;
-    // 先只遍历 active 数组计算 min/max（不碰 DOM），再统一读一次布局、
-    // 最后写入 class/style：避免「写 class → 读 rect → 写 style」的
-    // 写-读交错强制重排（单帧内仅一次布局计算）
     for (let i = 0; i < this.active.length; i++) {
       if (this.active[i]) {
         min = Math.min(min, i);
@@ -509,16 +452,10 @@ class TableOfContents extends HTMLElement {
     const bottommost = activeHeading[activeHeading.length - 1];
     const tocHeight = this.tocEl.clientHeight;
     const scrollTop = this.tocEl.scrollTop;
-    // 统一坐标系：以滚动容器 tocEl 为基准（rect 差值），不再混用 offsetTop
-    // （相对最近 positioned 祖先，即 table-of-contents）与 scrollTop（相对
-    // tocEl）——两者隔着 h-8 spacer 等元素，混用依赖巧合的 32px 才成立
     const tocTop = this.tocEl.getBoundingClientRect().top;
     const topOffset = topmost.getBoundingClientRect().top - tocTop + scrollTop;
     const bottomOffset =
       bottommost.getBoundingClientRect().bottom - tocTop + scrollTop;
-    // 高亮变化即跟随滚动（update 仅在 active 变化时调用，dirty 检查已在
-    // updateActiveByScroll 承担）：目录小容器的
-    // smooth 滚动不触发 window 级 scrollHandler，无放大重排问题
     const top =
       bottomOffset - topOffset < 0.9 * tocHeight
         ? topOffset - 32
@@ -567,7 +504,6 @@ class TableOfContents extends HTMLElement {
     if (activeIndex < 0) return;
 
     const active = this.tocEntries.map((_, index) => index === activeIndex);
-    // dirty 检查：高亮未变化时跳过 indicator 定位/滚动，消除每 tick 布局读取
     if (active.every((value, index) => value === this.active[index])) {
       return;
     }
@@ -586,11 +522,6 @@ if (!customElements.get("table-of-contents")) {
   customElements.define("table-of-contents", TableOfContents);
 }
 
-// ── 非主题页判定 ──
-// 主题页都由 MainGridLayout 外壳渲染，必然带 astro.config.mjs 声明的全部 Swup 容器
-// （清单由调用方从 swup.options.containers 取，改配置无需同步）；插件自带前台页
-// （独立模板，或经契约外壳 templates/layout.html 渲染的页面）都没有 —— 缺任一项即交还浏览器。
-// 选择器非常规或取不到清单时返回 false（不交还）：宁可漏判、退化为原行为，不误判主题页。
 function shouldHandoffToBrowser(html: string, containers: unknown): boolean {
   if (!Array.isArray(containers) || containers.length === 0) return false;
   const ids = containers.map((selector) =>
@@ -602,8 +533,6 @@ function shouldHandoffToBrowser(html: string, containers: unknown): boolean {
   return ids.some((id) => !html.includes(id));
 }
 
-// ── Swup hooks ──
-// 侧栏目录（左右两栏的目录槽位各可能有一个）：换页刷新与浮动按钮可见性判定共用
 const SIDEBAR_TOC_SELECTOR =
   "#sidebar table-of-contents, #right-sidebar table-of-contents";
 
@@ -611,11 +540,6 @@ function setupSwup() {
   if ((window as any).__etherealSwupHandlersBound) return;
   (window as any).__etherealSwupHandlersBound = true;
 
-  // ── 非主题页不接管 ──
-  // 目标页缺主题容器时 SwupHeadPlugin 会先摘掉整套主题 CSS、随后 replaceContent 报错并
-  // 整页刷新（详见 AGENTS.md 6.2）。在 page:load abort()：renderPage / animatePageIn 按
-  // done 直接返回，等价于这次点击不走 Swup。abort 跳过 visit:end 收尾，故下方撤回换页态，
-  // 避免定格在「主内容已淡出」。
   window.swup.hooks.on(
     "page:load",
     (
@@ -626,7 +550,6 @@ function setupSwup() {
       },
       args: { page?: { html?: string } },
     ) => {
-      // @swup/astro 的类型声明不含运行时字段；本钩子只用到下面这几个
       const swup = window.swup as {
         options?: { containers?: unknown; skipPopStateHandling?: unknown };
         navigating?: boolean;
@@ -643,12 +566,8 @@ function setupSwup() {
       const target = `${visit.to?.url ?? ""}${visit.to?.hash ?? ""}`;
       if (!target) return;
       visit.abort?.();
-      // abort 跳过了 swup 成功流程末尾的复位，这里补齐：navigating 不复位会让本文档
-      // 后续 popstate 访问挂到永不触发的 onVisitEnd 队列上静默失效（地址变了内容不变），
-      // 复位前的同一 URL 点击也会被 preventDefault 吞掉
       swup.navigating = false;
       swup.onVisitEnd = undefined;
-      // abort 跳过 visit:end / animation:in:end，补上它们的收尾清理
       document.documentElement.classList.remove(
         "is-changing",
         "is-animating",
@@ -658,7 +577,6 @@ function setupSwup() {
         "toc-not-ready",
       );
       hidePageHeightExtend();
-      // popstate（前进/后退）场景：浏览器已经走完这次遍历，直接真实加载目标即可
       if (visit.history?.popstate) {
         window.location.replace(target);
         return;
@@ -671,7 +589,6 @@ function setupSwup() {
         if (options) options.skipPopStateHandling = originalSkip;
       };
       if (options) options.skipPopStateHandling = () => true;
-      // 兜底：极端情况下没有可回退的条目（不应发生）时也别把点击吞掉
       const fallback = window.setTimeout(() => {
         restoreSkip();
         window.location.assign(target);
@@ -693,10 +610,6 @@ function setupSwup() {
   // 已完成动画的延迟（方向依赖的重启风险，且单向永不恢复）——保持 150ms 默认错落。
   window.swup.hooks.on("content:replace", initCustomScrollbar);
   window.swup.hooks.on("content:replace", destroyAll, { before: true });
-  // 首页↔其他页换页（is-home 变化）挂 home-switch：仅全屏模式——新内容淡入与 700ms 位移
-  // 同速，换入即最终布局，消除「先显示再位移」的闪烁。横幅模式不提前切 is-home（换入后
-  // 内容与波浪/横幅同速滑动，避免波浪滑过内容顶边露缝）；URL 已由 Swup pushState 更新可
-  // 预判新页。是否全屏运行时读 <html data-banner-display>（访客可切换），不能缓存。
   function isFullscreenMode(): boolean {
     return document.documentElement.dataset.bannerDisplay === "fullscreen";
   }
@@ -704,29 +617,19 @@ function setupSwup() {
     "animation:out:start",
     (visit: { history?: { popstate?: boolean }; to?: { hash?: string } }) => {
       const root = document.documentElement;
-      // is-home 会让内容区位移的模式（横幅 / 全屏）；纯色 / 全屏透明无
-      // enable-banner、内容区高度固定，不涉及
       const bannerMoves = document.body.classList.contains("enable-banner");
       const switching = isHomeSwitching();
-      // home-switch 只给全屏模式：横幅模式的 is-home 延后到 page:view 切换
-      // （新内容以旧定位换入、再与波浪同速整体滑动，避免波浪越过内容顶边的
-      // 1px 缝隙），这里只维护类、不提前切换
       if (!bannerMoves || !isFullscreenMode()) {
         root.classList.remove("home-switch");
       } else {
         root.classList.toggle("home-switch", switching);
       }
-      // 点击换页（非 popstate / hash）且 is-home 会变、从非顶部出发时显示 300vh 撑高：
-      // 位移期间文档高度持续变化，深层换页的滚动位置可能超出新文档可滚动上限被钳制。
-      // 收起见 hidePageHeightExtendWhenAtTop（等回顶再收）；从顶部换页无需撑高。
       if (!visit?.history?.popstate && !visit?.to?.hash && bannerMoves) {
         if (switching && window.scrollY > 0) showPageHeightExtend();
         else hidePageHeightExtend();
       }
     },
   );
-  // 旧内容已淡出、新内容未换入的空档切换 is-home（仅全屏模式）。横幅模式不提前切换——
-  // 新内容以旧 is-home 定位换入、page:view 后再整体滑动，避免波浪越过内容顶边的 1px 缝隙。
   window.swup.hooks.on(
     "content:replace",
     () => {
@@ -739,8 +642,6 @@ function setupSwup() {
     },
     { before: true },
   );
-  // 换入动画结束（含被 home-switch 拉长的 700ms 淡入）后移除，两侧组件淡回；
-  // 非首页 → 首页的换页等到这一刻才显现标题（见 revealBannerTitleOnSwitchEnd）
   window.swup.hooks.on("animation:in:end", () => {
     document.documentElement.classList.remove("home-switch");
     revealBannerTitleOnSwitchEnd();
@@ -748,16 +649,11 @@ function setupSwup() {
   // 勿恢复「换页寄存右栏音乐播放器」：侧栏已是普通节点、播放器不再被换页替换；寄存后
   // 原位置查不到，归还分支会走 remove()。
   window.swup.hooks.on("content:replace", () => {
-    // 侧栏目录：左栏 #sidebar-toc、右栏 #right-sidebar-toc 两个槽位都是 Swup 容器，
-    // 换页整块替换后自定义元素随新节点升级重建，这里再刷一次，兜住首帧的深度/高亮状态
     document
       .querySelectorAll(SIDEBAR_TOC_SELECTOR)
       .forEach((toc) =>
         (toc as HTMLElement & { refresh?: () => void }).refresh?.(),
       );
-    // 换页兜底：弹窗是 swup 容器已整容器替换（自动关闭），但目录按钮在 Swup
-    // 容器外不刷新，需复位「目录」图标与 aria 状态，避免残留 X 态。
-    // （下方 updateTocBtnVisibility 的 close 只在按钮隐藏时收弹窗，两者分工不同）
     window.__etherealTocPopup?.close?.();
     updateTocBtnVisibility();
   });
@@ -771,11 +667,6 @@ function setupSwup() {
     initLegacyAdmonitions();
     initExternalLinkRedirect();
   });
-  // 同页锚点（目录点击）的平滑由 samePageWithHash 独立控制。TOC 恢复显示绑定「滚动真正
-  // 结束」：长文从底部回顶可持续数百 ms（晚于 visit:end + 200ms），若按 visit:end 移除
-  // toc-not-ready，后半段滚动中目录就已显示。滚动结束信号双通道：原生平滑的 scrollend、
-  // scrl 引擎的 swup scroll:end（都监听，幂等 release）。needsScrollWait 仅对「从非顶部
-  // 换页回顶」置真；从顶部换页与 popstate 由 visit:end 直接移除。
   let needsScrollWait = false;
   const releaseTocNotReady = () => {
     document.documentElement.classList.remove("toc-not-ready");
@@ -804,33 +695,19 @@ function setupSwup() {
       history?: { popstate?: boolean };
     }) => {
       restoreOriginalHistoryStateHandlers();
-      // 上一轮换页的锁步回顶若还在进行（连续快速换页），让位给本轮
       cancelLockstepScrollToTop();
-      // 标记会话内已发生换页（<html> 不被 Swup 替换，永久有效）：换入的节点带静态
-      // onload-animation 类，transition.css 据此永久抑制其入场动画（首刷不受影响）。
       document.documentElement.classList.add("swup-visited");
-      // 换页进行中：目录隐藏（html.toc-not-ready，覆盖两栏/三栏）。挂 <html> 而非容器类——
-      // 换页会替换目录容器与槽位，旧节点上的类随销毁、新节点无类会提前显示。
       document.documentElement.classList.add("toc-not-ready");
       needsScrollWait =
         !visit?.history?.popstate && !visit?.to?.hash && window.scrollY > 0;
-      // SwupScrollPlugin 在 before("visit:start")（priority -1）设置
-      // visit.scroll.animate，此处（默认 priority 0）在接管回顶滚动时覆盖为
-      // false，早于其 content:scroll 的 doScrollingBetweenPages 消费点。
-      // popstate / 带 hash 场景仍交由插件默认处理，不覆盖
       if (!visit?.history?.popstate && !visit?.to?.hash && visit?.scroll) {
         visit.scroll.animate = false;
-        // 默认隐藏撑高；确需显示的条件（is-home 会变 + 从非顶部出发）在
-        // animation:out:start 判定，那里才知道是否会切换
         hidePageHeightExtend();
       } else {
         showPageHeightExtend();
       }
     },
   );
-  // 跨页回顶接管 content:scroll：一般场景用原生平滑；首页↔非首页（内容区随 is-home
-  // 位移）用与位移锁步的插值回顶。换入后布局仍 dirty，立即滚动会触发 OverlayScrollbars
-  // 同步测量与整页重排，故延迟双 rAF。popstate / hash 走插件默认；后注册的 replace 生效。
   window.swup.hooks.replace(
     "content:scroll",
     (
@@ -843,10 +720,6 @@ function setupSwup() {
       defaultHandler?: (visit: unknown, args: unknown) => void,
     ) => {
       if (!visit?.history?.popstate && !visit?.to?.hash) {
-        // 首页↔非首页（横幅 / 全屏）改用与位移锁步的插值回顶（动机见
-        // scroll-manager 的锁步注释）。判定分两种：全屏模式 is-home 已在
-        // content:replace 提前切换、只能认 home-switch 类；横幅模式要到
-        // page:view 才切换，用 isHomeSwitching 预判
         const lockstep =
           document.documentElement.classList.contains("home-switch") ||
           (document.body.classList.contains("enable-banner") &&
@@ -859,9 +732,6 @@ function setupSwup() {
         );
         return;
       }
-      // 页面级定位接管：<html data-scroll-owner> 由瞬间详情页内联脚本在 content:replace
-      // 置位（见 pages/moment.astro 的 #comment 落点校正）。置位即跳过插件的锚点滚动——
-      // 两个驱动同时写滚动会互相抢；一次性消费 + TTL，不影响其它 hash 跳转。
       const SCROLL_OWNER_TTL_MS = 2000;
       const scrollOwner = document.documentElement.dataset.scrollOwner;
       if (scrollOwner) {
@@ -873,9 +743,6 @@ function setupSwup() {
   );
   window.swup.hooks.on("visit:end", () => {
     setTimeout(() => {
-      // needsScrollWait（从非顶部点击换页）时回顶可能远晚于 visit:end（横幅模式
-      // 尤其），交给 hidePageHeightExtendWhenAtTop 等回顶收起（原因见其注释）；
-      // 其余场景（从顶部换页 / popstate / hash）立即收起
       if (needsScrollWait) {
         hidePageHeightExtendWhenAtTop();
       } else {
@@ -883,9 +750,6 @@ function setupSwup() {
         releaseTocNotReady();
       }
     }, SWUP_VISIT_END_DELAY);
-    // 兜底：滚动结束信号异常缺失（极端场景）时，SWUP_SCROLL_END_FALLBACK_MS 后
-    // 强制恢复目录并收起撑高，避免目录永久隐藏 / 页面残留 300vh 空白（幂等，
-    // 正常路径已先行处理）
     if (needsScrollWait) {
       setTimeout(() => {
         releaseTocNotReady();
@@ -895,15 +759,11 @@ function setupSwup() {
   });
 }
 
-// 目录悬浮按钮显隐：页面没有可见目录（两栏 #toc-wrapper / 三栏侧栏 TOC）就显示——面向
-// 移动端/平板无目录场景；空目录文章仍显示（点开是「此文章无目录」占位）。.floating-controls
-// 在 Swup 容器外，换页与 resize 都要重算：offsetParent 可准确反映各断点的 TOC 可见性。
 function updateTocBtnVisibility() {
   const btn = document.getElementById("back-to-toc-btn");
   if (!btn) return;
   const hasTocWidget = !!document.querySelector("#toc-popup table-of-contents");
   const floatingToc = document.getElementById("toc-wrapper");
-  // 侧栏目录可能在左栏（#sidebar-toc 容器，目录位置配置为左）或右栏，两处都算
   const sideTocs = document.querySelectorAll(SIDEBAR_TOC_SELECTOR);
   const hasVisibleToc = !!(
     (floatingToc && floatingToc.offsetParent) ||
@@ -912,14 +772,11 @@ function updateTocBtnVisibility() {
   const show = hasTocWidget && !hasVisibleToc;
   btn.classList.toggle("hide", !show);
   if (!show) {
-    // 按钮隐藏（换页到无目录页 / 拉宽到有目录的断点）时同步收起弹窗
     window.__etherealTocPopup?.close?.();
   }
-  // 目录按钮参与自定义按钮的位置计数，显隐变化后重新计算
   window.__etherealFloatingControlsReposition?.();
 }
 
-// ── 初始化 ──
 function init() {
   syncHomeClass();
   // 首次同步完成：恢复 wave 平滑过渡（加载早期被 html:not(.page-ready) 抑制，
@@ -942,16 +799,12 @@ setClickOutsideToClose("display-setting", [
   "display-setting",
   "display-settings-switch",
 ]);
-// 注：nav-menu-panel 已改为右侧抽屉（body.nav-menu-open 驱动），关闭逻辑由
-// navbar.js 统一处理（遮罩点击/关闭按钮/链接点击/ESC），不再作为 float-panel 处理
 setClickOutsideToClose("search-panel", [
   "search-panel",
   "search-bar",
   "search-switch",
 ]);
 
-// 向下箭头滚动目标：暴露给 MainGridLayout 内联事件委托脚本调用（按钮与委托
-// 位于 Swup 容器外，模块本体仅执行一次，无需额外防重绑定守卫）
 if (!(window as any).__etherealScrollDown) {
   (window as any).__etherealScrollDown = scrollDownToContent;
 }
@@ -969,5 +822,4 @@ if (window?.swup?.hooks) {
 scrollFunction();
 initExternalLinkRedirect();
 initProfileStatus();
-// 窗口尺寸变化（横竖屏切换/拉宽拉窄）后重算目录按钮显隐与弹窗锚定
 window.addEventListener("resize", updateTocBtnVisibility);

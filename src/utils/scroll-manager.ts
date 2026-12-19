@@ -1,5 +1,3 @@
-// 滚动 & 窗口调整处理（back-to-top、TOC、导航栏、换页回顶）。
-// banner/波浪/is-home 同步逻辑在 banner-sync.ts（含 resize 重算延伸高度）。
 import {
   BANNER_HEIGHT,
   MAIN_PANEL_OVERLAPS_BANNER_HEIGHT,
@@ -8,29 +6,17 @@ import {
 import { bannerHomeHeight } from "./banner-sync";
 import { readDurBannerMs } from "./dur-banner";
 
-// 语义化常量，替代硬编码魔法数字
-// 导航栏高度（4.5rem × 16px），与 CSS 变量 --navbar-height 对应（variables.css）
 const NAVBAR_HEIGHT_PX = 72;
-const BASE_SPACING_PX = 16; // 基础间距（1rem = 16px）
-// 移动/平板（<1024px / lg）共用抽屉菜单，导航栏不随滚动隐藏；
-// 桌面端（≥lg）才启用导航栏滚动隐藏
+const BASE_SPACING_PX = 16;
 const MOBILE_BREAKPOINT = 1024;
-// 滚动方向感知死区（px）：小于该位移不翻转显隐。触控板微动、滚动惯性回弹、
-// 移动端橡皮筋都会产生 1~2px 的反向 delta，无死区会让导航栏高频闪烁
 const SCROLL_DIRECTION_DEADZONE_PX = 8;
-// 程序化定位锁 TTL（ms）：<html data-navbar-lock="<时间戳>"> 超时自动失效（自愈，
-// 页面脚本异常未释放时不会把导航栏永久锁死）
 const NAVBAR_LOCK_TTL_MS = 8000;
 
-// 缓存 DOM 引用，避免每次 scroll 帧重复 getElementById
-// 使用 isConnected 自动检测 Swup 页面切换后的失效引用
 let _backToTopBtn: HTMLElement | null = null;
 let _toc: HTMLElement | null = null;
 let _navbar: HTMLElement | null = null;
 let _grid: HTMLElement | null = null;
-// 上次滚动位置，用于导航栏滚动方向感知显隐（delta = scrollY - lastScrollY）
 let lastScrollY = window.scrollY;
-// 导航栏显隐状态缓存：避免每帧回读 DOM。导航栏在 Swup 容器之外，换页不失效
 let navbarHidden = false;
 
 function getBackToTopBtn() {
@@ -59,25 +45,16 @@ function scrollFunction() {
   const currentBannerHeight = document.body.classList.contains("is-home")
     ? bannerHomeHeight()
     : BANNER_HEIGHT;
-  // 基准与 CSS 100vh 一致（cssVhViewportHeight 带缓存，滚动帧零探测成本）：
-  // 阈值的比较对象是 banner 在文档中的实际像素高度（按 vh 渲染），用
-  // window.innerHeight 会在有动态地址栏的浏览器上偏小、阈值提前触发
   const vhViewport = cssVhViewportHeight();
   const bannerHeightPx = vhViewport * (currentBannerHeight / 100);
   const tocRevealHeightPx = vhViewport * (BANNER_HEIGHT / 100);
 
-  // 先读后写分离：所有布局读取（scrollY）在脚本最前一次性完成，之后仅写
-  // class/属性——避免每帧「读 scrollTop → 写 class → 再读」的交错强制重排。
-  // window.scrollY 在标准滚动容器（html/body）下等价于双 scrollTop 读取
   const scrollY = window.scrollY;
 
   if (backToTopBtn) {
     backToTopBtn.classList.toggle("hide", scrollY <= bannerHeightPx);
   }
 
-  // 目录门控仅横幅/全屏模式启用（与 components.css 的 toc-revealed 规则同源）：视口在
-  // 顶部横幅区（≤35vh）隐藏，滚过后加 .toc-revealed 解除；disabled/transparent 恒显，
-  // 切回横幅模式由 bannerModeChange 监听立即重算。
   if (toc) {
     const bannerDisplay = document.documentElement.dataset.bannerDisplay;
     const tocGated =
@@ -90,58 +67,42 @@ function scrollFunction() {
     );
   }
 
-  // 导航栏滚动显隐：桌面端（≥lg）且非「固定菜单栏」模式才启用。不用「是否存在
-  // #banner-wrapper」门控：CSS 侧桌面端导航栏已统一 fixed，保留门控会让「有导航栏但
-  // 无 banner」的页面常驻滚不走；当前布局的页面都带该容器，去掉后 JS 与 CSS 口径一致。
   const navDynamic =
     window.innerWidth >= MOBILE_BREAKPOINT &&
     !!navbar &&
     document.documentElement.dataset.navbarFixed !== "true";
 
-  // 程序化定位锁（<html data-navbar-lock>，见 pages/moment.astro 的 #comment 落点校正）：
-  // 不加锁时换页后文档瞬时变矮被钳到顶、锚点先滚一小段会产生反向位移（观感是
-  // 「导航栏先展开又收起」顿一下）。锁存期间不响应这类反向位移（深层照常收起）。
   const navbarLockRaw = document.documentElement.dataset.navbarLock;
   const navbarLocked =
     !!navbarLockRaw && Date.now() - Number(navbarLockRaw) < NAVBAR_LOCK_TTL_MS;
 
   if (navDynamic) {
-    // threshold = bannerHeightPx - navbarHeight - panelOverlap(rem→px) - baseSpacing
     const threshold =
       bannerHeightPx -
       NAVBAR_HEIGHT_PX -
       MAIN_PANEL_OVERLAPS_BANNER_HEIGHT * BASE_SPACING_PX -
       BASE_SPACING_PX;
     if (navbarLocked) {
-      // 定位中：忽略方向判定（瞬时回顶展开是抖动来源），只做「已滚出顶部区 → 收起」
       if (scrollY > threshold) navbarHidden = true;
       lastScrollY = scrollY;
     } else if (scrollY <= threshold) {
-      // 顶部区恒显示（不受死区约束，回顶立即出现）
       navbarHidden = false;
       lastScrollY = scrollY;
     } else {
       const delta = scrollY - lastScrollY;
-      // 只有位移超过死区才翻转状态并更新基准，否则保持现状——
-      // 不更新基准可让连续的小位移累积到超过死区后才响应
       if (Math.abs(delta) > SCROLL_DIRECTION_DEADZONE_PX) {
         lastScrollY = scrollY;
-        // 下滑隐藏、上滑显示
         navbarHidden = delta > 0;
       }
     }
   } else {
-    // 移动端 / 固定模式 / 无导航栏：不隐藏，并清掉可能残留的隐藏态
     navbarHidden = false;
   }
 
   if (navbar) {
     navbar.classList.toggle("navbar-hidden", navbarHidden);
-    // 隐藏态移出可聚焦序列：导航栏只是 translate 出视口，键盘 Tab 仍会聚焦进去
-    // （老浏览器不识别 inert 时自动降级为无操作）
     navbar.toggleAttribute("inert", navbarHidden);
   }
-  // 导航栏隐藏时给 body 加类，供侧边栏吸顶位置回退（Layout.astro 消费）
   document.body.classList.toggle("dynamic-navbar-hidden", navbarHidden);
 }
 
@@ -179,24 +140,14 @@ window.addEventListener("scroll", function () {
   }
 });
 
-// 访客切换壁纸模式（setting-utils 的 applyBannerDisplay 派发）后立即重算
-// 目录显隐：切到横幅/全屏模式且视口在顶部时需补挂隐藏（toc-hide + 无
-// toc-revealed），切到 disabled/transparent 时清除隐藏状态
 window.addEventListener("bannerModeChange", scrollFunction);
-
-// ── 换页回顶（与 is-home 位移锁步）──
-// 首页↔非首页的换页里，回顶与 grid translate / panel top 是两段反向运动；原生
-// 平滑的时长与曲线不可控，异步叠加会「先下后上」往复。改用 rAF 逐帧插值，与
-// 位移同曲线、同时长（--dur-banner），合成位移单调；仅换页时由 app.ts 调用。
 
 let lockstepToken = 0;
 
-/** 打断进行中的锁步回顶（新一轮导航、用户主动滚动时让位） */
 export function cancelLockstepScrollToTop(): void {
   lockstepToken++;
 }
 
-/** cubic-bezier(x1,y1,x2,y2) 的 JS 求值（牛顿迭代，二分兜底），与 CSS 过渡同曲线 */
 function createBezierEasing(x1: number, y1: number, x2: number, y2: number) {
   const cx = 3 * x1;
   const bx = 3 * (x2 - x1) - cx;
@@ -234,15 +185,12 @@ function createBezierEasing(x1: number, y1: number, x2: number, y2: number) {
 
 const PAGE_SWITCH_EASE = createBezierEasing(0.4, 0, 0.2, 1);
 
-/** 与 is-home 位移动画锁步的换页回顶。用户主动滚动（滚轮/触摸）即取消让位 */
 export function lockstepScrollToTop(): void {
   const startY = window.scrollY;
   if (startY <= 0) return;
   const duration = readDurBannerMs(document.documentElement);
   const token = ++lockstepToken;
   const startTime = performance.now();
-  // 包一层刻意为之：每次调用持有独立的监听器引用，unbind 只摘自己注册的
-  // 这一对（监听器注册去重 / 移除都按引用判定，直接引用多轮之间会互相误摘）
   const cancelOnUserInput = () => cancelLockstepScrollToTop();
   const unbindUserInputGuard = () => {
     window.removeEventListener("wheel", cancelOnUserInput);

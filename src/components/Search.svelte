@@ -21,8 +21,6 @@
       .replaceAll('"', "&quot;")
       .replaceAll("'", "&#039;");
 
-  // 仅还原搜索高亮的 <mark>，其余 HTML 标签（如 <strong>）剥除为空格，
-  // 避免摘要原样显示标签文本
   const renderHighlighted = (value?: string) => {
     const protectedValue = (value || "")
       .replace(/<mark>/gi, "\u0001")
@@ -55,7 +53,6 @@
     const normalizedKeyword = keyword.trim();
     const currentSearchId = ++searchId;
 
-    // 取消上一次未完成的请求
     if (abortController) {
       abortController.abort();
     }
@@ -94,7 +91,6 @@
       setPanelVisibility(result.length > 0, isDesktop);
     } catch (error) {
       if (error instanceof DOMException && error.name === "AbortError") {
-        // 请求被主动取消，无需处理
         return;
       }
       console.error("Search error:", error);
@@ -146,15 +142,11 @@
   });
 </script>
 
-<!-- search bar for desktop view -->
 <div
   id="search-bar"
   class="mr-2 hidden h-11 items-center rounded-lg bg-black/[0.04] transition-all hover:bg-black/[0.06] focus-within:bg-black/[0.06] dark:bg-white/5 dark:hover:bg-white/10 dark:focus-within:bg-white/10 lg:flex"
 >
-  <!-- 搜索图标：text-black/30 对比度不足，升为 /50 提升可见性（与 PostCard 元信息处理一致） -->
   <span class="icon-[material-symbols--search] pointer-events-none absolute ml-3 text-[1.25rem] text-black/50 transition dark:text-white/50"></span>
-  <!-- placeholder 不能作为可靠的可访问名称（输入后消失），补 aria-label；
-       id/name：表单字段可访问性（浏览器自动填充） -->
   <input
     id="search-input-desktop"
     name="search"
@@ -166,7 +158,6 @@
   />
 </div>
 
-<!-- toggle btn for phone/tablet view -->
 <button
   onclick={togglePanel}
   aria-label={t("search.panel", "Search Panel")}
@@ -177,22 +168,15 @@
   <span class="icon-[material-symbols--search] text-[1.25rem]"></span>
 </button>
 
-<!-- search panel -->
 <div
   id="search-panel"
   class="float-panel search-panel float-panel-closed absolute left-4 right-4 top-20 rounded-2xl p-2 shadow-2xl md:left-[unset] md:w-[30rem]"
 >
-  <!-- search bar inside panel for phone/tablet -->
   <div
     id="search-bar-inside"
     class="relative flex h-11 items-center rounded-xl bg-black/[0.04] transition-all hover:bg-black/[0.06] focus-within:bg-black/[0.06] dark:bg-white/5 dark:hover:bg-white/10 dark:focus-within:bg-white/10 lg:hidden"
   >
-    <!-- 搜索图标：同桌面端，升为 /50 提升可见性 -->
     <span class="icon-[material-symbols--search] pointer-events-none absolute ml-3 text-[1.25rem] text-black/50 transition dark:text-white/50"></span>
-    <!-- placeholder 不能作为可靠的可访问名称（输入后消失），补 aria-label；
-         id/name：表单字段可访问性（浏览器自动填充） -->
-    <!-- mobile 输入框：absolute inset-0 铺满搜索条；聚焦只需边框环提示，
-         不能套用桌面端 focus:w-60 定宽（会破坏占满宽度） -->
     <input
       id="search-input-mobile"
       name="search"
@@ -205,20 +189,16 @@
 
   <div class="overflow-y-auto" style="max-height: calc(100vh - 132px)">
     {#if isSearching}
-      <!-- 状态消息是真实内容而非装饰，用更高对比度的 text-50 -->
       <div class="px-3 py-3 text-sm text-50">{t("search.loading", "搜索中...")}</div>
     {:else if (keywordDesktop || keywordMobile) && result.length === 0}
       <div class="px-3 py-3 text-sm text-50">{t("search.noResults", "没有搜索结果")}</div>
     {/if}
 
-    <!-- search results -->
     {#each result as item}
       <a
         href={item.permalink}
         class="group block rounded-xl px-3 py-2 text-lg transition first-of-type:mt-2 hover:bg-(--btn-plain-bg-hover) active:bg-(--btn-plain-bg-active) lg:first-of-type:mt-0"
       >
-        <!-- 标题用 flex + 内部换行：inline-flex 默认 nowrap，窄屏（移动端）长标题
-             无法换行导致溢出、箭头图标错位；min-w-0/break-words 允许词内断行 -->
         <div
           class="flex items-center gap-x-1 font-bold text-90 transition group-hover:text-(--primary)"
         >
@@ -236,8 +216,6 @@
 </div>
 
 <style>
-  /* 键盘聚焦（focus-visible）时提供可见焦点环，替代原来无条件 outline:0 导致的
-     焦点不可见问题；鼠标点击不显示，避免视觉干扰 */
   input:focus-visible {
     outline: 2px solid var(--primary);
     outline-offset: -2px;

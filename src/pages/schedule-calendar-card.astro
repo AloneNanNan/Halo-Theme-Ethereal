@@ -1,8 +1,4 @@
 ---
-// 日程日历插件（halo-plugin-schedule-calendar）事项卡片嵌入页适配模板：插件把
-// /schedule-calendar/cards/{name} 渲染到 templates/schedule-calendar-card.html（本文件产物），
-// 注入 title / color / summary / nextOccurrenceLabel / location / description 等。独立卡片、
-// 不套主题布局、样式自包含；未提供时插件回退内置模板。
 ---
 
 <!doctype html>
@@ -111,7 +107,6 @@
     </style>
   </head>
   <body>
-    <!-- #swup-container：主题全局 swup 脚本会注入到每个编译页面，需保证主容器存在 -->
     <div id="swup-container">
       <div class="schedule-card">
         <div class="schedule-card__inner">

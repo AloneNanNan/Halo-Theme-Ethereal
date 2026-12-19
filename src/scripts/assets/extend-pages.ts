@@ -1,8 +1,4 @@
-// @ts-nocheck —— 配合模板里 th:data-* 字段做客户端增强，只服务「关于页面」三件事：
-//   1. 个人简介正文：按 data-lines 把多行文本拆成 <p>（服务端已直出纯文本兜底）；
-//   2. 最近提交：按 data-time 归并文章 + 瞬间两组行，并按 data-count 截断；
-//   3. 订阅卡片：自建表单直连 flow-post 插件公开接口（匿名角色已放行）。
-// 其余字段均服务端直出；换页由 SwupScriptsPlugin 重执行，data-rendered 守卫防重复。
+// @ts-nocheck
 (function () {
   function splitLines(raw) {
     if (!raw) return [];
@@ -17,13 +13,9 @@
   }
 
   function render(el) {
-    // 契约：data-lines-render 目前只认 paragraphs（「个人简介」正文每行一段）。
-    // 出现未知取值一律不渲染 —— 不做「静默兜底」，避免留下无人使用的分支。
     if (el.getAttribute("data-lines-render") !== "paragraphs") return;
 
     var lines = splitLines(el.getAttribute("data-lines"));
-    // 模板已把同一份文本服务端直出为纯文本（无 JS 时靠 .about-paragraphs 的
-    // white-space: pre-line 显示），这里先清空再重建，避免正文出现两遍。
     el.textContent = "";
     if (lines.length === 0) {
       el.remove();
@@ -31,7 +23,6 @@
     }
 
     var frag = document.createDocumentFragment();
-    // 版式由 .about-paragraphs > p 接管（max-width:72ch / .92rem / line-height:1.9）
     lines.forEach(function (line) {
       var p = document.createElement("p");
       p.textContent = line;
@@ -40,8 +31,6 @@
     el.appendChild(frag);
   }
 
-  // 「最近的提交」= 文章 + 瞬间两组服务端直出的行，按 data-time 归并：ISO-8601 UTC 取前
-  // 19 位字典序比较即等价时间序（避开 Date.parse 小数秒兼容坑）；排完序才能按 data-count 截断。
   function sortTimeline() {
     document
       .querySelectorAll("[data-activity-timeline]:not([data-sorted])")
@@ -60,7 +49,6 @@
           box.appendChild(el);
         });
 
-        // 合并排序后只留前 N 条：候选池是「文章 N 条 + 瞬间 N 条」，多出来的在这里删掉
         var n = parseInt(box.getAttribute("data-count") || "5", 10);
         if (!n || n < 0) n = 5;
         rows.slice(n).forEach(function (el) {
@@ -85,9 +73,6 @@
   }
 })();
 
-// 「订阅卡片」直连 flow-post 插件公开接口（POST body 仅 email；200 = 成功，失败为
-// ProblemDetail、优先展示 detail）。匿名可用性由插件 role-template-follow-anonymous 放行。
-// 表单 UI 自建（about.css ⑫-B）：插件自带 follow-card 是 Shadow DOM，无法主题化。
 (function () {
   var API_URL = "/apis/api.flow.post.kunkunyu.com/v1alpha1/follows/-/submit";
   var t =
@@ -105,8 +90,6 @@
     var button = form.querySelector("button[type='submit']");
     var msg = form.querySelector(".about-subscribe-msg");
     if (!input || !button) return;
-    // 按钮内是「图标 + 文案」两个子元素：提交中的文案切换只改 label，
-    // 不能整体覆写 textContent（会把图标一起清掉）
     var label = button.querySelector(".about-subscribe-submit-label");
     var defaultLabel = label ? label.textContent : button.textContent;
 
@@ -127,14 +110,12 @@
       showMsg(t("page.about.subscribeFail", "订阅失败，请稍后再试"), false);
     }
 
-    // 重新输入时收起上一次的提交结果
     input.addEventListener("input", function () {
       if (msg && !msg.hidden) msg.hidden = true;
     });
 
     form.addEventListener("submit", function (e) {
       e.preventDefault();
-      // 空值与格式由浏览器原生校验（required + type=email）拦截，这里只兜底
       var email = input.value.trim();
       if (!email || button.disabled) return;
 
@@ -155,7 +136,6 @@
             input.value = "";
             return;
           }
-          // 失败响应为 ProblemDetail（application/problem+json），优先展示 detail
           return res
             .json()
             .then(function (data) {

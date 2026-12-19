@@ -1,10 +1,8 @@
 .user-panel {
-  /* 面板内部的次要文字色（主题只有 .text-50 等工具类，纯 CSS 需要自备深色适配） */
   --up-text-2: rgba(0, 0, 0, 0.55);
   --up-text-3: rgba(0, 0, 0, 0.42);
   width: 29rem;
   max-width: calc(100vw - 2rem);
-  /* 面板可能超过视口（尤其移动端横屏）：内部滚动，避免底部入口被裁掉 */
   max-height: calc(100vh - 6rem);
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -15,8 +13,6 @@
   --up-text-3: rgba(255, 255, 255, 0.42);
 }
 
-/* 面板内有自定义 display 的元素较多，而本文件为无层级样式（会压过 Tailwind 的
- * utilities 层），故就地保证 .hidden 仍然生效；否则 JS 的显隐切换会失效 */
 .user-panel .hidden,
 .user-panel-trigger .hidden,
 .user-panel-login-pill .hidden {
@@ -35,7 +31,6 @@
   outline-offset: 2px;
 }
 
-/* ── 左栏（桌面）：身份 + 导航 + 退出；手机端整栏 display:contents 拆开重排，见文末移动端块 ── */
 .user-panel-rail {
   flex: 0 0 9.25rem;
   display: flex;
@@ -43,7 +38,6 @@
   align-items: stretch;
   padding: 0.875rem 0.625rem 0.75rem;
   text-align: center;
-  /* 竖向极淡主题色 + 右侧发丝线分栏。别换回对角渐变：玻璃底上会显出一道斜向色带 */
   background: linear-gradient(
     180deg,
     color-mix(in oklab, var(--primary) 9%, transparent),
@@ -63,7 +57,6 @@
 .user-panel-avatar-fallback {
   width: 3.5rem;
   height: 3.5rem;
-  /* 圆角取关于页头像的比例（0.95rem/6.25rem ≈ 0.15~0.19），小头像才不会显得过圆 */
   border-radius: 0.625rem;
   display: grid;
   place-items: center;
@@ -84,8 +77,6 @@
   background: var(--btn-regular-bg);
 }
 
-/* 无头像时的文字头像：昵称首字 + 主题色底（与打赏页赞助者墙同语言）。
- * 脚本会把 fallback 的图标类换成本类，避免 mask 图标盖住文字 */
 .user-panel-avatar-fallback.is-initial {
   font-size: 1.375rem;
   font-weight: 700;
@@ -95,13 +86,11 @@
   user-select: none;
 }
 
-/* 昵称块限宽：桌面居中列里长昵称不把左栏撑开 */
 .user-panel-id {
   max-width: 100%;
   min-width: 0;
 }
 
-/* 昵称独占一行：长昵称只会省略自己，不会把角色徽章挤走 */
 .user-panel-name {
   margin-top: 0.4rem;
   min-width: 0;
@@ -114,7 +103,6 @@
   white-space: nowrap;
 }
 
-/* 账号行：@name + 角色徽章 */
 .user-panel-meta-row {
   display: flex;
   align-items: center;
@@ -136,7 +124,6 @@
 }
 
 .user-panel-handle {
-  /* flex 项默认 min-width:auto，不给 0 的话省略号不会生效 */
   min-width: 0;
   font-size: 0.65rem;
   line-height: 1.3;
@@ -147,7 +134,6 @@
   white-space: nowrap;
 }
 
-/* 资料未拉回时用占位条撑住高度，避免填充后整栏跳动 */
 .user-panel-name:empty::after,
 .user-panel-handle:empty::after {
   content: "";
@@ -172,7 +158,6 @@
   min-width: 0;
 }
 
-/* 状态胶囊：与关于页 .about-status-pill 同语言（描边 + 主色淡底 + 圆角全满） */
 .user-panel-status-pill {
   display: inline-flex;
   align-items: center;
@@ -220,9 +205,6 @@
   white-space: nowrap;
 }
 
-/* 导航：桌面竖排（手机改三宫格，见移动端块）。
- * 上下内边距对称、条间距统一；外边距用 auto 平分剩余高度，让三项导航在
- * 身份区与退出之间垂直居中——右栏变高时空隙不会全堆在退出上方 */
 .user-panel-nav {
   width: 100%;
   margin: auto 0;
@@ -233,8 +215,6 @@
   gap: 2px;
 }
 
-/* 图标 + 文案作为一组居中，和下方「退出」的观感对齐；
-   悬浮 / 按压沿用导航栏菜单按钮那套：悬浮换主题色淡底 + 文字转主色，按下缩小内凹 */
 .user-panel-nav a {
   position: relative;
   display: flex;
@@ -298,7 +278,6 @@
     scale 0.15s ease;
 }
 
-/* 退出与导航同款交互，只把强调色换成红色 */
 .user-panel-logout:hover {
   color: oklch(0.62 0.18 24);
   background: color-mix(in oklab, oklch(0.62 0.18 24) 10%, transparent);
@@ -314,7 +293,6 @@
   font-size: 0.8125rem;
 }
 
-/* ── 右栏：欢迎语 + 未读摘要 + 消息 + 入口 ── */
 .user-panel-main {
   flex: 1;
   min-width: 0;
@@ -331,7 +309,6 @@
   white-space: nowrap;
 }
 
-/* 时段问候副行：脚本未执行 / 无文案时整行不占位（:empty 兜底） */
 .user-panel-greeting-sub {
   margin-top: 0.1rem;
   font-size: 0.72rem;
@@ -395,8 +372,6 @@
   cursor: default;
 }
 
-/* 悬浮位移与分类 / 热门文章小组件同款：底色换主题色淡底、左内边距 +4px、标题转主色。
- * 只在桌面端生效——触屏上 hover 会粘住，位移会一直挂着 */
 .user-panel-msg {
   display: flex;
   gap: 0.5rem;
@@ -422,7 +397,6 @@
     color: var(--primary);
   }
 
-  /* 图标底常规是 --btn-regular-bg，与行悬浮底同色会「融掉」，悬浮时换成主题色淡底 */
   .user-panel-msg:hover .user-panel-msg-icon {
     background: color-mix(in oklab, var(--primary) 14%, transparent);
   }
@@ -483,9 +457,7 @@
   background: oklch(0.66 0.2 24);
 }
 
-/* 消息区：约 3 条高度，超出内部滚动（面板最多取 10 条）；滚动条走主题色 */
 .user-panel-list {
-  /* 单条约 65px：12.25rem ≈ 3 条完整可见，第 4 条起内部滚动 */
   max-height: 12.25rem;
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -508,7 +480,6 @@
   background: transparent;
 }
 
-/* 列表下方常显的「查看全部消息」入口：高度与匿名态引导按钮一致，避免被宽高比压瘪 */
 .user-panel-more {
   display: flex;
   align-items: center;
@@ -584,7 +555,6 @@
   color: oklch(0.62 0.18 24);
 }
 
-/* ── 入口按钮 ── */
 .user-panel-trigger {
   position: relative;
   display: inline-flex;
@@ -592,8 +562,6 @@
   justify-content: center;
 }
 
-/* 头像 + 外环：26px 照片 + 2px 环 = 30px 外观；环色与面板头像同源，
- * 环用 box-shadow 不占尺寸 */
 .user-panel-trigger .user-panel-avatar-img {
   width: 1.625rem;
   height: 1.625rem;
@@ -607,7 +575,6 @@
   background: none;
 }
 
-/* 入口里的文字头像与图片头像同尺寸、同外环（上面那条把尺寸和底色都清了） */
 .user-panel-trigger .user-panel-avatar-fallback.is-initial {
   width: 1.625rem;
   height: 1.625rem;
@@ -618,7 +585,6 @@
   box-shadow: 0 0 0 2px color-mix(in oklab, var(--primary) 20%, transparent);
 }
 
-/* 未读角标：只是一枚红点（不带条数），描边取卡片底色把点从头像上「抠」出来 */
 .user-panel-badge {
   position: absolute;
   top: 0.3rem;
@@ -630,8 +596,6 @@
   box-shadow: 0 0 0 2px var(--card-bg);
 }
 
-/* 匿名入口：与菜单栏其它图标钮同尺寸的方形按钮（44×44）；颜色与交互交给 btn-plain /
- * scale-animation，这里只负责压成方形——不写宽度会被文字的固有宽度撑开 */
 .user-panel-login-pill {
   display: inline-flex;
   align-items: center;
@@ -640,7 +604,6 @@
   padding: 0;
 }
 
-/* ── 匿名态：登录引导（一句问候 + 两个动作） ── */
 .user-panel-guest {
   width: 20rem;
   padding: 1.25rem 1rem 1rem;
@@ -653,7 +616,6 @@
   color: var(--deep-text);
 }
 
-/* 副标题保留「登录 {站点名}」：告诉用户这一下是登录到哪 */
 .user-panel-guest-sub {
   margin: 0.25rem 0 0.875rem;
   font-size: 0.75rem;
@@ -661,8 +623,6 @@
   color: var(--up-text-2);
 }
 
-/* 两个动作按钮：主/次配色与交互抄 #ext-link-card 的 ext-btn-go / ext-btn-back，
- * 只按面板宽度改成整宽堆叠 */
 .user-panel-cta {
   display: flex;
   align-items: center;
@@ -690,7 +650,6 @@
   scale: 0.95;
 }
 
-/* 次按钮：外链模态框的「返回」同款浅底 + btn-content 文字 */
 .user-panel-cta-ghost {
   margin-top: 0.5rem;
   color: var(--btn-content);
@@ -708,11 +667,7 @@
   scale: 0.95;
 }
 
-/* ── 移动端：底部抽屉 + 左栏收窄 ── */
 @media (max-width: 639px) {
-  /* 抽屉贴视口底部。手机断点内导航栏祖先没有 transform（<1024px 的 navbar-hidden
-     被强制 translate:none），fixed 才以视口为基准；桌面端导航栏会整条移出视口，
-     那时 fixed 会跟着改基准，故只在移动端块里改定位 */
   .user-panel {
     position: fixed;
     top: auto;
@@ -722,18 +677,15 @@
     width: auto;
     max-width: none;
     max-height: 85vh;
-    /* dvh 跟随移动端地址栏收缩，避免抽屉底部被浏览器栏顶起 */
     max-height: 85dvh;
     border-radius: 1.375rem;
     translate: 0 0;
   }
 
-  /* 关闭态改为下滑收起：.float-panel-closed 默认的 -translate-y-1 是顶部下拉的动势 */
   .user-panel.float-panel-closed {
     translate: 0 0.75rem;
   }
 
-  /* 抽屉把手（纯装饰，随内容滚动） */
   .user-panel::before {
     content: "";
     display: block;
@@ -744,7 +696,6 @@
     background: var(--up-text-3);
   }
 
-  /* 匿名态顶部内边距让给把手，标题不贴边 */
   .user-panel-guest {
     padding: 0 1.25rem 1.25rem;
   }
@@ -759,10 +710,6 @@
     transition: opacity 200ms ease;
   }
 
-  /* 成员面板在手机上转单列：左栏整栏 display:contents 拆开，
-     身份 → 头部行，导航 → 三宫格，退出 → 页脚行；桌面双栏共用这一份 DOM。
-     左右留白统一收到面板上，内部元素不带水平 margin——否则会出现多条左对齐线。
-     整块改 flex 列：消息列表吸收剩余高度并自己滚，导航与退出不被 10 条消息挤出抽屉 */
   .user-panel-member {
     display: flex;
     flex-direction: column;
@@ -770,10 +717,8 @@
   }
 
   .user-panel-body {
-    /* min-height: 0 是让 flex 子项能收缩到内容高度以下的关键 */
     min-height: 0;
     flex-direction: column;
-    /* 左栏的 text-align:center 会沿 DOM 继承给拆出来的子元素，单列布局要复位 */
     text-align: start;
   }
 
@@ -819,7 +764,6 @@
     font-size: 0.6875rem;
   }
 
-  /* 状态胶囊移到身份行右端（桌面是居中挂在头像下方） */
   .user-panel-status {
     flex: none;
     width: auto;
@@ -834,7 +778,6 @@
 
   .user-panel-main {
     order: 2;
-    /* 桌面是 flex: 1（基准 0），单列里要按内容定高再收缩，否则会撑成空壳 */
     flex: 0 1 auto;
     min-height: 0;
     display: flex;
@@ -842,7 +785,6 @@
     padding: 0.875rem 0 0;
   }
 
-  /* 除消息列表外都不参与收缩，保证这些行始终完整可见 */
   .user-panel-greeting,
   .user-panel-greeting-sub,
   .user-panel-unread,
@@ -858,14 +800,11 @@
     padding: 0.625rem 0.75rem;
   }
 
-  /* 抽屉内唯一的滚动区：消息多时自己滚，导航三格与退出留在下方不被挤走。
-     max-height 解掉桌面那条约 3 条的上限；min-height 兜底，极矮屏（横屏）不塌成 0 */
   .user-panel-list {
     max-height: none;
     min-height: 6rem;
   }
 
-  /* 没有消息时列表不留空壳，交给下方的空态文案占位 */
   .user-panel-list:empty {
     min-height: 0;
   }
@@ -880,7 +819,6 @@
     margin: 0.625rem 0 0;
   }
 
-  /* 手机上再放宽一点当触控目标，和下方三格导航的高度节奏对齐 */
   .user-panel-more {
     min-height: 2.5rem;
   }

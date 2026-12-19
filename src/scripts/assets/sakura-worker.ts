@@ -1,10 +1,3 @@
-// 樱花特效 Worker：在 Dedicated Worker 内用 OffscreenCanvas 绘制樱花，绘制循环脱离主线程
-// （换页 / 滚动阻塞不掉帧）。构建产物 public/assets/sakura-worker.js（esbuild 编译为 IIFE
-// 经典脚本，主脚本 sakura.ts 以经典 Worker 方式加载）。通信协议（与主脚本约定）：
-//   主 → Worker：{ type:"init", config, canvas, width, height, imgUrl } /
-//              { type:"resize", width, height } / { type:"visibilitychange", hidden }
-//   Worker → 主：{ type:"error", message }
-// 停止不走消息：主线程 stop() 直接 terminate。
 import type { SakuraConfig } from "./_sakura-config";
 import {
   createSakuraList,
@@ -13,7 +6,6 @@ import {
   type SakuraViewport,
 } from "./_sakura-core";
 
-/** Worker 作用域收窄（DOM lib 下 self 类型为 Window，postMessage 签名与 Worker 不同） */
 const workerScope = self as unknown as {
   postMessage: (message: unknown, transfer?: Transferable[]) => void;
   addEventListener: (
@@ -42,14 +34,13 @@ interface SakuraVisibilityMessage {
 type SakuraInboundMessage =
   SakuraInitMessage | SakuraResizeMessage | SakuraVisibilityMessage;
 
-/* ── 模块状态 ── */
 let canvas: OffscreenCanvas | null = null;
 let ctx: SakuraContext | null = null;
 let sakuraList: Sakura[] = [];
 let rafId: number | null = null;
 let img: ImageBitmap | null = null;
 let isRunning = false;
-let isHidden = false; // 页面可见性：隐藏时暂停绘制循环（主线程通过 visibilitychange 消息同步）
+let isHidden = false;
 const viewport: SakuraViewport = { width: 0, height: 0 };
 
 function reportError(scope: string, err: unknown): void {
@@ -95,12 +86,9 @@ function cleanup(): void {
   cancelAnimation();
   clearCanvas();
   if (img) {
-    // ImageBitmap 持有位图资源，需显式释放；重复调用可能抛错，忽略
     try {
       img.close();
-    } catch {
-      /* 忽略 */
-    }
+    } catch {}
     img = null;
   }
   sakuraList = [];
@@ -120,7 +108,6 @@ async function loadImage(url: string): Promise<ImageBitmap> {
 
 async function handleInit(msg: SakuraInitMessage): Promise<void> {
   try {
-    // 用局部常量贯穿初始化：模块状态可能被其它消息路径改写，局部引用更稳
     const cfg = msg.config;
     const cv = msg.canvas;
     canvas = cv;
@@ -140,7 +127,6 @@ async function handleInit(msg: SakuraInitMessage): Promise<void> {
     if (!isHidden) startAnimation();
   } catch (err) {
     reportError("init", err);
-    // 清理已分配资源（尤其是 ImageBitmap）；主线程收到 error 后会 stop() terminate
     cleanup();
   }
 }

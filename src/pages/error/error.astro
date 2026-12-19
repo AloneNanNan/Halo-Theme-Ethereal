@@ -6,8 +6,6 @@ import MainGridLayout from "../../layouts/MainGridLayout.astro";
   title="|#{page.error.title} - ${site.title}|"
   description="#{page.error.description}"
 >
-  <!-- 通用错误兜底页：Halo 错误页按 404 → 4xx → error.html（5xx 同理）逐级匹配，
-       本文件作为最终兜底。error 对象字段：status / title / detail / type / instance -->
   <div class="card-base onload-animation flex flex-col items-center justify-center px-8 py-16 text-center min-h-[50vh]">
     <div
       class="text-[8rem] font-black leading-none tracking-tighter text-(--primary)/20 md:text-[12rem]"

@@ -4,17 +4,11 @@ import FilterTabs from "../components/control/FilterTabs.astro";
 import PageHeader from "../components/control/PageHeader.astro";
 ---
 
-<!--
-  技能页面模板（Halo 自定义页面「技能」）：数据来自 theme.config.skills.entries.items，
-  每项渲染为卡片（图标 / 名称 / 熟练度 / 经验 / 进度条）；分类筛选走 URL 参数 category、
-  在服务端完成（切换即整页导航并触发入场动画）。
--->
 <MainGridLayout
   title="${singlePage.spec.title + ' - ' + site.title}"
   description="#{page.skills.description(${site.title})}"
 >
   <Fragment slot="head">
-    <!-- 独立页面 canonical（开关见「杂项设置 → SEO 设置」）；og 标签由 Layout.astro 统一输出 -->
     <link
       rel="canonical"
       th:href="@{${site.url + singlePage.status.permalink}}"
@@ -45,10 +39,7 @@ import PageHeader from "../components/control/PageHeader.astro";
       endIndex=${startIndex + pageSize > totalSize ? totalSize : startIndex + pageSize},
       pagedItems=${not hasFilter and pageSize > 0 and totalSize > 0 ? items.subList(startIndex < 0 ? 0 : startIndex, endIndex > totalSize ? totalSize : endIndex) : items}"
   >
-    <!-- 头部卡：新版页头（modern，含图标水印）+ 胶囊池分组——氛围渐变由
-         卡片级 .page-head-card 承载（页头与池之间无缝）；无数据时池区不渲染 -->
     <div class="card-base page-head-card onload-animation mb-4">
-      <!-- 页头 -->
       <PageHeader
         containerClass=""
         titleExpr="${singlePage.spec.title}"
@@ -67,7 +58,6 @@ import PageHeader from "../components/control/PageHeader.astro";
         ]}
       />
 
-      <!-- 分类筛选标签（胶囊池）：URL 参数切换，整页导航触发 Swup 过渡 -->
       <div
         class="px-6 pb-5 md:px-9"
         th:if="${items != null and not #lists.isEmpty(items)}"
@@ -128,9 +118,7 @@ import PageHeader from "../components/control/PageHeader.astro";
       </div>
     </div>
 
-    <!-- 内容卡：技能网格 + 空态 -->
     <section class="card-base onload-animation mb-4 px-6 py-6 md:px-9">
-      <!-- 技能卡片网格（按当前 category 参数在服务端过滤） -->
       <!-- 卡片最小宽 280px（刻意比作品集 / 友情链接 / 日程的 240 大一档，勿"统一"）：
          技能卡头部是「48px 图标 + 16px 间距 + 名字 + 熟练度徽章」横排，min 取 240 时
          自动填充到 3 列的临界档为 248px 卡，扣掉 p-5 后名字区只剩 ~84px，
@@ -216,8 +204,6 @@ import PageHeader from "../components/control/PageHeader.astro";
         </div>
       </div>
 
-      <!-- 筛选后空状态（选中分类下无技能时显示；计数来自外层 th:with 的字面量投影，
-            param 仅在投影外比对，规避 Map 投影遮蔽上下文变量的坑） -->
       <div
         th:if="${items != null and not #lists.isEmpty(items) and not #lists.isEmpty(param.category) and ((#lists.contains(param.category, 'frontend') and frontendCount == 0) or (#lists.contains(param.category, 'backend') and backendCount == 0) or (#lists.contains(param.category, 'database') and databaseCount == 0) or (#lists.contains(param.category, 'tools') and toolsCount == 0) or (#lists.contains(param.category, 'other') and otherCount == 0))}"
         class="py-16 text-center"
@@ -231,7 +217,6 @@ import PageHeader from "../components/control/PageHeader.astro";
         </p>
       </div>
 
-      <!-- 空状态（未配置任何技能） -->
       <div
         th:if="${items == null or #lists.isEmpty(items)}"
         class="py-16 text-center text-50"
@@ -244,9 +229,6 @@ import PageHeader from "../components/control/PageHeader.astro";
     </section>
   </div>
 
-  <!-- 分页（与 Pagination.astro 同样式，位于卡片外；URL 用 ?page=N 并保留筛选参数。
-        注意：th:if 先于同元素的 th:with 执行，故变量计算放在外层包装元素上；
-        有筛选参数时 totalPages 恒为 1，分页自动隐藏（筛选视图展示全部匹配项） -->
   <div
     th:with="items=${theme.config?.extendPages?.skills?.entries?.items},
       pageSize=${theme.config?.extendPages?.skills?.pageSize != null ? #conversions.convert(theme.config?.extendPages?.skills?.pageSize, 'java.lang.Integer') : 10},
@@ -346,8 +328,6 @@ import PageHeader from "../components/control/PageHeader.astro";
     </nav>
   </div>
 
-  <!-- 胶囊池滑块（filter-seg.js）：定位 / 点击预移动 / 滚动渐隐。
-       Swup 换页后由 ScriptsPlugin 重执行（脚本内 window 单例幂等） -->
   <script
     src={`${import.meta.env.BASE_URL.replace(/\/+$/, "")}/assets/filter-seg.js?v=${ASSET_VERSION}`}
     defer

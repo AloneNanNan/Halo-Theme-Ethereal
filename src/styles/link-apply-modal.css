@@ -1,5 +1,3 @@
-/* 表单模态框：/links「申请友链」与 /reward「打赏信息」共用一套设计语言，
-   类名沿用 link-apply-* 以统一装饰值；打赏表单的排版修饰见下方 --full 与 -optional。 */
 .link-apply-modal {
   position: fixed;
   inset: 0;
@@ -38,7 +36,6 @@
   animation: link-apply-slide-up 0.3s ease;
 }
 
-/* 标题区：居中标题 + 主题色小横线（参考打赏模态框），关闭按钮 absolute 右上角 */
 .link-apply-header {
   position: relative;
   display: flex;
@@ -53,7 +50,6 @@
   font-weight: 700;
 }
 
-/* 标题下方主题色横线装饰（对应打赏模态框 h-1 w-5 rounded-full bg-(--primary)） */
 .link-apply-title-divider {
   width: 1.25rem;
   height: 0.25rem;
@@ -99,7 +95,6 @@
   min-height: 0;
 }
 
-/* 表单两列布局：移动端自动降为单列 */
 .link-apply-body {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -120,7 +115,6 @@
   min-width: 0;
 }
 
-/* 跨两列（打赏表单的交易单号 / 头像 / 留言 / 验证码用它，两列网格才不会被撑歪） */
 .link-apply-field--full {
   grid-column: 1 / -1;
 }
@@ -135,7 +129,6 @@
   opacity: 0.85;
 }
 
-/* 标签内的「选填」尾注：字号与字重降一档，不抢必填星号 */
 .link-apply-optional {
   font-weight: 400;
   opacity: 0.6;
@@ -147,7 +140,6 @@
   color: var(--primary);
 }
 
-/* 输入框 / 下拉框：主题色边框 + 半透明底色，hover/focus 融入主题色，与 /links 卡片边框一致 */
 .link-apply-field input,
 .link-apply-field textarea,
 .link-apply-field select {
@@ -168,7 +160,6 @@
     background 0.2s;
 }
 
-/* 下拉框：原生箭头保留（配色跟随 html 上的 color-scheme），光标可点 */
 .link-apply-field select {
   cursor: pointer;
   resize: none;
@@ -197,7 +188,6 @@
   min-height: 4.75rem;
 }
 
-/* 验证码：胶囊外框 = 输入框（透明融入） + 内嵌图片（点击刷新，无独立按钮） */
 .link-apply-captcha {
   display: flex;
   align-items: center;
@@ -223,7 +213,6 @@
   box-shadow: 0 0 0 3px color-mix(in oklab, var(--primary) 15%, transparent);
 }
 
-/* 输入框透明融入容器（覆盖 .link-apply-field input 的默认边框/背景/圆角） */
 .link-apply-field .link-apply-captcha input {
   flex: 1;
   min-width: 0;
@@ -239,13 +228,11 @@
   outline: none;
 }
 
-/* 去掉 placeholder 继承的 0.2em 字距，避免"验证码"三字在窄框内被挤压截断 */
 .link-apply-field .link-apply-captcha input::placeholder {
   letter-spacing: 0;
   opacity: 0.4;
 }
 
-/* 验证码图片：作为内嵌小卡片嵌入容器右侧，点击触发刷新 */
 .link-apply-captcha-img {
   flex-shrink: 0;
   width: 5.5rem;
@@ -257,7 +244,6 @@
   border: 1px solid color-mix(in oklab, var(--primary) 18%, transparent);
 }
 
-/* 无 src（加载失败 / 被限流）时直接隐藏，避免显示破图图标 */
 .link-apply-captcha-img:not([src]) {
   display: none;
 }
@@ -350,8 +336,6 @@
   }
 }
 
-/* 出场动画（关闭时由 links.bundle.js 短暂挂上 .is-closing，动画结束后再移除
-   .is-open 真正隐藏）：与入场对称的反向动画，避免生硬消失 */
 .link-apply-modal.is-closing .link-apply-backdrop {
   animation: link-apply-fade-out 0.18s ease both;
 }

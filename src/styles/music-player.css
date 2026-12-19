@@ -1,7 +1,3 @@
-/* 封面旋转由 MusicPlayer.astro 用 Web Animations API 驱动，不在此用 CSS 动画：
-   换页时播放器节点会被搬移（见 app.ts「换页保留右栏音乐播放器」），CSS 动画会
-   随之重建并从头播放，旋转看起来会顿一下。 */
-
 .firefly-music-player {
   overflow: hidden;
   border-radius: 0.875rem;
@@ -37,7 +33,6 @@
   cursor: pointer;
 }
 
-/* 音量/进度滑块键盘聚焦可见焦点环（角色为 slider 的 div 现可聚焦） */
 .firefly-music-player .vol-container:focus-visible,
 .firefly-music-player .progress-container:focus-visible {
   outline: 2px solid var(--primary);

@@ -9,7 +9,6 @@ import PortfolioCard from "../components/PortfolioCard.astro";
   title="${(projectFinder.setting().seoTitle ?: #messages.msg('page.portfolio.seoTitle')) + ' - ' + site.title}"
   description="#{page.portfolio.description(${site.title})}"
 >
-  <!-- 页面 <title> 由 Layout.astro 统一输出，此处不再重复定义 -->
   <div
     th:remove="tag"
     th:with="platformLabels=${projectFinder.platformLabels()},
@@ -18,11 +17,7 @@ import PortfolioCard from "../components/PortfolioCard.astro";
              type=${#strings.isEmpty(param.type) ? '' : param.type},
              projects=${projectFinder.listBy('', platform, type, '', 1, 999)}"
   >
-    <!-- 头部卡：新版页头（modern，含图标水印）+ 平台/类型两条胶囊池——
-         氛围渐变由卡片级 .page-head-card 承载（页头与池之间无缝）；
-         两行都为空时池区不渲染；页头自带内距，卡不再包 px/py -->
     <div class="card-base page-head-card onload-animation mb-4">
-      <!-- 标题区域 -->
       <PageHeader
         containerClass=""
         titleExpr="${projectFinder.setting().seoTitle ?: #messages.msg('page.portfolio.seoTitle')}"
@@ -54,7 +49,6 @@ import PortfolioCard from "../components/PortfolioCard.astro";
       />
 
       <div class="flex flex-col gap-2.5 px-6 pb-5 md:px-9">
-        <!-- 平台筛选 -->
         <div
           class="seg-scroll"
           th:if="${platformLabels != null and not platformLabels.isEmpty()}"
@@ -81,7 +75,6 @@ import PortfolioCard from "../components/PortfolioCard.astro";
           </div>
         </div>
 
-        <!-- 类型筛选 -->
         <div
           class="seg-scroll"
           th:if="${typeLabels != null and not typeLabels.isEmpty()}"
@@ -111,9 +104,7 @@ import PortfolioCard from "../components/PortfolioCard.astro";
       </div>
     </div>
 
-    <!-- 内容卡：推荐项目 + 全部项目 + 空态 -->
     <section class="card-base onload-animation mb-4 px-6 py-6 md:px-9">
-      <!-- 推荐项目（仅首页无筛选时展示） -->
       <div
         th:remove="tag"
         th:if="${#strings.isEmpty(platform) and #strings.isEmpty(type)}"
@@ -123,8 +114,6 @@ import PortfolioCard from "../components/PortfolioCard.astro";
             th:if="${featured != null and not featured.items.isEmpty()}"
             class="mb-8"
           >
-            <!-- 分区标题：与友情链接页的分组标题同款（text-xl + font-bold + text-90），
-                 前置主题色图标盒（样式同打赏者名单）；「全部项目」用同一套，改动两处同步 -->
             <div class="mb-4 flex items-center gap-3">
               <div class="title-icon" aria-hidden="true">
                 <span class="icon-[material-symbols--star-rounded] text-[1.25rem] text-(--primary)"></span>
@@ -135,8 +124,6 @@ import PortfolioCard from "../components/PortfolioCard.astro";
                 </span>
               </h2>
             </div>
-            <!-- 卡片最小宽 240px（与下方「全部项目」网格同值，改动两处同步；
-                 取值范围 (226, 248] 的推导见下方注释） -->
             <div class="grid gap-4 grid-cols-[repeat(auto-fill,minmax(min(240px,100%),1fr))]">
               <PortfolioCard eachExpr="project, stat : ${featured.items}" />
             </div>
@@ -144,12 +131,6 @@ import PortfolioCard from "../components/PortfolioCard.astro";
         </div>
       </div>
 
-      <!-- 项目卡片网格 -->
-      <!-- 卡片最小宽 240px：容器宽随窗口在 482~952px 浮动，min 须同时满足两头，
-          取值区间只有 (226, 248]。min > 226 ⇒ 最宽时不排成 4 列；min ≤ 248 ⇒
-          容器 776px 时仍能排 3 列。⚠️ 推荐项目区共用同一网格，改动两处同步。 -->
-      <!-- 全部项目分区标题：与「推荐项目」同款（text-xl + font-bold + text-90 + 前置图标盒）
-           ⚠️ th:if 与下方网格同条件（Thymeleaf 两处无法共享），改动务必同步 -->
       <div
         th:if="${projects != null and not projects.items.isEmpty()}"
         class="mb-4 flex items-center gap-3"
@@ -168,7 +149,6 @@ import PortfolioCard from "../components/PortfolioCard.astro";
         <PortfolioCard eachExpr="project, stat : ${projects.items}" />
       </div>
 
-      <!-- 空状态 -->
       <div
         th:if="${projects == null or projects.items.isEmpty()}"
         class="py-16 text-center text-50"
@@ -191,8 +171,6 @@ import PortfolioCard from "../components/PortfolioCard.astro";
     </section>
   </div>
 
-  <!-- 胶囊池滑块（filter-seg.js）：定位 / 点击预移动 / 滚动渐隐。
-       Swup 换页后由 ScriptsPlugin 重执行（脚本内 window 单例幂等） -->
   <script
     src={`${import.meta.env.BASE_URL.replace(/\/+$/, "")}/assets/filter-seg.js?v=${ASSET_VERSION}`}
     defer

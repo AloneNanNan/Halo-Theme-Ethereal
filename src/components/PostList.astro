@@ -41,7 +41,6 @@ const { pagination = "posts" } = Astro.props;
   is:inline
   src={`${import.meta.env.BASE_URL.replace(/\/+$/, "")}/assets/visitor-post-layout.js?v=${ASSET_VERSION}`}
 ></script>
-<!-- 瀑布流（Masonry）布局脚本：仅 grid + masonry 时启用，见 post-list-layout.js -->
 <script
   src={`${import.meta.env.BASE_URL.replace(/\/+$/, "")}/assets/post-list-layout.js?v=${ASSET_VERSION}`}
   defer
@@ -49,15 +48,12 @@ const { pagination = "posts" } = Astro.props;
 ></script>
 
 <style is:global>
-  /* ===== 置顶卡片高亮：主色描边 + 轻微光晕（列表/网格/瀑布流通用）===== */
   #post-list-container .post-card.is-pinned {
     outline: 1px solid color-mix(in oklab, var(--primary) 40%, transparent);
     outline-offset: -1px;
     box-shadow: 0 2px 18px color-mix(in oklab, var(--primary) 14%, transparent);
   }
-  /* 瀑布流下卡片由 JS 绝对定位，outline 随卡片一起移动，无需额外处理 */
 
-  /* ===== 网格（grid）布局容器 ===== */
   #post-list-container.post-grid-mode {
     display: grid;
     grid-template-columns: repeat(
@@ -70,15 +66,12 @@ const { pagination = "posts" } = Astro.props;
     padding: 0;
   }
 
-  /* ===== 网格模式卡片：封面在顶部、内容在下 ===== */
   #post-list-container.post-grid-mode .post-card {
     flex-direction: column-reverse !important;
     justify-content: flex-end !important;
     height: 100%;
   }
 
-  /* 封面：移到卡片顶部；默认内缩（grid-cover-inset），固定 2:1、不随等高网格拉伸，剩余
-     高度由内容区吸收；开启「封面高度自适应」时 .grid-cover-fill 覆盖为 flex-grow 吸收。 */
   #post-list-container.post-grid-mode .post-card-cover {
     position: relative !important;
     top: auto !important;
@@ -93,8 +86,6 @@ const { pagination = "posts" } = Astro.props;
     flex-shrink: 0 !important;
   }
 
-  /* 封面高度自适应（grid-cover-fill）：封面 flex-grow 吸收等高网格的剩余高度，
-     同排卡片封面等高、摘要下方不留白；内容区回到自然高度不拉伸 */
   #post-list-container.post-grid-mode.grid-cover-fill .post-card-cover {
     flex-grow: 1 !important;
   }
@@ -102,15 +93,12 @@ const { pagination = "posts" } = Astro.props;
     flex-grow: 0 !important;
   }
 
-  /* 封面贴边（grid-cover-full）：撑满卡片顶部，仅上两角圆角 */
   #post-list-container.post-grid-mode.grid-cover-full .post-card-cover {
     width: 100% !important;
     margin: 0 !important;
     border-radius: var(--radius-large) var(--radius-large) 0 0 !important;
   }
 
-  /* 无封面占位封面：主题色渐变背景。
-     默认隐藏，仅桌面端网格（非瀑布流）下显示（移动端/列表/瀑布流用主题色按钮） */
   #post-list-container .post-card-cover-placeholder {
     display: none !important;
     background: linear-gradient(
@@ -124,33 +112,24 @@ const { pagination = "posts" } = Astro.props;
       .post-card-cover-placeholder {
       display: block !important;
     }
-    /* 桌面网格非瀑布流用占位封面，隐藏主题色按钮 */
     #post-list-container.post-grid-mode:not([data-masonry="true"])
       .post-card-enter-btn {
       display: none !important;
     }
   }
 
-  /* 网格模式无封面用主题色按钮（瀑布流 / 移动端）：内容区右侧留位给按钮。
-     列表模式由 PostCard 的 md:pr-16 / 移动端规则处理 */
   #post-list-container.post-grid-mode[data-masonry="true"]
     .no-cover
     .post-card-content {
     padding-right: 4.5rem !important;
   }
 
-  /* 内容区：占满整卡宽度，去掉列表模式的右侧封面留白。
-     等高网格中由内容区吸收剩余高度（flex-grow: 1），封面保持固定 2:1；
-     内容区内部 stats 靠 mt-auto 贴底，摘要与统计之间自然留白 */
   #post-list-container.post-grid-mode .post-card-content {
     width: 100% !important;
     padding: 0.75rem 1rem 1rem !important;
     flex-grow: 1 !important;
   }
 
-  /* ===== 列表模式桌面端（≥768px）：内容区宽度与右侧留白 =====
-     有封面：内容区占左侧，右侧留出封面位（等价原 md:w-[calc(...)] md:pr-2）
-     无封面：内容区占满，右侧留出主题色按钮位（等价原 md:pr-16） */
   @media (min-width: 768px) {
     #post-list-container.post-list-mode .has-cover .post-card-content {
       width: calc(100% - var(--post-card-cover-width) - 12px) !important;
@@ -162,9 +141,6 @@ const { pagination = "posts" } = Astro.props;
     }
   }
 
-  /* ===== 紧凑卡片样式（标题缩小、元信息缩小、摘要字号）=====
-     适用：网格全断点 + 列表模式移动端；断点不同无法共用选择器，故分别声明、规则体保持一致。 */
-  /* 网格：标题缩小、去掉装饰条 */
   #post-list-container.post-grid-mode .post-card-title {
     font-size: 1.35rem !important;
     line-height: 1.75rem !important;
@@ -173,24 +149,18 @@ const { pagination = "posts" } = Astro.props;
   #post-list-container.post-grid-mode .post-card-title::before {
     display: none !important;
   }
-  /* hover 箭头垂直对齐标题末行：末行中心 = 100% - 行高/2，配合
-     base 的 -translate-y-1/2（箭头中心 = top 值），多行标题也落在
-     最后一行而非居中于整块。列表标题行高为 text-3xl 的 2.25rem */
   #post-list-container .post-card-arrow {
     top: calc(100% - 2.25rem / 2) !important;
   }
-  /* 网格：标题行高收窄为 1.35rem/1.75rem，末行中心相应下移 */
   #post-list-container.post-grid-mode .post-card-arrow {
     top: calc(100% - 1.75rem / 2) !important;
   }
-  /* 网格：元信息与统计缩小 */
   #post-list-container.post-grid-mode .post-meta,
   #post-list-container.post-grid-mode .post-card-stats {
     font-size: 0.8rem !important;
     gap: 0.5rem !important;
   }
 
-  /* 摘要行数：list/grid 均由配置 --post-desc-lines 控制（0 = 不截断） */
   #post-list-container .post-card-excerpt {
     display: -webkit-box;
     -webkit-box-orient: vertical;
@@ -198,20 +168,17 @@ const { pagination = "posts" } = Astro.props;
     -webkit-line-clamp: var(--post-desc-lines, 2);
     line-clamp: var(--post-desc-lines, 2);
   }
-  /* 配置为 0 时不截断（list/grid 均生效） */
   #post-list-container .post-card-excerpt.no-clamp {
     display: block;
     overflow: visible;
     -webkit-line-clamp: unset;
     line-clamp: unset;
   }
-  /* 网格：摘要字号紧凑化 + 等高拉伸不参与（防止行数溢出） */
   #post-list-container.post-grid-mode .post-card-excerpt {
     flex-grow: 0 !important;
     font-size: 0.875rem;
   }
 
-  /* ===== 列表模式封面居左（coverPosition: left）===== */
   #post-list-container.post-list-mode.cover-left .post-card-cover {
     right: auto !important;
     left: 0.75rem !important;
@@ -223,17 +190,10 @@ const { pagination = "posts" } = Astro.props;
     padding-left: 2.25rem !important;
   }
 
-  /* ===== 列表模式封面固定 16:9（coverRatio: fixed16x9）=====
-     容器查询，阈值 63.75rem ≈ 内容列最大宽 64rem 留 4px 余量：满宽时封面撑满卡片高（同
-     「撑满」档），被压缩后改固定 16:9 垂直居中。两态用显式 top + height（不用拉伸 /
-     aspect-ratio 定高），跨阈值切换才能被 transition 平滑插值（否则切换瞬间跳变）。
-     维护注意：cqw 与 --post-card-cover-width（34%）需同步（16:9 高 = 34cqw × 9/16，居中
-     偏移 50% - 9.5625cqw）；容器挂 post-card-item（卡片有 1px 边框，挂卡片会误判）；仅桌面端 */
   @media (min-width: 768px) {
     #post-list-container.post-list-mode.cover-fixed .post-card-item {
       container-type: inline-size;
     }
-    /* 满宽态：显式高度等价于基础类的 top/bottom 拉伸（0.75rem 即 md:top-3 的 12px） */
     #post-list-container.post-list-mode.cover-fixed .post-card-cover {
       top: 0.75rem !important;
       bottom: auto !important;
@@ -255,21 +215,15 @@ const { pagination = "posts" } = Astro.props;
     }
   }
 
-  /* ===== 移动端（<768px）统一为网格式布局：封面居上、独立卡片 =====
-     列表与网格在移动端呈现一致的卡片样式（封面在上、无封面用主题色按钮居右） */
   @media (max-width: 767px) {
-    /* 列表模式容器：去掉连体背景与内边距，让每张卡片独立显示（同网格模式） */
     #post-list-container.post-list-mode {
       background: transparent !important;
       padding: 0 !important;
     }
-    /* 独立卡片模式下隐藏文章间的虚线分隔 */
     #post-list-container .post-card-divider {
       display: none !important;
     }
-    /* 列表模式封面保持居上（PostCard 基础 flex-col-reverse），无需额外覆盖 */
 
-    /* 列表模式标题缩小、隐藏装饰条（与网格一致） */
     #post-list-container.post-list-mode .post-card-title {
       font-size: 1.35rem !important;
       line-height: 1.75rem !important;
@@ -279,31 +233,26 @@ const { pagination = "posts" } = Astro.props;
       display: none !important;
     }
 
-    /* 列表模式元信息/统计缩小（与网格一致） */
     #post-list-container.post-list-mode .post-meta,
     #post-list-container.post-list-mode .post-card-stats {
       font-size: 0.8rem !important;
       gap: 0.5rem !important;
     }
 
-    /* 列表模式摘要字号与网格一致 */
     #post-list-container.post-list-mode .post-card-excerpt {
       font-size: 0.875rem !important;
     }
 
-    /* 无封面用主题色按钮居右，内容区右侧留位（列表/网格统一） */
     #post-list-container .no-cover .post-card-content {
       padding-right: 4.5rem !important;
     }
   }
 
-  /* 瀑布流模式：post-card-item 参与绝对定位，关闭入场过渡 */
   #post-list-container.post-grid-mode.masonry-active .post-card-item {
     position: absolute;
     top: auto;
     left: auto;
   }
-  /* 瀑布流下卡片高度由内容决定，覆盖 grid 模式的 height:100% */
   #post-list-container.post-grid-mode.masonry-active .post-card {
     height: auto !important;
   }

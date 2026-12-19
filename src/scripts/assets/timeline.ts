@@ -1,7 +1,3 @@
-// 时间轴条目多值字段渲染：技能 / 成就 / 链接由模板写入 data-skills / data-achievements /
-// data-links（每行一条；links 支持「名称|链接」，统一新窗口打开），本脚本拆分渲染到对应
-// 容器（容器仅在字段非空时渲染）。换页由 SwupScriptsPlugin 重执行，data-rendered 守卫防重复。
-
 (function () {
   function splitLines(raw: string | null | undefined): string[] {
     if (!raw) return [];
@@ -21,7 +17,6 @@
       if (entry.getAttribute("data-rendered") === "true") return;
       entry.setAttribute("data-rendered", "true");
 
-      // 技能标签
       var skillsBox = entry.querySelector(".timeline-skills");
       var skills = splitLines(skillsBox?.getAttribute("data-skills"));
       if (skillsBox && skills.length > 0) {
@@ -34,7 +29,6 @@
         });
       }
 
-      // 成就列表
       var achBox = entry.querySelector(".timeline-ach-list");
       var achs = splitLines(achBox?.getAttribute("data-achievements"));
       if (achBox && achs.length > 0) {
@@ -55,7 +49,6 @@
         achBox.appendChild(ul);
       }
 
-      // 相关链接
       var linksBox = entry.querySelector(".timeline-links");
       var links = splitLines(linksBox?.getAttribute("data-links"));
       if (linksBox && links.length > 0) {
@@ -67,7 +60,6 @@
             name = line.slice(0, sep).trim();
             url = line.slice(sep + 1).trim();
           } else {
-            // 无分隔符：整行视为链接，显示去协议/尾部斜杠的域名作为名称
             url = line.trim();
             name = url.replace(/^https?:\/\//i, "").replace(/\/+$/, "");
           }

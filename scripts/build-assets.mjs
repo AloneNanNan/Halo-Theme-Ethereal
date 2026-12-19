@@ -1,9 +1,4 @@
 // @ts-check
-// 构建期脚本资产管线（Astro integration：build:start 编译+拷贝、build:done 压缩；也可独立
-// 运行 node scripts/build-assets.mjs [publicDir] [--watch]）：compileAssets() 把
-// src/scripts/assets/*.ts 编译为 IIFE 经典脚本到 public/assets/、copyVendorAssets() 原样
-// 拷贝 src/scripts/vendor/*.js、compressAssetsInDir() 只压经典脚本、跳过 hashed module
-// 产物。管线全貌与产物约定见 AGENTS.md 6.1。
 import { build, transform } from "esbuild";
 import { readdir, readFile, writeFile, copyFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
@@ -22,7 +17,6 @@ export async function compileAssets(publicDir = DEFAULT_PUBLIC_DIR) {
   const srcDir = fileURLToPath(SRC_DIR);
   const outDir = fileURLToPath(publicDir);
   const entries = (await readdir(srcDir)).filter(
-    // _ 前缀为被 import 的共享模块，非独立入口（如 _theme-config.ts）
     (f) => !f.startsWith("_") && (f.endsWith(".ts") || f.endsWith(".js")),
   );
   if (entries.length === 0) {
@@ -81,9 +75,8 @@ export async function compressAssetsInDir(assetsDir, names) {
     try {
       code = await readFile(file, "utf8");
     } catch {
-      continue; // 未拷贝（理论上不会发生）
+      continue;
     }
-    // 跳过已经压缩过的产物（minify 幂等，但省时且避免二次改写）
     if (code.startsWith("/*__ETHEMEAL_MINIFIED__*/")) continue;
     const result = await transform(code, {
       minify: true,
@@ -103,7 +96,6 @@ export async function compressAssetsInDir(assetsDir, names) {
   return { files, before, after };
 }
 
-// 独立运行入口：node scripts/build-assets.mjs [publicDir]
 if (
   process.argv[1] &&
   resolve(fileURLToPath(import.meta.url)) === resolve(process.argv[1])

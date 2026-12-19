@@ -1,21 +1,7 @@
-/**
- * 缩略图裁剪判定（瞬间媒体区专用）。Moment 的 medium 数据不含图片宽高，服务端无法预知比例，
- * 是否被 CSS 裁剪只能在图片加载后比较「元素盒子比例」与「图片真实比例」得出。两个消费方共用
- * 同一判据：content-photoswipe.ts（thumbCropped，决定 zoom 过渡起点）与
- * moment-media-badge.ts（决定是否显示「长图 / 宽图」徽章）。
- */
-
-/** 比例差超过该值才判定为裁剪（吸收亚像素与取整误差） */
 export const CROP_RATIO_TOLERANCE = 0.02;
 
 export type ThumbCropDirection = "tall" | "wide";
 
-/**
- * 判断缩略图相对原图是否被裁剪，并给出裁剪方向：
- *  - tall：盒子比图片更宽 → 图片更高，被裁掉下方（超长图，展示顶部）
- *  - wide：盒子比图片更高 → 图片更宽，被裁掉右侧（超宽图，展示左侧）
- *  - null：未裁剪，或图片/盒子尺寸尚未就绪
- */
 export function getThumbCropDirection(
   img: HTMLImageElement,
 ): ThumbCropDirection | null {
@@ -35,7 +21,6 @@ export function getThumbCropDirection(
   return boxRatio > imageRatio ? "tall" : "wide";
 }
 
-/** 是否需要按「裁剪缩略图」处理 PhotoSwipe 过渡动画 */
 export function isThumbCropped(img: HTMLImageElement): boolean {
   return getThumbCropDirection(img) !== null;
 }

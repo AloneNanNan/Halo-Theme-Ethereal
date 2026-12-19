@@ -1,8 +1,4 @@
 ---
-// 日程日历插件（halo-plugin-schedule-calendar）公开页适配模板：插件把 /schedule-calendar
-// 渲染到 templates/schedule-calendar.html（本文件产物），注入 title（页面标题）与 view
-//（WeekViewResponse：weekStart / days / summary / serverTime / zoneId 等）。未安装插件或
-// 未提供模板时插件回退内置模板。
 import MainGridLayout from "../layouts/MainGridLayout.astro";
 import PageHeader from "../components/control/PageHeader.astro";
 ---
@@ -11,9 +7,6 @@ import PageHeader from "../components/control/PageHeader.astro";
   title="${title + ' - ' + site.title}"
   description="${title + ' - ' + site.title}"
 >
-  <!-- 页面 <title> 由 Layout.astro 统一输出，此处不再重复定义 -->
-  <!-- 头部卡：新版页头（modern，含图标水印）+ 周导航（题下按钮行 + 右区周范围）
-       —— 与其它页「分组池」同位，见下方两处注释 -->
   <div class="card-base page-head-card onload-animation mb-4">
     <PageHeader
       containerClass=""
@@ -22,7 +15,6 @@ import PageHeader from "../components/control/PageHeader.astro";
       iconClass="icon-[material-symbols--event-note-outline-rounded]"
       eyebrow="SCHEDULE"
     >
-      <!-- 当前周范围（状态、不可点）：排在订阅钮左侧，同排贴底、同高同圆角 -->
       <span
         slot="right"
         class="inline-flex h-9.5 shrink-0 items-center whitespace-nowrap rounded-xl bg-(--btn-regular-bg) px-3.5 text-sm font-bold text-(--btn-content)"
@@ -43,9 +35,6 @@ import PageHeader from "../components/control/PageHeader.astro";
       </a>
     </PageHeader>
 
-    <!-- 周切换按钮：标题下方一行（与其它页「分组池」同位同内距），左对齐；
-         按钮取页头动作钮规格（38px / rounded-xl）。原位置（内容卡顶部、
-         状态摘要之后）已移除，避免两处重复 -->
     <div class="px-6 pb-5 md:px-9">
       <div class="flex flex-wrap items-center gap-2">
         <a
@@ -75,16 +64,11 @@ import PageHeader from "../components/control/PageHeader.astro";
     </div>
   </div>
 
-  <!-- 内容卡：状态摘要 + 日历 -->
   <section class="card-base onload-animation mb-4 px-6 py-6 md:px-9">
-    <!-- 状态摘要：scheduleSummary 来自 scheduleCalendarFinder.summary()（未来 90 天范围）。
-         说明：路由注入的 view.summary.next 仅在当前浏览的周内查找下一事项，跨周的未来
-         事项（如节假日）会显示"暂无"，故改用 Finder 的 summary() 获取更准确的下一事项 -->
     <div
       th:with="scheduleSummary=${scheduleCalendarFinder.summary()}"
       class="mb-6 grid grid-cols-1 gap-4 md:grid-cols-2"
     >
-      <!-- 当前状态 -->
       <div class="rounded-xl bg-(--btn-regular-bg) p-4">
         <div class="mb-2 flex items-center gap-2 text-xs text-50">
           <span class="icon-[material-symbols--check-circle-rounded] text-sm"></span>
@@ -114,7 +98,6 @@ import PageHeader from "../components/control/PageHeader.astro";
         </p>
       </div>
 
-      <!-- 下一事项 -->
       <div class="rounded-xl bg-(--btn-regular-bg) p-4">
         <div class="mb-2 flex items-center gap-2 text-xs text-50">
           <span class="icon-[material-symbols--hourglass-top] text-sm"></span>
@@ -151,7 +134,6 @@ import PageHeader from "../components/control/PageHeader.astro";
       </div>
     </div>
 
-    <!-- 周历网格 -->
     <div class="grid grid-cols-1 gap-3 md:grid-cols-7">
       <div
         th:each="day, dayStat : ${view.days}"
@@ -203,7 +185,6 @@ import PageHeader from "../components/control/PageHeader.astro";
       </div>
     </div>
 
-    <!-- 即将开始 -->
     <div
       th:remove="tag"
       th:with="upcomingItems=${scheduleCalendarFinder.upcoming(6)}"
@@ -278,7 +259,6 @@ import PageHeader from "../components/control/PageHeader.astro";
         </div>
       </div>
 
-      <!-- 空状态 -->
       <div
         th:if="${#lists.isEmpty(upcomingItems)}"
         class="py-12 text-center text-50"

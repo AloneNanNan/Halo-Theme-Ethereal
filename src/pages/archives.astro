@@ -30,18 +30,13 @@ const yearCountThWith = `postCount=\${#aggregates.sum(archive.months.![posts.siz
   description="#{page.archives.description(${site.title})}"
 >
   <Fragment slot="head">
-    <!-- 归档页 canonical（开关见「杂项设置 → SEO 设置」）；og 标签由 Layout.astro 统一输出 -->
     <link
       rel="canonical"
       th:href="@{${site.url + site.routes.archivesUri}}"
       th:if="${theme.config?.misc?.seo?.enable_metadata != false}"
     />
   </Fragment>
-  <!-- 页面 <title> 由 Layout.astro 统一输出，此处不再重复定义 -->
   <div th:remove="tag" th:with={topWith}>
-    <!-- 头部卡：新版页头（modern，含图标水印）+ 胶囊池分组——氛围渐变由
-         卡片级 .page-head-card 承载（页头与池之间无缝）。池外壳由页面手写
-         以容纳池外追加的「未分类」条目；页头自带内距，卡不再包 px/py -->
     <div class="card-base page-head-card onload-animation mb-4">
       <PageHeader
         containerClass=""
@@ -68,8 +63,6 @@ const yearCountThWith = `postCount=\${#aggregates.sum(archive.months.![posts.siz
         ]}
       />
 
-      <!-- 分类选择器（胶囊池）：激活判定/标签/计数均由服务端表达式完成；计数挂
-           countClass=archive-cat-count 供筛选态脚本读取，轨道保留 id。 -->
       <div class="px-6 pb-5 md:px-9">
         <div class="seg-scroll">
           <div class="seg" id="archive-filter-tabs" data-filter-seg>
@@ -102,20 +95,14 @@ const yearCountThWith = `postCount=\${#aggregates.sum(archive.months.![posts.siz
       </div>
     </div>
 
-    <!-- 内容卡：归档列表 + 空态 -->
     <div class="card-base onload-animation mb-4 px-6 py-6 md:px-9">
       <div class="contents" th:each="archive, archiveStat : ${archives.items}">
-        <!-- th:attr 赋值序列不支持裸布尔项，须为 k=v 对。
-             行级入场错峰：每年一组（父索引 × 8），年行先于组内条目 -->
         <div
           th:attr="data-archive-year-row=${archive.year}, data-year=${archive.year}"
           th:style="|animation-delay: min(calc(var(--content-delay) + ${archiveStat.index * 8} * var(--dur-entry-step)), var(--dur-entry-max, 400ms))|"
           class="onload-animation"
         >
           <div class="flex h-15 w-full flex-row items-center">
-            <!-- 年份列：窄定宽（4rem）+ 右对齐——列宽从 15%/10% 收窄后，年份右缘
-                 距卡片内缘只剩个位数像素（原来的左侧大片空隙消失），同时右缘与
-                 下方日期对齐、紧邻右侧时间轴，保留「贴轴」的原有节奏 -->
             <div
               class="w-16 shrink-0 text-right text-2xl font-bold text-75 transition"
               th:text="${archive.year}"
@@ -145,8 +132,6 @@ const yearCountThWith = `postCount=\${#aggregates.sum(archive.months.![posts.siz
               class="group btn-plain onload-animation block! h-10 w-full rounded-lg hover:text-[initial]"
             >
               <div class="flex h-full flex-row items-center justify-start">
-                <!-- 日期列与年份列同宽（4rem）且同为右对齐：右缘对齐、紧贴时间轴
-                     （与旧版观感一致），收窄列宽后不再有「离轴太远」的空档 -->
                 <div
                   class="w-16 shrink-0 text-right text-sm text-50 transition"
                   th:text="${#dates.format(post.spec.publishTime, 'MM-dd')}"
@@ -189,7 +174,6 @@ const yearCountThWith = `postCount=\${#aggregates.sum(archive.months.![posts.siz
         </div>
       </div>
 
-      <!-- 筛选结果为空：行全部被过滤时脚本显示；初始隐藏避免无脚本时闪烁 -->
       <div
         id="archive-empty-filter"
         th:if="${filterActive}"
@@ -205,11 +189,8 @@ const yearCountThWith = `postCount=\${#aggregates.sum(archive.months.![posts.siz
     <Pagination context="archives" class="mb-4 onload-animation" />
   </div>
 
-  <!-- 筛选态补丁（行级过滤后）：按已渲染行重新统计各年可见数、隐藏空年份、显隐筛选空态，
-       并同步页头「x 文章」（服务端给的是全站总数，行级过滤无法用聚合表达式求和）。
-       非筛选态为零副作用；Swup 换页后由 SwupScriptsPlugin 重执行。 -->
   <script is:inline>
-    // @ts-nocheck 浏览器运行时脚本
+    // @ts-nocheck
     (function () {
       function run() {
         var params = new URL(window.location.href).searchParams;
@@ -249,8 +230,6 @@ const yearCountThWith = `postCount=\${#aggregates.sum(archive.months.![posts.siz
           empty.hidden = !(active && rows.length === 0);
         }
 
-        // 页头「x 文章」同筛：筛选态显示当前分类的可见文章数（服务端给的是全站
-        // 总数——分类过滤在行级 th:if 完成，无法用聚合表达式求和）
         if (active) {
           var stat = document.querySelector('[data-stat="archives-posts"] b');
           if (stat) stat.textContent = String(rows.length);
@@ -265,8 +244,6 @@ const yearCountThWith = `postCount=\${#aggregates.sum(archive.months.![posts.siz
       document.addEventListener("astro:page-load", run);
     })();
   </script>
-  <!-- 胶囊池滑块（filter-seg.js）：定位 / 点击预移动 / 滚动渐隐。
-       Swup 换页后由 ScriptsPlugin 重执行（脚本内 window 单例幂等） -->
   <script
     src={`${import.meta.env.BASE_URL.replace(/\/+$/, "")}/assets/filter-seg.js?v=${ASSET_VERSION}`}
     defer

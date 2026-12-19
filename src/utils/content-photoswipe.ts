@@ -44,8 +44,6 @@ export function initContentPhotoSwipe() {
     return itemData;
   });
 
-  // 打开/关闭动画期间禁用缩略图自身的 hover 放大：点击瞬间缩略图处于 scale(1.05) 且
-  // 带 300ms transition，PhotoSwipe 会采样到放大中/后的矩形，zoom 起始位置与尺寸不符。
   lightbox.on("afterInit", () => {
     document.body.classList.add("pswp-transition");
   });

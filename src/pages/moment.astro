@@ -7,10 +7,6 @@ import MainGridLayout from "../layouts/MainGridLayout.astro";
   title="${title + ' - ' + site.title}"
   description="${moment.spec.content != null and not #strings.isEmpty(moment.spec.content.raw) ? #strings.abbreviate(moment.spec.content.raw, 120) : #messages.msg('page.moment.description', site.title)}"
 >
-  <!-- 页面 <title> 由 Layout.astro 统一输出，此处不再重复定义 -->
-  <!-- 单条瞬间卡片：与列表页共用 MomentCard（variant=detail —— 无「更多」入口、
-       footer 为 点赞 / 评论锚点 / 返回列表；评论锚点走本页 #comment 与下方脚本）。
-       入场动画：卡片本体与列表页同款（translate 不占布局，不影响评论锚点落位） -->
   <div class="mb-4 onload-animation">
     <MomentCard variant="detail" />
   </div>
@@ -48,15 +44,9 @@ import MainGridLayout from "../layouts/MainGridLayout.astro";
     defer
     is:inline
   ></script>
-  <!-- 同理写在 Layout 内：换页进来时 SwupScriptsPlugin 会重执行，「等版面稳定再落位」
-       才会生效；写在 Layout 外则换页后不执行 -->
   <script>
-    // #comment 锚点定位：
-    // - 详细页内点按评论按钮：布局已稳定，直接平滑滚动；
-    // - 从列表页跨页跳进来：等版面稳定后落一次位，落完不再跟随布局变化
-    //   （评论区晚加载只会让页面可滚，不会推动落点，所以不需要反复补位）。
     (function () {
-      const NAV_OFFSET = 6 * 16; // 6rem
+      const NAV_OFFSET = 6 * 16;
 
       const target = () => document.getElementById("comment");
 
@@ -68,7 +58,6 @@ import MainGridLayout from "../layouts/MainGridLayout.astro";
           ),
         );
 
-      // 页内点按评论按钮：平滑滚动到评论区
       document.querySelectorAll('a[href="#comment"]').forEach((a) => {
         a.addEventListener("click", (e) => {
           e.preventDefault();
@@ -79,16 +68,10 @@ import MainGridLayout from "../layouts/MainGridLayout.astro";
 
       if (window.location.hash !== "#comment") return;
 
-      // 落位前做两件事：① 锁住导航栏显隐（scroll-manager 消费），避免落位的瞬时位移
-      // 让导航栏展开、把内容顶下去；② 标记脚本独占滚动（app.ts 一次性消费），否则
-      // Swup 的 scrl 锚点动画会按「图片加载前」的位置再滚一次，和落位叠成两次移动。
       const root = document.documentElement;
       root.dataset.navbarLock = String(Date.now());
       root.dataset.scrollOwner = String(Date.now());
 
-      // 落位期间可用的可滚动上限：扣除 Swup 换页期的 300vh 撑高（#page-height-extend
-      // 换页收尾才收起）。若按当前 scrollHeight 落位，它一收起可滚动高度骤降，
-      // 浏览器会把页面钳回去——看起来就是又动了一次。
       const maxScrollTop = () => {
         const spacer = document.getElementById("page-height-extend");
         const spacerH =
@@ -100,9 +83,6 @@ import MainGridLayout from "../layouts/MainGridLayout.astro";
         );
       };
 
-      // 版面就绪判定：① 卡片内图片/视频就位（它们不占位，加载完会把评论区往下推，
-      // 不等就会二次修正落点）；② 落点可达（Halo 评论组件异步撑高，页面还不够高时
-      // 会被可滚动上限封顶，落点比页内点按低一截）。
       const ready = () => {
         const card = document.querySelector(".moment-card");
         if (card) {
@@ -110,7 +90,7 @@ import MainGridLayout from "../layouts/MainGridLayout.astro";
             if (!img.complete) return false;
           }
           for (const video of card.querySelectorAll("video")) {
-            if (video.readyState < 1) return false; // 1 = 元数据（尺寸）已就绪
+            if (video.readyState < 1) return false;
           }
         }
         const el = target();
@@ -126,7 +106,6 @@ import MainGridLayout from "../layouts/MainGridLayout.astro";
         window.scrollTo({ top, behavior: "auto" });
       };
 
-      // 用户抢先操作（滚轮 / 触摸 / 点击 / 按键）就放弃落位，不抢滚动条
       let stopped = false;
       const stop = () => {
         stopped = true;
@@ -136,7 +115,6 @@ import MainGridLayout from "../layouts/MainGridLayout.astro";
         window.addEventListener(ev, stop, { passive: true, once: true }),
       );
 
-      // 就绪即落位；最长等 1.2s（慢网 / 懒加载兜底，落点取当时的最优值）
       const deadline = Date.now() + 1200;
       const tick = () => {
         if (stopped) return;
@@ -146,7 +124,6 @@ import MainGridLayout from "../layouts/MainGridLayout.astro";
         }
         setTimeout(tick, 80);
       };
-      // 双 rAF：让 Swup 换入的新内容先完成首次布局，再开始轮询
       requestAnimationFrame(() => requestAnimationFrame(tick));
     })();
   </script>

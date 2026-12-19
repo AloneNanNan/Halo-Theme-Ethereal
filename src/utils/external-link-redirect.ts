@@ -1,13 +1,10 @@
-// 外链跳转提示（模态框方案）
 import { getThemeConfig } from "./theme-config";
 import type { ExternalLink } from "../types/config";
 import { lockPageScroll, unlockPageScroll } from "./scroll-lock";
 import { splitGraphemes } from "./text-graphemes";
 
-// 客户端 i18n：复用 Layout.astro 注入的全局助手（缺失时退化为回退文案）
 const t =
   window.__etherealI18n ?? ((_key: string, fallback: string) => fallback);
-/** 简单 {0} 占位符替换，与 i18n 参数格式一致 */
 function fmt(msg: string, ...args: (string | number)[]): string {
   return String(msg).replace(/\{(\d+)\}/g, (m, i) =>
     args[+i] != null ? String(args[+i]) : m,
@@ -22,7 +19,6 @@ function getConfig(): ExternalLink | null {
 
 function isWhitelisted(hostname: string, list?: string): boolean {
   if (!list || !hostname) return false;
-  // 确保 hostname 是合法域名格式，防止畸形 URL 绕过
   if (
     !/^([a-zA-Z0-9]([a-zA-Z0-9-]*[a-zA-Z0-9])?\.)+[a-zA-Z]{2,}$/.test(
       hostname,
@@ -43,7 +39,6 @@ function isWhitelisted(hostname: string, list?: string): boolean {
   });
 }
 
-/** 创建命名空间（SVG）元素 */
 function svgEl(tag: string, attrs: Record<string, string>): SVGElement {
   const svgNs = "http://www.w3.org/2000/svg";
   const node = document.createElementNS(svgNs, tag);
@@ -53,7 +48,6 @@ function svgEl(tag: string, attrs: Record<string, string>): SVGElement {
   return node;
 }
 
-/** 外链图标（地球） */
 function buildGlobeIcon(): SVGSVGElement {
   const svg = svgEl("svg", {
     width: "14",
@@ -74,7 +68,6 @@ function buildGlobeIcon(): SVGSVGElement {
   return svg;
 }
 
-/** 返回按钮图标（关闭叉） */
 function buildCloseIcon(): SVGSVGElement {
   const svg = svgEl("svg", {
     width: "15",
@@ -89,7 +82,6 @@ function buildCloseIcon(): SVGSVGElement {
   return svg;
 }
 
-/** 继续访问图标（右箭头） */
 function buildArrowIcon(): SVGSVGElement {
   const svg = svgEl("svg", {
     width: "15",
@@ -104,12 +96,6 @@ function buildArrowIcon(): SVGSVGElement {
   return svg;
 }
 
-/**
- * 构建模态框静态骨架。
- * 注意：骨架中不含任何动态数据（外链 URL、站点名等全部留空），
- * 动态内容一律在 createOrUpdateModal 中通过 textContent/setAttribute 写入，
- * 从根本上杜绝 HTML 注入。
- */
 function buildModal(): HTMLElement {
   const modal = document.createElement("div");
   modal.id = "ext-link-modal";
@@ -138,7 +124,6 @@ function buildModal(): HTMLElement {
   site.className = "ext-site";
   card.appendChild(site);
 
-  // URL 行：图标 + 文本 + 复制按钮
   const urlBox = document.createElement("div");
   urlBox.className = "ext-url-box";
   urlBox.appendChild(buildGlobeIcon());
@@ -157,7 +142,6 @@ function buildModal(): HTMLElement {
   urlBox.appendChild(copyBtn);
   card.appendChild(urlBox);
 
-  // 进度条
   const progressBar = document.createElement("div");
   progressBar.className = "ext-progress-bar";
   progressBar.id = "ext-progress-bar";
@@ -168,7 +152,6 @@ function buildModal(): HTMLElement {
   progressBar.appendChild(progressFill);
   card.appendChild(progressBar);
 
-  // 按钮行
   const btns = document.createElement("div");
   btns.className = "ext-btns";
   const backBtn = document.createElement("button");
@@ -187,7 +170,6 @@ function buildModal(): HTMLElement {
   btns.appendChild(goBtn);
   card.appendChild(btns);
 
-  // 倒计时
   const countdown = document.createElement("div");
   countdown.className = "ext-countdown";
   countdown.id = "ext-countdown";
@@ -198,12 +180,10 @@ function buildModal(): HTMLElement {
   return modal;
 }
 
-/** 复用已创建的模态框 DOM 节点（仅更新文本内容），避免每次重建 */
 function createOrUpdateModal(targetUrl: string) {
   const config = getConfig();
   const delay = config?.redirect_delay ?? 5;
   const openNew = config?.open_new_window ?? false;
-  // 头像 URL 协议白名单：仅允许 http/https（防 javascript: 等危险协议注入 img.src）
   const rawAvatar = config?.avatar;
   const avatarUrl =
     typeof rawAvatar === "string" && /^https?:\/\//i.test(rawAvatar)
@@ -220,7 +200,6 @@ function createOrUpdateModal(targetUrl: string) {
     siteName = targetUrl;
   }
 
-  // 已存在则复用 DOM，否则创建一次静态骨架（事件监听器只绑定一次）
   let modal = document.getElementById("ext-link-modal") as HTMLElement | null;
   if (!modal) {
     modal = buildModal();
@@ -228,7 +207,6 @@ function createOrUpdateModal(targetUrl: string) {
     bindStaticListeners(modal);
   }
 
-  // 更新动态内容：全部走 textContent / setAttribute，杜绝 HTML 注入
   const siteEl = modal.querySelector(".ext-site");
   if (siteEl) siteEl.textContent = siteName;
   const urlText = modal.querySelector(".ext-url-text");
@@ -241,7 +219,6 @@ function createOrUpdateModal(targetUrl: string) {
   const copyBtn = modal.querySelector<HTMLButtonElement>("#ext-copy-btn");
   if (copyBtn) copyBtn.setAttribute("data-copy-text", targetUrl);
 
-  // 头像：优先配置图片，否则用默认图标
   const avatarEl = modal.querySelector(".ext-avatar");
   if (avatarEl) {
     avatarEl.textContent = "";
@@ -258,7 +235,6 @@ function createOrUpdateModal(targetUrl: string) {
     }
   }
 
-  // 重置倒计时显示
   const countdownEl = modal.querySelector<HTMLElement>("#ext-countdown");
   const progressBar = modal.querySelector<HTMLElement>("#ext-progress-bar");
   const progressFill = modal.querySelector<HTMLElement>("#ext-progress-fill");
@@ -281,13 +257,11 @@ function createOrUpdateModal(targetUrl: string) {
   setupModalBehavior(modal, targetUrl, delay, openNew);
 }
 
-/** 绑定不随内容变化的事件监听器（back，backdrop，copy，continue） */
 let staticListenersBound = false;
 function bindStaticListeners(modal: HTMLElement) {
   if (staticListenersBound) return;
   staticListenersBound = true;
 
-  // Copy button - 委托到 modal
   modal.addEventListener("click", function (e) {
     const copyBtn = (e.target as HTMLElement).closest<HTMLButtonElement>(
       "#ext-copy-btn",
@@ -331,12 +305,10 @@ function bindStaticListeners(modal: HTMLElement) {
       });
   });
 
-  // Back button
   modal.querySelector("#ext-btn-back")?.addEventListener("click", () => {
     closeModal(modal);
   });
 
-  // Backdrop click
   modal.querySelector("#ext-link-backdrop")?.addEventListener("click", () => {
     closeModal(modal);
   });
@@ -364,7 +336,6 @@ function closeModal(modal: HTMLElement) {
     backdrop.style.transition = "opacity .15s ease";
     backdrop.style.opacity = "0";
   }
-  // 不清除 DOM，仅隐藏；下次 show 时复用
   setTimeout(() => {
     if (modal.parentElement) {
       modal.style.display = "none";
@@ -381,11 +352,9 @@ function setupModalBehavior(
   let dismissed = false;
   clearActiveTimer();
 
-  // 显示模态框
   modal.style.display = "";
   lockPageScroll();
 
-  // 恢复 card/backdrop 透明度
   const card = modal.querySelector<HTMLElement>("#ext-link-card");
   const backdrop = modal.querySelector<HTMLElement>("#ext-link-backdrop");
   if (card) {
@@ -409,10 +378,8 @@ function setupModalBehavior(
     unlockPageScroll();
   }
 
-  // Bind continue button (may have been replaced by Swup)
   const goBtn = modal.querySelector<HTMLElement>("#ext-btn-go");
   if (goBtn) {
-    // Remove old listener by cloning
     const newGoBtn = goBtn.cloneNode(true) as HTMLElement;
     goBtn.parentNode?.replaceChild(newGoBtn, goBtn);
     newGoBtn.addEventListener("click", (e) => {
@@ -421,7 +388,6 @@ function setupModalBehavior(
     });
   }
 
-  // Countdown
   if (delay > 0) {
     let remaining = delay;
     const totalDelay = delay;
@@ -469,8 +435,6 @@ export function initExternalLinkRedirect() {
       const config = getConfig();
       if (!config?.enable_redirect) return;
 
-      // 覆盖 <a>（含 SVG 命名空间，tagName 同为 "A"）与 <area>；
-      // SVG <a> 可能只写 xlink:href，取 href 时兜底
       const path = e.composedPath();
       const anchor = path.find(
         (el) =>
@@ -479,29 +443,19 @@ export function initExternalLinkRedirect() {
       ) as Element | undefined;
       if (!anchor) return;
 
-      // 下载链接一律放行：download 属性表示下载而非导航，不应被外链跳转拦截。
-      // 否则会对程序化 <a download> 的 click 执行 preventDefault，导致
-      // 下载无反应（如文章分享海报的"保存图片"被 data: 协议黑名单误伤）。
       if (anchor.hasAttribute("download")) return;
 
       const href =
         anchor.getAttribute("href") || anchor.getAttribute("xlink:href");
       if (!href) return;
 
-      // WHATWG URL 解析（自动剥离前导空白/tab、scheme 小写化），
-      // 弃用 substring(0,11) 前缀检查（与解析器行为不一致，变体可绕过）
       let url: URL;
       try {
         url = new URL(href, window.location.origin);
       } catch {
-        // 畸形 URL：放行默认行为（浏览器自身容错处理；
-        // 无法通过 new URL 解析的输入也构造不出可执行 scheme，无绕过面）
         return;
       }
 
-      // 危险 scheme 黑名单：javascript:/data:/vbscript: 可在页面上下文执行脚本，
-      // file: 指向本地资源，一律阻止；mailto/tel/ftp/blob/magnet 等无害协议
-      // 放行默认行为（交由浏览器/外部协议处理器），避免过度阻断误伤正常链接
       if (url.protocol !== "http:" && url.protocol !== "https:") {
         if (
           url.protocol === "javascript:" ||

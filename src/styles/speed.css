@@ -1,24 +1,14 @@
-/* 动画速度三档：由 <html data-speed="relaxed|balanced|snappy"> 驱动全局时长变量。
-   在 src/layouts/Layout.astro 中从后台设置 styleSwitches.speedTier 注入。
-
-   舒缓 relaxed —— 完整演出，时长与错峰步长拉长，适合展示型页面
-   均衡 balanced —— 当前主题原值（零回归，默认档）
-   疾速 snappy   —— 保留微动效但内容立即可见：入场只位移不透明门控、错峰清零 */
-
-/* 均衡档（默认）时长 = 主题原值。
-   修改默认值需同步：src/utils/speed-style.ts 的 SPEED_CUSTOM_DEFAULTS
-   与 settings.yaml 动画速度组 value（自定义档默认） */
 :root,
 html[data-speed="balanced"] {
-  --dur-swup: 200ms; /* 换页退场（原 duration-200） */
-  --dur-entry: 300ms; /* 换页入场动画（原 300ms fade-in-up） */
-  --dur-entry-step: 50ms; /* 列表/组件错峰步长（原 index × 50ms） */
-  --dur-entry-max: 400ms; /* 入场错峰上限（原 banner-credit 400ms） */
-  --content-delay: 150ms; /* 内容块基础延迟（原 --content-delay） */
-  --dur-scroll: 700ms; /* 导航栏隐藏（原 duration-700） */
-  --dur-float: 350ms; /* 浮动按钮位移动画（原 bottom 0.35s） */
-  --dur-banner: 700ms; /* banner 载入（原 duration-700） */
-  --dur-banner-transition: 700ms; /* 轮播切换动画（原 700ms，随档位） */
+  --dur-swup: 200ms;
+  --dur-entry: 300ms;
+  --dur-entry-step: 50ms;
+  --dur-entry-max: 400ms;
+  --content-delay: 150ms;
+  --dur-scroll: 700ms;
+  --dur-float: 350ms;
+  --dur-banner: 700ms;
+  --dur-banner-transition: 700ms;
 }
 
 html[data-speed="relaxed"] {

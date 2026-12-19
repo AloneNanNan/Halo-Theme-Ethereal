@@ -1,20 +1,9 @@
-/**
- * 照片 EXIF 字段定义（Thymeleaf 表达式）。展示行（PhotoExifMeta.astro）与「是否真有 EXIF
- * 数据」的判定（photo.astro）共用这一份条件——字段清单只有一处，避免「面板空白但仍判定为
- * 有数据」这类两处漂移。约定：condition 只写字段自身非空判定，不含 photo.exif != null
- * 前缀、也不含 ${}，由下面的 helper 统一拼接成完整表达式。
- */
-
 const EXIF_NULL_GUARD = "photo.exif != null";
 
 export interface ExifItem {
-  /** 静态占位文本（Thymeleaf 渲染前的原型内容） */
   key: string;
-  /** 字段名（Thymeleaf 消息表达式 `#{...}`） */
   label: string;
-  /** 取值（Thymeleaf 表达式：`${...}` 或字面量拼接 `|...|`） */
   value: string;
-  /** 该字段有值时的 SpEL 判定（不含 null 守卫、不含 `${}`） */
   condition: string;
 }
 
@@ -84,14 +73,9 @@ export const exifItems: ExifItem[] = [
   },
 ];
 
-/** 单行 EXIF 的渲染条件（th:if 表达式） */
 export const exifItemExpr = (item: ExifItem): string =>
   `\${${EXIF_NULL_GUARD} and ${item.condition}}`;
 
-/**
- * 整块 EXIF 是否真的有数据：任一字段有值即视为有；photo.exif 存在但字段全空按无 EXIF
- * 处理（页面显示「此照片无 EXIF」占位），避免空白面板。
- */
 export const exifHasDataExpr = `\${${EXIF_NULL_GUARD} and (${exifItems
   .map((item) => item.condition)
   .join(" or ")})}`;

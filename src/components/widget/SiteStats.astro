@@ -38,7 +38,6 @@ const style = Astro.props.style;
           th:each="statItem : ${theme.config?.sidebar?.siteStats?.items}"
           th:switch="${statItem}"
         >
-          <!-- 文章数 -->
           <a
             th:case="'posts'"
             th:href="@{${site.routes.archivesUri}}"
@@ -61,7 +60,6 @@ const style = Astro.props.style;
             </span>
           </a>
 
-          <!-- 分类数 -->
           <a
             th:case="'categories'"
             th:href="@{${site.routes.categoriesUri}}"
@@ -84,7 +82,6 @@ const style = Astro.props.style;
             </span>
           </a>
 
-          <!-- 标签数 -->
           <a
             th:case="'tags'"
             th:href="@{${site.routes.tagsUri}}"
@@ -107,7 +104,6 @@ const style = Astro.props.style;
             </span>
           </a>
 
-          <!-- 访问量（Halo 自带 siteStatsFinder）：选中该统计项且有数据时才渲染 -->
           <div th:case="'visits'" class="contents">
             <div
               th:if="${stats != null}"
@@ -131,7 +127,6 @@ const style = Astro.props.style;
             </div>
           </div>
 
-          <!-- 点赞数（Halo 自带 siteStatsFinder）：选中该统计项且有数据时才渲染 -->
           <div th:case="'upvotes'" class="contents">
             <div
               th:if="${stats != null}"
@@ -155,7 +150,6 @@ const style = Astro.props.style;
             </div>
           </div>
 
-          <!-- 评论数（Halo 自带 siteStatsFinder）：选中该统计项且有数据时才渲染 -->
           <div th:case="'comments'" class="contents">
             <div
               th:if="${stats != null}"
@@ -179,7 +173,6 @@ const style = Astro.props.style;
             </div>
           </div>
 
-          <!-- 总字数（客户端计算） -->
           <div
             th:case="'total_words'"
             class="group flex items-center justify-between rounded-lg px-3 py-2 transition-all hover:bg-(--btn-plain-bg-hover) hover:pl-4 active:bg-(--btn-plain-bg-active)"
@@ -193,8 +186,6 @@ const style = Astro.props.style;
                 总字数
               </span>
             </div>
-            <!-- data-server-words：API 拓展包插件（app-di1jh8gd;extra-api ≥3.x）已安装时，
-               服务端在此注入全站总字数，客户端直接展示、不再逐篇抓正文 -->
             <span
               id="site-stats-total-words"
               th:attr="data-server-words=${serverTotalWords != null ? serverTotalWords : ''}"
@@ -204,7 +195,6 @@ const style = Astro.props.style;
             </span>
           </div>
 
-          <!-- 最后活动（客户端计算) -->
           <div
             th:case="'last_activity'"
             class="group flex items-center justify-between rounded-lg px-3 py-2 transition-all hover:bg-(--btn-plain-bg-hover) hover:pl-4 active:bg-(--btn-plain-bg-active)"
@@ -226,7 +216,6 @@ const style = Astro.props.style;
             </span>
           </div>
 
-          <!-- 运行天数：选中该统计项且已填「网站上线日期」时才渲染 -->
           <div th:case="'running_days'" class="contents">
             <div
               id="site-stats-running-days-row"
@@ -273,14 +262,12 @@ const style = Astro.props.style;
       (document.currentScript && document.currentScript.parentElement) ||
       document;
 
-    // 客户端 i18n：复用 Layout.astro 注入的全局助手（缺失时退化为回退文案）
     var t =
       window.__etherealI18n ||
       function (_key, fb) {
         return fb;
       };
 
-    // 站点统计工具函数
     function formatNumber(num) {
       if (num >= 10000) {
         return window.__etherealBigNum(
@@ -292,7 +279,6 @@ const style = Astro.props.style;
       return num.toLocaleString();
     }
 
-    // 统计口径与 API 拓展包插件（extra-api 的 PostWordCountUtil）对齐
     function countWords(text) {
       if (!text) return 0;
       var cleaned = text
@@ -328,7 +314,6 @@ const style = Astro.props.style;
       );
     }
 
-    // 简单占位符替换 {0}，与 i18n 参数格式一致
     function format(msg) {
       var args = Array.prototype.slice.call(arguments, 1);
       return String(msg).replace(/\{(\d+)\}/g, function (m, i) {
@@ -336,12 +321,10 @@ const style = Astro.props.style;
       });
     }
 
-    // 缓存已计算的统计数据
     if (!window.__siteStatsCache) {
       window.__siteStatsCache = null;
     }
 
-    // localStorage 持久化缓存（24小时有效期，避免每次刷新都发 N+1 请求）
     var STORAGE_KEY = "site_stats_v2";
     var STATS_CACHE_TTL = 24 * 60 * 60 * 1000;
 
@@ -372,7 +355,6 @@ const style = Astro.props.style;
     function applyStatsToDOM(stats) {
       var wordsEl = widgetRoot.querySelector("#site-stats-total-words");
       var activityEl = widgetRoot.querySelector("#site-stats-last-activity");
-      // 插件已提供 data-server-words 时，服务端值优先（精确、零请求），仅做格式化
       if (wordsEl && wordsEl.getAttribute("data-server-words")) {
         wordsEl.textContent = formatNumber(
           parseInt(wordsEl.getAttribute("data-server-words"), 10) || 0,
@@ -386,18 +368,12 @@ const style = Astro.props.style;
     }
 
     function updateSiteStats() {
-      // 插件（API 拓展包 extra-api ≥3.x）已安装时，服务端在 data-server-words
-      // 注入全站总字数，客户端无需再逐篇抓正文，只需统计最后活动
       var wordsEl0 = widgetRoot.querySelector("#site-stats-total-words");
       var serverHasWords = !!(
         wordsEl0 && wordsEl0.getAttribute("data-server-words")
       );
-      // 服务端已给字数、或「总字数」项被关闭时都无需逐篇抓取正文；关闭时也不缓存
-      // 字数，否则重新开启后会沿用缓存的 0 而不再统计
       var skipWordCount = serverHasWords || !wordsEl0;
 
-      // 缓存可用性判断：totalWords 为 null 说明缓存生成时依赖插件服务端值；
-      // 若当前已无插件（无 data-server-words），该缓存不可用，须重新客户端统计
       function cacheUsable(stats) {
         return !(!serverHasWords && stats.totalWords === null);
       }
@@ -410,7 +386,6 @@ const style = Astro.props.style;
         window.__siteStatsCache = null;
       }
 
-      // 优先读取 localStorage 缓存，避免重复抓取
       var stored = getCachedStats();
       if (stored) {
         if (cacheUsable(stored)) {
@@ -418,7 +393,6 @@ const style = Astro.props.style;
           applyStatsToDOM(stored);
           return;
         }
-        // 缓存依赖插件但插件已卸载：作废缓存，重新客户端统计
         try {
           localStorage.removeItem(STORAGE_KEY);
         } catch (e) {}
@@ -477,7 +451,6 @@ const style = Astro.props.style;
             : "--";
 
           window.__siteStatsCache = {
-            // 无需统计字数时不缓存，后续开启该项会重新统计
             totalWords: skipWordCount ? null : totalWords,
             lastActivity: formattedActivity,
           };
@@ -497,7 +470,6 @@ const style = Astro.props.style;
               latestDate = pub;
             }
 
-            // 无需统计字数时（服务端已提供 / 该项已关闭）仅取最后活动
             if (skipWordCount) {
               running--;
               pending--;
@@ -522,15 +494,11 @@ const style = Astro.props.style;
                   return res.json();
                 })
                 .then(function (data) {
-                  // 优先取 Markdown 原文统计：countWords 已与插件口径对齐
-                  // （含代码块与数字），且完全不受主题 DOM 结构（如 template 包裹）影响
                   var text = (data.content && data.content.raw) || "";
                   if (!text) {
-                    // 兜底：取渲染后的 HTML，剥离标签后再统计
                     var html = (data.content && data.content.content) || "";
                     text = html.replace(/<[^>]*>/g, " ");
                   }
-                  // 清理 Markdown 中残留的行内 HTML 标签
                   text = text.replace(/<[^>]*>/g, " ");
                   totalWords += countWords(text);
                   running--;
@@ -573,26 +541,20 @@ const style = Astro.props.style;
     }
 
     function refreshSiteStats() {
-      // 检查元素是否存在（可能在 swup 容器外或内）
       var wordsEl = widgetRoot.querySelector("#site-stats-total-words");
       var activityEl = widgetRoot.querySelector("#site-stats-last-activity");
       if (wordsEl || activityEl) {
         updateSiteStats();
       }
-      // 运行天数独立于总字数 / 最后活动：这两项被关闭时也要计算，
-      // 其内部已自行判断元素存在（放在上面的 if 里会导致只开运行天数时恒为 --）
       updateRunningDays();
     }
 
-    // 初始加载
     if (document.readyState === "loading") {
       document.addEventListener("DOMContentLoaded", refreshSiteStats);
     } else {
       refreshSiteStats();
     }
 
-    // swup 页面切换后：SwupScriptsPlugin 在每次换页时重执行本脚本，
-    // 直接调用 refreshSiteStats 完成数据刷新。
     refreshSiteStats();
   })();
 </script>

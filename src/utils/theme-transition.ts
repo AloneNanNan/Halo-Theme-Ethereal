@@ -1,8 +1,3 @@
-// 主题切换动画（View Transitions API）：fade 交叉淡化 / circle 从切换按钮圆心揭示。
-// 加 html.theme-anim-{style}、注入数值化 keyframes 并 startViewTransition；CSS 选择器与
-// 固定中性曲线在 theme-transition.css。keyframes 用具体 px（VT 伪元素里 var()/calc()
-// 解析不可靠）。无 API / reduce / none 直调 apply()。
-
 const DURATION = 900;
 const SNAPPY_DURATION = 250;
 
@@ -22,7 +17,6 @@ function keyframes(style: "fade" | "circle", x: number, y: number): string {
 @keyframes theme-fade-in { from { opacity: 0 } }
 `;
   }
-  // 半径 = 圆心到最远角的距离 × 1.25：终点圆边缘明确超出画面
   const r = Math.ceil(
     Math.hypot(
       Math.max(x, window.innerWidth - x),
@@ -70,7 +64,6 @@ export function runThemeTransition(
     document.head.appendChild(found);
   }
   const styleEl = found;
-  // 圆心缺失时退到视口右上角（导航栏切换按钮的典型位置），而非视口中心
   styleEl.textContent = keyframes(
     style,
     Math.round(origin?.x ?? window.innerWidth - 32),

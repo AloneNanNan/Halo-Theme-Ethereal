@@ -1,26 +1,15 @@
-// 全屏沉浸（hero）布局：滚动模糊斜坡 + 首页标题上移淡出 + 箭头滚动隐藏 + 状态切换模糊过渡。
-//   首页：下滑 300px 内模糊 0 → --wallpaper-blur-max（2px 量化避免逐帧重栅格化）；标题
-//         translateY(-scrollY) 上移 + opacity 淡出（壁纸钉视口，模拟随内容滚出）；
-//   非首页：模糊恒为最大（CSS fallback 兜首帧）；标题原地淡出——只清内联 opacity、保留位移；
-//   换页：非首页 → 首页期间不写标题，显现交给 app.ts 的 revealBannerTitleOnSwitchEnd；
-//   箭头：滚动超过 100px 加 .hide；过渡只在状态切换瞬间挂（斜坡期间挂会模糊拖尾）。
-// 变量链：body --transparent-wallpaper-blur → --wallpaper-blur-max → --hero-wallpaper-blur。
-// 边界：非首页标题隐藏由 CSS / banner-text-hidden 类负责，脚本不碰 display、只清内联
-//   opacity；访客关闭标题的 opacity:0 !important 优先。
 import { readDurBannerMs } from "../../utils/dur-banner";
 
 (() => {
   if (typeof window === "undefined" || window.__fullscreenHeroBound) return;
   window.__fullscreenHeroBound = true;
 
-  const BLUR_RAMP_SCROLL = 300; // px：首页下滑该距离后模糊达到最大值
-  const BLUR_QUANTIZE_STEP = 2; // px：模糊量化步长
-  const TITLE_FADE_RATIO = 0.5; // 半个视口高内标题完全淡出
-  // 标题区透明度低于该值即挂 hero-title-faded（components.css 据此禁用 #banner-links
-  // 的指针事件，防止"淡到看不见却仍可点"的隐形热区；保持 0.5 使"还看得清时可点"）
+  const BLUR_RAMP_SCROLL = 300;
+  const BLUR_QUANTIZE_STEP = 2;
+  const TITLE_FADE_RATIO = 0.5;
   const TITLE_LINK_FADE_THRESHOLD = 0.5;
-  const INDICATOR_HIDE_SCROLL = 100; // px：hero 首页滚动超过该距离隐藏向下箭头
-  const SMOOTH_TAIL = 100; // ms：过渡窗口比 --dur-banner 多留的余量
+  const INDICATOR_HIDE_SCROLL = 100;
+  const SMOOTH_TAIL = 100;
 
   let ticking = false;
   let cachedMaxBlur: number | null = null;
@@ -30,7 +19,7 @@ import { readDurBannerMs } from "../../utils/dur-banner";
   let lastTitleFaded = false;
   let indicatorHidden = false;
   let smoothTimer: number | null = null;
-  let lastState = ""; // "" | "off" | "hero-home" | "hero-other"
+  let lastState = "";
 
   function isHeroFullscreen(): boolean {
     const html = document.documentElement;
@@ -40,7 +29,6 @@ import { readDurBannerMs } from "../../utils/dur-banner";
     );
   }
 
-  /** 读当前生效的最大模糊（滑块改动后由 MutationObserver 作废缓存） */
   function readMaxBlur(el: HTMLElement): number {
     if (cachedMaxBlur !== null) return cachedMaxBlur;
     const raw = getComputedStyle(el)
@@ -83,7 +71,6 @@ import { readDurBannerMs } from "../../utils/dur-banner";
     }
   }
 
-  /** 完整复位标题内联样式（退出 hero 布局时用） */
   function resetTitle(): void {
     if (lastTitleTransform === "" && lastTitleOpacity === "" && !lastTitleFaded)
       return;
@@ -97,9 +84,6 @@ import { readDurBannerMs } from "../../utils/dur-banner";
     el.classList.remove("hero-title-faded");
   }
 
-  /** 首页 → 非首页：只把透明度交回 CSS（触发原地淡出），保留内联 transform 与
-   *  hero-title-faded——标题停在随滚动上移的位置渐隐，清 transform 会瞬跳回视口中央。
-   *  残留值由下次 writeTitle 覆盖 / resetTitle 清除；渐隐中保持 faded 使链接行不可点 */
   function releaseTitleToCss(): void {
     if (lastTitleOpacity === "") return;
     lastTitleOpacity = "";
@@ -114,9 +98,6 @@ import { readDurBannerMs } from "../../utils/dur-banner";
       ?.classList.toggle("hide", shouldHide);
   }
 
-  /** 开一次模糊过渡窗口（.hero-blur-transitioning，见 components.css）：
-   *  时长从 --dur-banner 现读（随动画速度档位），与内容卡片下移同源同缓动，
-   *  保证模糊散尽与卡片落位同时完成（毫秒换算的 CSSOM 陷阱见 dur-banner.ts） */
   function smoothTransition(): void {
     const root = document.documentElement;
     const window_ = readDurBannerMs(root) + SMOOTH_TAIL;
@@ -128,10 +109,6 @@ import { readDurBannerMs } from "../../utils/dur-banner";
     }, window_);
   }
 
-  /** 状态机：hero / home 变化（首页⇄非首页、进入/离开 hero 全屏）的那一帧开
-   *  过渡窗口，首次同步不挂（首帧就是最终值，挂过渡反而多一次可见渐变）；
-   *  返回本帧的 hero / home 供 sync 的分支复用。sync（滚动帧）与
-   *  refresh（事件 / MutationObserver）两个入口共用同一份幂等判断 */
   function reconcileState(): { hero: boolean; home: boolean } {
     const hero = isHeroFullscreen();
     const home = document.body.classList.contains("is-home");
@@ -159,14 +136,11 @@ import { readDurBannerMs } from "../../utils/dur-banner";
     }
 
     if (!home) {
-      // 非首页：固定最大模糊（与 CSS fallback 同值），标题原地淡出
-      // （只交回透明度、保留上移位移，见 releaseTitleToCss）
       writeBlur(wrapper, `${readMaxBlur(wrapper)}px`);
       releaseTitleToCss();
       return;
     }
 
-    // 首页：模糊斜坡 + 标题原地淡出
     const max = readMaxBlur(wrapper);
     const ratio = Math.min(scrollY / BLUR_RAMP_SCROLL, 1);
     writeBlur(
@@ -174,9 +148,6 @@ import { readDurBannerMs } from "../../utils/dur-banner";
       `${Math.floor((ratio * max) / BLUR_QUANTIZE_STEP) * BLUR_QUANTIZE_STEP}px`,
     );
 
-    // 非首页 → 首页的换页（home-switch）期间不写标题：此时标题由
-    // banner-text-hidden 保持隐藏，出现时机交给换页落位后的淡入（app.ts），
-    // 若按 scrollY 直写内联 opacity 会把隐藏态提前顶掉
     if (document.documentElement.classList.contains("home-switch")) return;
 
     const fade = window.innerHeight * TITLE_FADE_RATIO;
@@ -195,24 +166,16 @@ import { readDurBannerMs } from "../../utils/dur-banner";
     requestAnimationFrame(frame);
   }
 
-  /** 只重算（供 body 的 style / class 变化与换页钩子使用） */
   const refresh = (): void => {
     cachedMaxBlur = null;
-    // 状态变化立即开过渡窗口（不排 rAF）：与 app.ts 切 body.is-home / 挂
-    // home-switch 处于同一个 task，模糊过渡与卡片下移同帧起跑、同 --dur-banner
-    // 同缓动 → 模糊散尽的那一刻正是卡片落位的那一刻
     reconcileState();
     request();
   };
 
   window.addEventListener("scroll", request, { passive: true });
-  // 壁纸模式 / 全屏布局切换（setting-utils 的 apply* 派发同名事件）
   window.addEventListener("bannerModeChange", refresh);
   window.addEventListener("fullscreenLayoutChange", refresh);
 
-  // body 的 style（applyWallpaperParams 直接改内联变量、不派发事件）与 class
-  // （is-home 切换等）变化都需要重算：前者作废最大模糊缓存，
-  // 后者决定走首页斜坡还是非首页固定值
   const observer = new MutationObserver(refresh);
   observer.observe(document.body, {
     attributes: true,
@@ -238,13 +201,10 @@ import { readDurBannerMs } from "../../utils/dur-banner";
     document.addEventListener("swup:enable", bindSwupHooks, { once: true });
   }
 
-  // 标题由隐藏变可见时（banner:visible：app.ts 的标题显现 / syncBannerOverlay、
-  // banner-responsive 的滚动兜底都会派发）立即同步：标题 translateY 须按当前滚动
-  // 位置归位 —— 吃 rAF 节流的 refresh 晚一帧，标题会先出现在上一轮遗留的位置
   document.addEventListener("banner:visible", () => {
     cachedMaxBlur = null;
     sync();
   });
 
-  sync(); // 初始同步（浏览器可能恢复了上次的滚动位置）
+  sync();
 })();

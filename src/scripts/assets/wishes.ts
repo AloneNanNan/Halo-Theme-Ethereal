@@ -1,9 +1,6 @@
-// @ts-nocheck —— legacy 手写脚本迁入源码目录（保持 ES5 原样，不做类型改造）
-// 心愿便签墙交互（Wishboard 适配）：卡片随机散布 / 拖动（限定画布内）/ 类型筛选与切换 /
-// 颜色选择 / 发布便签 / AI 润色 / 字符与纪念日计数。
+// @ts-nocheck
 (function () {
   var API = "/apis/anonymous.wishboard.aobp.cn/v1alpha1";
-  // 便签颜色唯一来源：卡片背景与发布栏颜色圆点共用，避免多处色值不一致
   var CARD_COLORS = {
     green: "rgb(217,242,217)",
     yellow: "rgb(249,247,217)",
@@ -24,10 +21,8 @@
     /Android|iPhone|iPad|iPod|webOS/i.test(navigator.userAgent) ||
     window.innerWidth < 768;
 
-  // DOM 引用缓存（Swup 换页后由 cacheElements 重新填充）
   var el = {};
 
-  /* ===== i18n：读取 Layout.astro / wishes 页注入的 window.i18nResources ===== */
   function t(key, fallback) {
     var resources =
       typeof window !== "undefined" ? window.i18nResources || {} : {};
@@ -35,7 +30,6 @@
     return v && v.indexOf("#{") === -1 ? v : fallback;
   }
 
-  // 消息参数替换：format("A {0} 天", days)
   function format(template) {
     var args = Array.prototype.slice.call(arguments, 1);
     return String(template).replace(/\{(\d+)\}/g, function (m, i) {
@@ -60,7 +54,6 @@
     el.filterEmpty = document.getElementById("wishFilterEmpty");
   }
 
-  // 从筛选标签读取类型列表（服务端渲染）
   function loadTypes() {
     types = [];
     document.querySelectorAll(".wish-tab").forEach(function (btn) {
@@ -73,7 +66,6 @@
     return types;
   }
 
-  /* ===== 初始化便签卡片（位置、颜色、拖动） ===== */
   function initCards() {
     var body = el.body;
     if (!body) return;
@@ -81,8 +73,6 @@
     if (cards.length === 0) return;
     var bw = body.clientWidth;
     var bh = body.clientHeight;
-    // 画布尚未布局（CSS 未就绪/尺寸为 0）时延迟重试，避免卡片堆叠在左上角；
-    // 最多重试 30 次（约 3 秒）后放弃，防止 CSS 资源缺失时无限循环
     if (bw < 100 || bh < 100) {
       if (initRetries++ < 30) {
         setTimeout(initCards, 100);
@@ -92,8 +82,8 @@
     initRetries = 0;
     var cw = 230;
     var margin = 16;
-    var topStart = 70; // 避开顶部筛选标签
-    var bottomReserve = 190; // 避开底部发布栏
+    var topStart = 70;
+    var bottomReserve = 190;
 
     cards.forEach(function (card, i) {
       if (card.dataset.wishInit) return;
@@ -116,13 +106,11 @@
           card.style.zIndex = ++zCounter;
         });
       } else {
-        // 移动端：由 CSS flex 布局，仅添加轻微旋转
         card.style.transform = "rotate(" + rotation + "deg)";
       }
     });
   }
 
-  /* ===== 拖动（限定画布内） ===== */
   function initDrag(card) {
     var header = card.querySelector(".wish-card-header");
     if (!header || header.dataset.wishDragBound) return;
@@ -167,10 +155,6 @@
     });
   }
 
-  /* ===== 筛选 =====
-     切换分组时重播卡片入场动画：先清旧动画并显式置透明 → 强制回流 → 重新赋 wishCardIn
-    （按可见序号 40ms 错峰淡入）。避免 display 恢复触发的原生重播缺陷——旧动画只有
-     forwards，delay 期间会先按自然态闪现再消失。首次初始化同样走此函数。 */
   function filterCards() {
     var body = el.body;
     if (!body) return;
@@ -186,7 +170,7 @@
       card.style.display = "";
       card.style.animation = "none";
       card.style.opacity = "0";
-      void card.offsetWidth; // 强制回流：确保动画重播从 0% 开始
+      void card.offsetWidth;
       card.style.animation =
         "wishCardIn 0.4s ease " + visible * 40 + "ms forwards";
       visible++;
@@ -213,7 +197,6 @@
     });
   }
 
-  /* ===== 类型切换（发布栏） ===== */
   function initTypeToggle() {
     var btn = el.typeBtn;
     var label = el.typeLabel;
@@ -239,7 +222,6 @@
     });
   }
 
-  /* ===== 颜色选择（圆点背景色由 CSS 定义） ===== */
   function initColorPicker() {
     var picker = el.colorPicker;
     if (!picker) return;
@@ -256,7 +238,6 @@
     });
   }
 
-  /* ===== 字符计数 ===== */
   function updateCharCounter() {
     var input = el.contentInput;
     var counter = el.charCounter;
@@ -276,7 +257,6 @@
     updateCharCounter();
   }
 
-  /* ===== 发布便签 ===== */
   function initSubmit() {
     var btn = el.submitBtn;
     var input = el.contentInput;
@@ -353,7 +333,6 @@
     });
   }
 
-  /* ===== AI 润色 ===== */
   function initPolish() {
     var btn = el.polishBtn;
     var input = el.contentInput;
@@ -405,7 +384,6 @@
     });
   }
 
-  /* ===== 纪念日计数 ===== */
   function initDaysCounter() {
     var badge = el.daysBadge;
     if (!badge) return;
@@ -441,7 +419,6 @@
     content.innerHTML = text;
   }
 
-  /* ===== Toast ===== */
   function toast(msg) {
     var tEl = el.toast;
     if (!tEl) return;
@@ -453,7 +430,6 @@
     }, 2500);
   }
 
-  /* ===== 主初始化 ===== */
   function init() {
     cacheElements();
     loadTypes();
@@ -473,5 +449,4 @@
   } else {
     init();
   }
-  // 换页后重新初始化由 SwupScriptsPlugin 重执行覆盖。
 })();

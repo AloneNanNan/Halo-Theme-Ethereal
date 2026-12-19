@@ -1,5 +1,4 @@
-// @ts-nocheck —— legacy 手写脚本迁入源码目录（保持 ES5 原样，不做类型改造）
-// 文字下坠效果
+// @ts-nocheck
 (function () {
   function DropEffect(el, lines) {
     this.el = el;
@@ -22,7 +21,6 @@
       clearTimeout(this.timeoutId);
       this.timeoutId = null;
     }
-    // 恢复占位符维持行高，避免布局抖动
     this.el.innerHTML = "&nbsp;";
   };
 
@@ -94,17 +92,14 @@
     var el = document.getElementById("banner-subtitle");
     if (!el) return;
 
-    // 只有 overlay 可见时才初始化
     var overlay = el.closest("#banner-overlay");
     if (overlay && overlay.classList.contains("banner-text-hidden")) return;
 
-    // 销毁旧实例（destroy 内已恢复 &nbsp; 占位，维持行高）
     if (el.__dropInstance) {
       el.__dropInstance.destroy();
       delete el.__dropInstance;
     }
 
-    // 读取数据
     var dc = document.getElementById("banner-subtitles-data");
     if (!dc) return;
     var raw = dc.textContent.trim();
@@ -120,20 +115,14 @@
     el.__dropInstance = new DropEffect(el, lines);
   }
 
-  // 初始化入口：立即执行一次、220ms 后再补一次（覆盖节点/显隐状态延迟就绪的情况）
   function runInitDrop() {
     initDrop();
     setTimeout(initDrop, 220);
   }
 
-  // document 级监听器只绑一次：本脚本会被 SwupScriptsPlugin 在每次换页时克隆
-  // 重执行（banner 元素在 Swup 容器外跨页持久，实例状态存于元素 __dropInstance
-  // 字段）。不守卫则监听器逐次累积；换页后的重初始化由下方 runInitDrop() 承担。
   if (!window.__bannerDropBound) {
     window.__bannerDropBound = true;
 
-    // 后台标签页暂停（showNext 循环链；当前行状态保留，回前台继续循环。
-    // 对照 wave.js visibilitychange 守卫，动画本体不变）
     document.addEventListener("visibilitychange", function () {
       var subtitle = document.getElementById("banner-subtitle");
       var inst = subtitle && subtitle.__dropInstance;

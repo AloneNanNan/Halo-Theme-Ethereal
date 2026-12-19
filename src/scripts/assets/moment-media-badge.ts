@@ -1,7 +1,5 @@
 import { getThumbCropDirection } from "../../utils/thumb-crop";
 
-// 瞬间单图「长图 / 宽图」徽章：仅当图片被 CSS 裁切显示时提示。文案由 Thymeleaf 服务端
-// 渲染，本脚本只切 hidden 属性（脚本未执行时徽章保持隐藏）；dataset 守卫防重复绑定。
 (function () {
   function mark(img: HTMLImageElement) {
     var figure = img.closest(".moment-media-item");

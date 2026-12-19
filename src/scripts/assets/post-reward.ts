@@ -5,7 +5,6 @@
 import { getThemeConfig } from "./_theme-config";
 import { lockPageScroll, unlockPageScroll } from "../../utils/scroll-lock";
 
-// 客户端 i18n：复用 Layout.astro 注入的全局助手（缺失时退化为回退文案）
 var t =
   window.__etherealI18n ||
   function (_k, f) {
@@ -24,7 +23,6 @@ var t =
     };
   }
 
-  // 打赏页面的目标固定为插件路由 /reward，没有路径设置项
   var REWARD_PAGE_URL = "/reward";
 
   function openRewardModal(btn: HTMLButtonElement) {
@@ -40,7 +38,6 @@ var t =
       return;
     }
 
-    // 复用分享模态框的动画 keyframes（ps-fade-in / ps-slide-up）
     var style = document.getElementById("ps-keyframes");
     if (!style) {
       style = document.createElement("style");
@@ -51,22 +48,18 @@ var t =
       document.head.appendChild(style);
     }
 
-    // 遮罩层
     var backdrop = document.createElement("div");
     backdrop.style.cssText =
       "position:fixed;inset:0;z-index:99998;background:rgba(0,0,0,0.4);backdrop-filter:blur(4px);animation:ps-fade-in 0.25s ease";
 
-    // 卡片
     var card = document.createElement("div");
     card.style.cssText =
       "position:fixed;z-index:99999;background:var(--card-bg,#fff);border-radius:var(--radius-large,20px);max-width:420px;width:calc(100% - 32px);box-shadow:0 20px 60px rgba(0,0,0,0.15);animation:ps-slide-up 0.3s ease;left:50%;top:50%;transform:translate(-50%,-50%);color:var(--deep-text,#333);overflow:hidden";
 
-    // 内容区
     var body = document.createElement("div");
     body.style.cssText =
       "padding:24px 28px 28px 28px;display:flex;flex-direction:column;align-items:center;gap:14px";
 
-    // 标题：图标 + 标题（纯色，不用主题色）+ 分隔线（参考 Profile 昵称下方 h-1 w-5 横线）
     var header = document.createElement("div");
     header.style.cssText =
       "display:flex;flex-direction:column;align-items:center;gap:10px;width:100%";
@@ -80,15 +73,11 @@ var t =
     header.appendChild(headerTitle);
     header.appendChild(divider);
 
-    // 打赏文案：插件「基础设置 → 页面简介」
     var desc = document.createElement("p");
     desc.style.cssText =
       "margin:0;font-size:0.875rem;line-height:1.7;color:var(--text-75,#666);text-align:center;white-space:pre-line;word-break:break-word";
     desc.textContent = intro;
 
-    // 二维码行（微信 + 支付宝，1:1 正方形）
-    // 两卡等分整行宽度（gap 14 的一半从各自宽度里扣），左右边缘与下方爱发电横向卡对齐；
-    // 只有一种收款码时按「半行」宽度居中，避免二维码被放大成整行
     var qrCount = (wechat ? 1 : 0) + (alipay ? 1 : 0);
     var qrRow = document.createElement("div");
     qrRow.style.cssText =
@@ -139,14 +128,12 @@ var t =
       );
     }
 
-    // 爱发电入口：横向条目卡，置于二维码行下方
     var afdianCard: HTMLAnchorElement | null = null;
     if (afdian) {
       var afdianLink = document.createElement("a");
       afdianLink.href = afdian;
       afdianLink.target = "_blank";
       afdianLink.rel = "noopener noreferrer";
-      // modal-entry-card：按下轻微内凹（过渡写在 components.css，与 /reward 页同款卡片共用）
       afdianLink.className = "card-hover-lift modal-entry-card";
       afdianLink.style.cssText =
         "display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;padding:10px 14px;border:1px solid color-mix(in oklab,var(--primary) 18%,transparent);border-radius:14px;background:var(--card-bg,#fff);text-decoration:none";
@@ -157,13 +144,9 @@ var t =
         t("page.reward.afdianAction", "前往爱发电") +
         "</span>" +
         '<span class="icon-[fa6-solid--arrow-up-right-from-square] text-[0.7rem] text-(--primary)"></span>';
-      // 不监听 click 收起弹窗：外链确认框在 document 捕获阶段拦截并 stopPropagation
-      //（external-link-redirect.ts），本元素收不到点击；确认框层级更高，取消后回到本弹窗。
       afdianCard = afdianLink;
     }
 
-    // 「打赏页面」跳转按钮（后台「打赏设置 → 显示「打赏页面」按钮」开启时显示，
-    // 目标固定为插件路由 /reward；样式对齐分享海报模态框的「复制链接」次要按钮，居中显示）
     var pageLink: HTMLAnchorElement | null = null;
     if (rs.page_enable === true) {
       var link = document.createElement("a");
@@ -182,15 +165,12 @@ var t =
         '<span class="icon-[material-symbols--volunteer-activism-rounded] text-base"></span><span>' +
         t("post.rewardPage", "打赏页面") +
         "</span>";
-      // 点击先收起模态框：Swup 只替换内容容器，遮罩留在 body 会造成残影
       link.addEventListener("click", function () {
         close();
       });
       pageLink = link;
     }
 
-    // 关闭按钮（右上角，无阴影；hover 内部图标旋转 90° + 变主题色；按下按钮内凹——
-    // 旋转挂在图标上、缩放挂在按钮上，两个 transform 互不覆盖）
     var closeBtn = document.createElement("button");
     closeBtn.className = "post-modal-close";
     closeBtn.style.cssText =
@@ -220,7 +200,6 @@ var t =
 
     document.body.appendChild(backdrop);
     document.body.appendChild(card);
-    // 与其它弹层同一把锁（锁 html，见 utils/scroll-lock.ts），避免背景跟着滚
     lockPageScroll();
 
     function close() {
@@ -260,7 +239,6 @@ var t =
     return true;
   }
 
-  // 重试定时器全局唯一，避免 Swup 多次触发叠加
   var retryTimer: ReturnType<typeof setInterval> | null = null;
   var retryCount = 0;
 
@@ -276,8 +254,6 @@ var t =
       clearRetry();
       return;
     }
-    // 按钮可能因 Swup 渲染时机延迟出现，有限重试后放弃
-    // （后台关闭打赏或未装插件时按钮不存在，避免无限轮询）
     if (!retryTimer) {
       retryCount = 0;
       retryTimer = setInterval(function () {
@@ -293,6 +269,4 @@ var t =
   } else {
     safeInit();
   }
-
-  // 重新绑定由 SwupScriptsPlugin 重执行覆盖。
 })();

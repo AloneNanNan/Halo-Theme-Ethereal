@@ -14,22 +14,18 @@ export const LIGHT_MODE = "light",
   AUTO_MODE = "auto";
 export const DEFAULT_THEME = AUTO_MODE;
 
-// Banner height unit: vh
 export const BANNER_HEIGHT = 35;
 export const BANNER_HEIGHT_EXTEND = 30;
 export const BANNER_HEIGHT_HOME = BANNER_HEIGHT + BANNER_HEIGHT_EXTEND;
 
-// 全屏模式（displayMode == 'fullscreen'）：首页 banner 延伸至整屏
 export const BANNER_HEIGHT_EXTEND_FULLSCREEN = 65;
 export const BANNER_HEIGHT_HOME_FULLSCREEN =
   BANNER_HEIGHT + BANNER_HEIGHT_EXTEND_FULLSCREEN;
 
-/** 按展示模式返回首页 banner 高度（vh） */
 export function bannerHomeVh(fullscreen: boolean): number {
   return fullscreen ? BANNER_HEIGHT_HOME_FULLSCREEN : BANNER_HEIGHT_HOME;
 }
 
-/** 按展示模式返回 banner 延伸高度（vh） */
 export function bannerExtendVh(fullscreen: boolean): number {
   return fullscreen ? BANNER_HEIGHT_EXTEND_FULLSCREEN : BANNER_HEIGHT_EXTEND;
 }
@@ -44,9 +40,6 @@ export function calcBannerHeightExtend(
   return offset - (offset % BANNER_EXTEND_ROUNDING);
 }
 
-/** 将 --banner-height-extend 写入 <html>；值未变时跳过写入（写守卫）。
- *  滚动时地址栏收展会近每帧触发 resize、重算恒为同值，跳过写入避免引擎对
- *  相同值 setProperty 仍标记样式失效（修「地址栏滑动时壁纸抽搐」） */
 export function writeBannerHeightExtend(offset: number): void {
   const next = `${offset}px`;
   const root = document.documentElement;
@@ -54,12 +47,6 @@ export function writeBannerHeightExtend(offset: number): void {
   root.style.setProperty("--banner-height-extend", next);
 }
 
-/** 与 CSS `100vh` 同基准的视口高度（px）——banner 高度体系 JS 换算的唯一基准。
- *  移动端 vh 按「大视口」解析、与 window.innerHeight 差一个地址栏高度，按后者
- *  换算会让波浪底边与内容背景露缝。实现：插入 height:100vh 的隐藏探针读实际
- *  像素（探测异常回退 innerHeight），结果缓存；视口变化由 banner-sync 调
- *  invalidateCssVhViewportHeight() 重置。
- *  ⚠️ Layout.astro 两处内联脚本有同款拷贝需同步 */
 let cachedVhViewportHeight = 0;
 
 export function cssVhViewportHeight(): number {
@@ -80,11 +67,6 @@ export function invalidateCssVhViewportHeight(): void {
   cachedVhViewportHeight = 0;
 }
 
-// 全屏首页波浪下移量在 components.css #wave-container 全屏规则内（translateY
-// 追加 +20%）：百分比随 h-28/32/36 断点等比下移，固定像素会留残余实心带；
-// 仅全屏首页生效，横幅模式与其他页面保持原样
-
-// The height the main panel overlaps the banner, unit: rem
 export const MAIN_PANEL_OVERLAPS_BANNER_HEIGHT = 3.5;
 
 // Page width: rem（两栏总宽 = 内容列 64 + px-4 2 + 侧栏 17.5 + gap 1 = 84.5）
@@ -92,26 +74,19 @@ export const MAIN_PANEL_OVERLAPS_BANNER_HEIGHT = 3.5;
 // 三栏总宽（103rem）与 TOC 隐藏断点见 components.css
 export const PAGE_WIDTH = 84.5;
 
-// Banner 响应式常量
 export const BANNER_MIN_HEIGHT_PX = 180;
 export const BANNER_TABLET_BREAKPOINT = 768;
 export const BANNER_TITLE_MIN_SIZE_REM = 1.8;
 export const BANNER_TITLE_MAX_SIZE_REM = 3.5;
 export const BANNER_TITLE_VW_MULTIPLIER = 0.007;
 
-// 移动端副标题字号阶梯（断点 → rem）
 export const BANNER_SUBTITLE_480 = 1.0;
 export const BANNER_SUBTITLE_640 = 1.125;
 export const BANNER_SUBTITLE_767 = 1.25;
 export const BANNER_SUBTITLE_DEFAULT = 1.5;
 
-// Swup visit:end 恢复延迟（ms）
 export const SWUP_VISIT_END_DELAY = 200;
 
-// 滚动结束信号（scrollend / swup scroll:end）异常缺失时的兜底时长（ms）：
-// app.ts 的 visit:end 用它兜底恢复目录与收起撑高
 export const SWUP_SCROLL_END_FALLBACK_MS = 2000;
 
-// hero 标题落位淡入的过渡窗口时长（ms）：--dur-entry 最长档（舒缓 400ms）之上
-// 留余量，app.ts 用它到时摘掉 html.hero-title-revealing
 export const HERO_TITLE_REVEAL_WINDOW_MS = 500;

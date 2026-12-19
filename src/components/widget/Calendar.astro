@@ -29,8 +29,6 @@ const { class: className, style } = Astro.props;
     ></div>
   </div>
 
-  <!-- 回今天按钮放在卡片标题行右侧：留在日历头部会把居中的标题挤偏。
-       初始 hidden 防闪，显隐由脚本按视图与月份切换 -->
   <button
     type="button"
     class="cal-reset btn-regular absolute right-2.5 top-4 h-7 w-7 rounded-md active:scale-90 will-change-transform hidden"
@@ -41,8 +39,6 @@ const { class: className, style } = Astro.props;
   </button>
 
   <div class="calendar-container">
-    <!-- 导航行：上/下月 + 居中标题（点击逐层切换 日→月→年）。
-         左右只剩等宽的翻页按钮，标题才可能真正居中 -->
     <div class="mb-2 flex items-center justify-between">
       <button
         type="button"
@@ -52,7 +48,6 @@ const { class: className, style } = Astro.props;
       >
         <span class="icon-[material-symbols--keyboard-arrow-left] text-xl" />
       </button>
-      <!-- 视图标题兼作「日→月→年」切换入口：用 button 换取键盘可达（div 无法聚焦） -->
       <button
         type="button"
         class="cal-month-display btn-plain rounded-lg px-3 py-1 text-lg font-bold text-neutral-900 transition select-none hover:text-(--primary) active:scale-95 dark:text-neutral-100"
@@ -69,13 +64,11 @@ const { class: className, style } = Astro.props;
       </button>
     </div>
 
-    <!-- 日视图：星期表头 + 日历格子（客户端脚本填充） -->
     <div class="cal-view cal-view-day">
       <div class="cal-weekdays mb-2 grid grid-cols-7 gap-1"></div>
       <div class="cal-grid pb-1 grid grid-cols-7 gap-1"></div>
     </div>
 
-    <!-- 年度文章热力图：12 月 × 4 周；格子/提示由脚本填充；showHeatmap 关闭时整块不渲染 -->
     <div
       class="cal-heatmap mb-2"
       th:if="${theme.config?.sidebar?.calendar?.showHeatmap != false}"
@@ -90,7 +83,6 @@ const { class: className, style } = Astro.props;
       ></div>
     </div>
 
-    <!-- 月视图 / 年视图（客户端脚本填充） -->
     <div
       class="cal-view cal-view-month grid grid-cols-3 gap-2"
       style="display: none;"
@@ -100,7 +92,6 @@ const { class: className, style } = Astro.props;
       style="display: none;"
     ></div>
 
-    <!-- 当月/单日文章列表（客户端脚本填充；空月份时整块由脚本隐藏） -->
     <div class="cal-posts mt-3 hidden">
       <div class="cal-posts-divider mb-2 border-t border-neutral-200 dark:border-neutral-700"></div>
       <div class="cal-posts-list flex max-h-48 flex-col gap-1 overflow-y-auto custom-scrollbar"></div>
@@ -110,16 +101,11 @@ const { class: className, style } = Astro.props;
 
 <script is:inline>
   (function () {
-    // 实例作用域：脚本 is:inline、每实例各跑一份，重复配置（如左栏 + 右栏）时只操作本实例——
-    // currentScript 取本实例所在条目容器再查元素，否则 querySelector 永远命中文档第一个实例
     var widgetRoot =
       (document.currentScript && document.currentScript.parentElement) ||
       document;
     var card = widgetRoot.querySelector('[data-id="calendar"]');
     if (!card) return;
-    // Swup 换页会把新文档里的内联脚本重跑一遍，而侧栏不随换页重建：
-    // 认到同一个卡片就退出，否则月份/视图状态会被重置回今天
-    // （标记在初始化末尾才写，中途抛异常时下次重跑还能补一次）
     if (card.dataset.calReady === "true") return;
 
     var t =
@@ -179,7 +165,6 @@ const { class: className, style } = Astro.props;
       "Week {1} of {0}, {2} posts",
     );
     var emptyText = t("widget.calendar.empty", "No posts yet");
-    // 只有 zh 语系用「YYYY年M月」，其余「Month YYYY」；判据取具体语系，不能用「非 en」
     var langTag = window.__etherealLangTag
       ? window.__etherealLangTag(document.documentElement.lang)
       : document.documentElement.lang;
@@ -192,7 +177,6 @@ const { class: className, style } = Astro.props;
       return card.querySelectorAll(sel);
     };
 
-    // ---- 数据：读服务端内嵌的 data-* 行后即丢弃容器，不留几千个空节点 ----
     var posts = [];
     qq(".calendar-posts-src [data-date]").forEach(function (el) {
       posts.push({
@@ -214,7 +198,6 @@ const { class: className, style } = Astro.props;
         postsByMonth[p.date.slice(0, 7)] || []).push(p);
       yearSet[p.date.slice(0, 4)] = true;
     });
-    // 转成数字再排序：字符串键与 displayYear（数字）用 === 比较会恒假，年视图高亮会失效
     var availableYears = Object.keys(yearSet)
       .map(Number)
       .sort(function (a, b) {
@@ -243,12 +226,10 @@ const { class: className, style } = Astro.props;
         .replace(/"/g, "&quot;")
         .replace(/'/g, "&#39;");
     };
-    // 链接只放行 http(s) 与站内路径（单个 / 开头），其余置空——含 //host 这类协议相对外链
     var toHref = function (href) {
       var isSitePath = href.charAt(0) === "/" && href.charAt(1) !== "/";
       return /^https?:\/\//i.test(href) || isSitePath ? escapeHtml(href) : "";
     };
-    // 可点格子统一补键盘等价：div 不能聚焦，role + tabindex + Enter/Space 才有键盘可达性
     var activateOn = function (el, fn) {
       el.setAttribute("role", "button");
       el.setAttribute("tabindex", "0");
@@ -268,7 +249,6 @@ const { class: className, style } = Astro.props;
     tip.setAttribute("aria-hidden", "true");
     card.appendChild(tip);
 
-    // 先写文本再量尺寸：否则拿到的是上一次（首次为 0）的宽高，提示框位置会偏
     function showTip(text, cell) {
       tip.textContent = text;
       tip.style.opacity = "1";
@@ -279,7 +259,6 @@ const { class: className, style } = Astro.props;
         cardRect.left +
         cellRect.width / 2 -
         tip.offsetWidth / 2;
-      // 提示框夹在卡内不越界
       var maxLeft = cardRect.width - tip.offsetWidth - 8;
       left = Math.max(8, Math.min(left, maxLeft));
       var top = cellRect.top - cardRect.top - tip.offsetHeight - 6;
@@ -292,11 +271,9 @@ const { class: className, style } = Astro.props;
 
     function renderHeatmap() {
       var wrap = q(".cal-heatmap");
-      if (!wrap) return; // 后台关闭热力图时整块未渲染
+      if (!wrap) return;
       wrap.style.display = currentView === "day" ? "block" : "none";
       if (currentView !== "day") return;
-      // 热力图只取决于年份：同年不重建。按下期间替换格子会让浏览器把 :active 套到新格子上，
-      // 表现为一次点击内凹两次
       if (heatmapYear === displayYear) return;
       heatmapYear = displayYear;
 
@@ -313,7 +290,6 @@ const { class: className, style } = Astro.props;
         }).join("");
       }
 
-      // 按「年-月」预分桶：monthCount[month][week] = count（4 周 × 12 月，row-major）
       var monthCount = {};
       posts.forEach(function (p) {
         if (p.date.slice(0, 4) !== String(displayYear)) return;
@@ -324,8 +300,6 @@ const { class: className, style } = Astro.props;
         monthCount[m][week]++;
       });
 
-      // 离散浓度档：低计数也保持可见（0/1/2/3/4+ 五档）。
-      // 用 color-mix 而不是元素 opacity——opacity 会把 hover 的描边一起调淡，浅格子几乎没反馈
       var tintLevels = [0, 45, 65, 85, 100];
       var cells = "";
       for (var week = 0; week < 4; week++) {
@@ -355,7 +329,6 @@ const { class: className, style } = Astro.props;
             '"></div>';
         }
       }
-      // 重建会连悬停中的格子一起移除，先收掉提示框，避免它悬在半空
       hideTip();
       gridEl.innerHTML = cells;
 
@@ -373,13 +346,11 @@ const { class: className, style } = Astro.props;
     }
 
     function renderCalendar() {
-      // 时间取在渲染期而非脚本启动期：跨天后「今天」高亮与重置按钮显隐才会跟着走
       now = new Date();
       var dayView = q(".cal-view-day");
       var monthView = q(".cal-view-month");
       var yearView = q(".cal-view-year");
 
-      // 星期表头只填充一次（内容与视图无关）
       var weekdaysEl = q(".cal-weekdays");
       if (weekdaysEl && !weekdaysEl.hasChildNodes()) {
         weekdaysEl.innerHTML = weekDays
@@ -431,10 +402,8 @@ const { class: className, style } = Astro.props;
       if (resetBtn) {
         var isCurrent =
           displayYear === now.getFullYear() && displayMonth === now.getMonth();
-        // 用 hidden 类切换而不是写死 display 值：按钮的 display 由 btn-regular 提供
         resetBtn.classList.toggle("hidden", currentView === "day" && isCurrent);
       }
-      // 年视图一次列全部年份，翻页按钮无意义，用 visibility 占位避免标题左右跳动
       if (prevBtn)
         prevBtn.style.visibility =
           currentView === "year" ? "hidden" : "visible";
@@ -451,7 +420,6 @@ const { class: className, style } = Astro.props;
 
       var grid = q(".cal-grid");
       if (!grid) return;
-      // 格子会被整体重建，旧的选中引用随之失效，先清掉避免选中态错位
       selectedDayEl = null;
 
       var dayArr = [];
@@ -467,14 +435,12 @@ const { class: className, style } = Astro.props;
           if (!it.day)
             return '<div class="cal-day aspect-square flex items-center justify-center rounded-lg text-sm relative text-neutral-400 dark:text-neutral-600"></div>';
           var isToday = isCurrentMonth && it.day === now.getDate();
-          // 只有带文章的日期可点，无文章日不挂手型光标，避免假可点提示
           var cls =
             "cal-day aspect-square flex items-center justify-center rounded-lg text-sm relative" +
             (it.has ? " cursor-pointer" : "");
           if (!it.has) cls += " text-neutral-700 dark:text-neutral-300";
           else cls += " text-neutral-900 dark:text-neutral-100 font-bold";
           if (isToday) cls += " ring-2 ring-(--primary)";
-          // 小圆点离底边留 4px：贴边会压在选中高亮的圆角上
           var dot = it.has
             ? '<span class="absolute bottom-1 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-(--primary)" aria-hidden="true"></span>'
             : "";
@@ -486,7 +452,6 @@ const { class: className, style } = Astro.props;
             '" data-has-post="' +
             it.has +
             '"' +
-            // 只有可点（有文章）的日期才是切换按钮；无文章日挂 aria-pressed 属于无意义 ARIA
             (it.has ? ' aria-pressed="false"' : "") +
             (isToday ? ' aria-current="date"' : "") +
             ">" +
@@ -502,7 +467,6 @@ const { class: className, style } = Astro.props;
       setupDayClicks();
     }
 
-    // 统一按日期升序：服务端 listAll() 的默认排序不属于本组件的契约
     function byDate(a, b) {
       return a.date < b.date ? -1 : a.date > b.date ? 1 : 0;
     }
@@ -519,13 +483,12 @@ const { class: className, style } = Astro.props;
         ? (postsByDate[dayKey] || []).slice().sort(byDate)
         : monthPosts();
 
-      // 分隔线是 .cal-posts 的子元素，父级隐藏时无需单独处理
       if (postsWrap)
         postsWrap.style.display = list.length > 0 ? "block" : "none";
       if (!postsList) return;
       postsList.innerHTML = list
         .map(function (p) {
-          var ds = p.date.slice(5); // MM-DD
+          var ds = p.date.slice(5);
           return (
             '<a href="' +
             toHref(p.permalink) +
@@ -549,7 +512,6 @@ const { class: className, style } = Astro.props;
           var dateKey = el.getAttribute("data-date");
           if (!dateKey) return;
           if (selectedDayEl === el) {
-            // 再次点击取消选中，恢复当月全量
             el.classList.remove("cal-day-selected");
             el.setAttribute("aria-pressed", "false");
             selectedDayEl = null;
@@ -648,7 +610,6 @@ const { class: className, style } = Astro.props;
     }
 
     function changeMonth(delta) {
-      // 年视图无翻页语义（按钮已隐藏），键盘或脚本触发时同样忽略
       if (currentView === "year") return;
       if (currentView === "day") {
         displayMonth += delta;
@@ -694,14 +655,11 @@ const { class: className, style } = Astro.props;
       });
 
     renderCalendar();
-    // 初始化成功后才落标记：中途抛异常时，换页重跑还能再试一次
     card.dataset.calReady = "true";
   })();
 </script>
 
 <style is:global>
-  /* 类名统一 .cal- 前缀：本块 is:global，无前缀的通用名会污染全站选择器命名空间
-     （插件自带前台页也可能使用同名类） */
   .cal-day {
     transition:
       background-color 0.2s ease,
@@ -709,7 +667,6 @@ const { class: className, style } = Astro.props;
       transform 0.2s ease;
     min-height: 32px;
   }
-  /* 悬停上浮 + 底色，按下内凹；圆角由格子的 rounded-lg 提供 */
   .cal-day[data-has-post="true"]:hover {
     transform: translateY(-2px);
     background-color: var(--btn-plain-bg-hover);
@@ -718,7 +675,6 @@ const { class: className, style } = Astro.props;
     transform: scale(0.92);
     background-color: var(--btn-plain-bg-active);
   }
-  /* 选中态不随悬停上浮：已选中的格子再跳一下会显得脏 */
   .cal-day-selected,
   .cal-day-selected:hover {
     background-color: var(--btn-regular-bg);
@@ -737,11 +693,9 @@ const { class: className, style } = Astro.props;
   .cal-heat:hover {
     box-shadow: 0 0 1px 1.5px var(--primary, oklch(0.55 0.15 250));
   }
-  /* 按下内凹与其它按钮一致；格子底色走内联 style，故这里只缩不换底色 */
   .cal-heat:active {
     transform: scale(0.9);
   }
-  /* 键盘可达性的可见焦点（格子由脚本补 role/tabindex，见 activateOn） */
   .cal-day:focus-visible,
   .cal-heat:focus-visible,
   .cal-view-month > [role="button"]:focus-visible,

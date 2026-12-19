@@ -8,19 +8,15 @@ import PageHeader from "../components/control/PageHeader.astro";
   description="${singlePage.spec.excerpt.raw ?: #messages.msg('page.friends.description')}"
 >
   <Fragment slot="head">
-    <!-- 独立页面 canonical（开关见「杂项设置 → SEO 设置」）；og 标签由 Layout.astro 统一输出 -->
     <link
       rel="canonical"
       th:href="@{${site.url + singlePage.status.permalink}}"
       th:if="${theme.config?.misc?.seo?.enable_metadata != false}"
     />
-    <!-- 页面标题由 Layout.astro 统一输出；以下为页面特有 head 内容 -->
     <style is:global>
-      /* 随机钓鱼按钮：点击后鱼钩图标左右摇摆（像鱼咬钩晃动） */
       .random-fish-btn.spinning .random-fish-icon {
         animation: random-fish-swing var(--swing-duration, 0.5s) ease-in-out
           infinite alternate;
-        /* 顶部为轴心，像挂在鱼线上，钩尖（下方）晃动 */
         transform-origin: top center;
       }
       @keyframes random-fish-swing {
@@ -38,7 +34,6 @@ import PageHeader from "../components/control/PageHeader.astro";
     th:remove="tag"
     th:with="allItems = ${theme.config?.extendPages?.friends?.fetchLimit != null ? linkFeedFinder.list({limit: theme.config?.extendPages?.friends?.fetchLimit}) : linkFeedFinder.list({limit: 20})}"
   >
-    <!-- 头部卡：新版页头（modern，含图标水印） -->
     <div class="card-base page-head-card onload-animation mb-4">
       <PageHeader
         containerClass=""
@@ -72,7 +67,6 @@ import PageHeader from "../components/control/PageHeader.astro";
       </PageHeader>
     </div>
 
-    <!-- 内容卡：时间线列表 - 纵向时间轴布局 -->
     <section class="card-base onload-animation mb-4 px-6 py-6 md:px-9">
       <div
         th:if="${not #lists.isEmpty(allItems.items)}"
@@ -80,8 +74,6 @@ import PageHeader from "../components/control/PageHeader.astro";
         class="friends-timeline"
         th:attr="data-batch-size=${theme.config?.extendPages?.friends?.pageSize ?: 30}"
       >
-        <!-- 每条动态一个 group（日期头 + 卡片）：加载更多 / 合并以整组为
-             单位增删显隐，避免「日期头孤儿」 -->
         <div
           class="friends-timeline-group"
           th:each="item, iterStat : ${allItems.items}"
@@ -94,7 +86,6 @@ import PageHeader from "../components/control/PageHeader.astro";
               class="friends-timeline-row"
               th:attr="data-group-author=${item.author}, data-group-date=${curDate}"
             >
-              <!-- 左栏：虚线 + 圆点 -->
               <div class="friends-timeline-col-line">
                 <div
                   class="friends-timeline-dot"
@@ -102,9 +93,7 @@ import PageHeader from "../components/control/PageHeader.astro";
                 ></div>
               </div>
 
-              <!-- 右栏：日期（卡片上方）+ 卡片 -->
               <div class="friends-timeline-col-card">
-                <!-- 日期文本，日期变更时才显示 -->
                 <div
                   class="friends-timeline-card-date"
                   th:if="${iterStat.index == 0 || curDate != prevDate}"
@@ -116,7 +105,6 @@ import PageHeader from "../components/control/PageHeader.astro";
                   class="card-base btn-card-outline rounded-xl p-5 onload-animation friends-card card-hover-lift"
                   th:style="'animation-delay: min(calc(var(--content-delay) + ' + ${iterStat.index} + ' * var(--dur-entry-step)), var(--dur-entry-max, 400ms))'"
                 >
-                  <!-- 头部：头像 + 昵称 / 日期时间（同瞬间动态卡片：信息列与头像两端对齐） -->
                   <div class="flex items-start gap-4">
                     <div class="relative shrink-0">
                       <img
@@ -154,7 +142,6 @@ import PageHeader from "../components/control/PageHeader.astro";
                     </div>
                   </div>
 
-                  <!-- 内容：桌面缩进对齐昵称、移动端全宽（同瞬间卡片的缩进轨道） -->
                   <div class="friends-card-body mt-3.5 md:ml-[4.25rem]">
                     <a
                       th:href="${item.url != null and (item.url.startsWith('http') or item.url.startsWith('//') or item.url.startsWith('/')) ? item.url : null}"
@@ -180,7 +167,6 @@ import PageHeader from "../components/control/PageHeader.astro";
         </div>
       </div>
 
-      <!-- 加载更多 -->
       <button
         id="friends-load-more"
         type="button"
@@ -190,7 +176,6 @@ import PageHeader from "../components/control/PageHeader.astro";
         <span th:text="#{page.friends.loadMore}">加载更多</span>
       </button>
 
-      <!-- 空状态 -->
       <div th:if="${#lists.isEmpty(allItems.items)}" class="py-16 text-center">
         <span class="icon-[material-symbols--inbox-rounded] text-5xl text-20"></span>
         <p class="mt-4 text-sm text-50" th:text="#{page.friends.empty}">
@@ -199,9 +184,6 @@ import PageHeader from "../components/control/PageHeader.astro";
       </div>
     </section>
 
-    <!-- 朋友圈脚本：由 friend-authors / group / load-more 三个脚本合并，
-         置于 allItems 作用域内，列表为空时整体不加载（各脚本空列表下均无用）；
-         Swup 换页由 SwupScriptsPlugin 重执行，IIFE 内守卫防重复绑定 -->
     <script
       th:if="${not #lists.isEmpty(allItems.items)}"
       src={`${import.meta.env.BASE_URL.replace(/\/+$/, "")}/assets/friends.bundle.js?v=${ASSET_VERSION}`}

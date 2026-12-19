@@ -23,9 +23,6 @@ import TOC from "./TOC.astro";
   >
     目录
   </div>
-  {/* data-toc-scroll：TOC 组件靠 closest("[data-toc-scroll]") 找滚动容器（不认 id），
-      故卡片换到任意一栏都成立；Layout.astro 的侧栏限高规则也用它做 :has() 判定，
-      改名会同时打断两处 */}
   <div
     id="toc-inner-wrapper-sidebar"
     data-toc-scroll

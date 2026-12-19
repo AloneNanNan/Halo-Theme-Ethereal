@@ -154,8 +154,6 @@ const className = Astro.props.class;
     function initHitokoto() {
       var card = widgetRoot.querySelector("#hitokotoCard");
       if (!card) return;
-      // 侧栏 DOM 跨页保留，但 Swup 换页会重执行本脚本：按节点标记保证只初始化一次，
-      // 否则每次换页都在同一刷新按钮多绑一个监听器，点一次触发多次请求。
       if (card.dataset.hitokotoInit === "true") return;
       card.dataset.hitokotoInit = "true";
 
@@ -163,17 +161,14 @@ const className = Astro.props.class;
       var authorEl = widgetRoot.querySelector("#hitokotoAuthor");
       var refreshBtn = widgetRoot.querySelector("#hitokotoRefresh");
 
-      // 读取后台配置：留空则使用内置默认
       var API = card.getAttribute("data-api") || "https://v1.hitokoto.cn/";
       var fallbackText =
         card.getAttribute("data-fallback-text") || "世界很大，开心第一。";
       var fallbackSource =
         card.getAttribute("data-fallback-source") || "楠南NanNan";
 
-      // 外部接口线路抖动常见，5s 过紧易误回退默认文案
       var REQUEST_TIMEOUT_MS = 10000;
 
-      // 按 API 区分且只存成功结果；v2 键避开可能已缓存兜底文案的旧键
       var CACHE_KEY = "hitokoto_cache_v2_" + encodeURIComponent(API);
 
       async function fetchHitokoto() {
@@ -183,7 +178,6 @@ const className = Astro.props.class;
           });
           if (!resp.ok) throw new Error("Network response was not ok.");
           var contentType = resp.headers.get("content-type") || "";
-          // JSON 响应：兼容 hitokoto 标准字段与常见自定义字段
           if (contentType.indexOf("application/json") !== -1) {
             var data = await resp.json();
             return {
@@ -197,7 +191,6 @@ const className = Astro.props.class;
                 data.from || data.author || data.source || data.from_who || "",
             };
           }
-          // 纯文本响应
           var text = await resp.text();
           return { content: text.trim(), author: "" };
         } catch (e) {
@@ -220,7 +213,6 @@ const className = Astro.props.class;
         card.classList.add("hitokoto-loading");
         refreshBtn.classList.add("spinning");
         fetchHitokoto().then(function (data) {
-          // 失败兜底不缓存：否则一次超时会在整个标签页会话内固定显示兜底，刷新页面不再重试
           if (!data.failed) setCachedData(CACHE_KEY, data);
           updateCard(data);
           setTimeout(function () {
@@ -231,7 +223,6 @@ const className = Astro.props.class;
 
       refreshBtn.addEventListener("click", refresh);
 
-      // 优先使用缓存数据，无缓存时才请求
       var cached = getCachedData(CACHE_KEY);
       if (cached) {
         updateCard(cached);
@@ -240,7 +231,6 @@ const className = Astro.props.class;
       }
     }
 
-    // 初始化
     if (document.readyState === "loading") {
       document.addEventListener("DOMContentLoaded", initHitokoto);
     } else {

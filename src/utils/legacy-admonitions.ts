@@ -1,4 +1,3 @@
-// 旧版手写 Markdown 提示块兼容
 export function initLegacyAdmonitions() {
   const blockquotes = document.querySelectorAll(
     ".custom-md blockquote:not(.admonition)",

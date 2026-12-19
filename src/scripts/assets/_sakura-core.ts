@@ -1,15 +1,10 @@
-// 共享：樱花绘制核心（单片 Sakura 与随机工具）。被主线程回退实现与 Worker 实现共同引用，
-// esbuild 编译时内联进各入口；上下文取联合类型兼容 2D / OffscreenCanvas，贴图取 CanvasImageSource。
 import type { SakuraConfig } from "./_sakura-config";
 
-/** 绘制上下文：主线程 Canvas 2D 与 OffscreenCanvas 2D 兼容 */
 export type SakuraContext =
   CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
 
-/** 贴图：主线程 HTMLImageElement 与 Worker ImageBitmap 均满足 */
 export type SakuraImage = CanvasImageSource;
 
-/** 视口尺寸（对象引用共享：resize 时由持有方更新字段，Sakura 实时读取） */
 export interface SakuraViewport {
   width: number;
   height: number;
@@ -19,7 +14,6 @@ function randMax(range: number): number {
   return Math.random() * range;
 }
 
-// 以下为模块内部工具（仅 Sakura 类使用，不对外导出）
 function randSize(cfg: SakuraConfig): number {
   return cfg.size.min + Math.random() * (cfg.size.max - cfg.size.min);
 }
@@ -50,7 +44,6 @@ function makeFna(cfg: SakuraConfig): (a: number) => number {
   return (a: number) => a - cfg.speed.fadeSpeed * 0.01;
 }
 
-/** 单片樱花：位置 / 尺寸 / 旋转 / 透明度 + 各自独立的速度函数 */
 export class Sakura {
   x: number;
   y: number;
@@ -104,7 +97,6 @@ export class Sakura {
     this.y = this.fny(this.x, this.y);
     this.r = this.fnr(this.r);
     this.a = this.fna(this.a);
-    // 越界（或淡出殆尽）后按 limitTimes 重置：-1 无限循环，其余值耗尽后停用不再复活
     if (
       this.x > this.viewport.width ||
       this.x < 0 ||
@@ -123,7 +115,6 @@ export class Sakura {
   }
 
   private resetPosition(): void {
-    // 多数从顶部落下、少数从右侧飘入（约 6:4 分布）
     if (Math.random() > 0.4) {
       this.x = randMax(this.viewport.width);
       this.y = 0;
@@ -137,8 +128,6 @@ export class Sakura {
   }
 }
 
-/** 创建樱花列表（主线程 / Worker 共用）：limitArray 为各片花瓣的越界配额。
- *  创建时先画一帧，避免等待第一个 rAF 期间画面空白 */
 export function createSakuraList(
   cfg: SakuraConfig,
   image: SakuraImage,

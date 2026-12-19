@@ -1,14 +1,4 @@
 ---
-// 页脚友情链接卡片墙（Links 插件 PluginLinks，服务端渲染）：整块是 <nav> 地标，样式见
-// 文件末尾的 is:global 块；compact=true 供窄容器嵌入（卡片页脚顶行，样式见 .hbf-compact）。
-//
-// 改动前必读（注释写在 frontmatter：HTML 注释会被构建剥离、prettier 也会合并相邻注释）：
-// 1) 插件未安装 / 开关关闭时整块跳过：同元素 th:if 先于 th:with 求值，hbfGroupedLinks
-//    不会求值，也不会触发链接查询。
-// 2) SpEL 坑：切片用 List.subList(from, to)（含头不含尾，不支持范围下标）；#aggregates.sum
-//    空集合返回 null、null 容器抛 IllegalArgumentException，故 hbfTotal 自做空集合兜底。
-// 3) hbfGroupedLinks 是 url 过滤的唯一来源（总数 / 截断 / 渲染同源）；hbfMaxItems 用
-//    #strings.isEmpty 兜 null/空串，避免清空输入框后拿 "" 转数字。
 const { compact = false } = Astro.props as { compact?: boolean };
 ---
 
@@ -24,9 +14,6 @@ const { compact = false } = Astro.props as { compact?: boolean };
     hbfMaxItems = ${#strings.isEmpty(theme.config?.footer?.friendLinks?.max_items) ? 0 : #conversions.convert(theme.config?.footer?.friendLinks?.max_items, 'java.lang.Integer')}"
 >
   <div class="hbf-head">
-    <!-- 标题图标：与侧边栏「作者信息 → 社交媒体」按钮同款风格——复用 --btn-regular-bg /
-         --btn-content 两个变量，颜色与侧边栏天然一致、深色模式随 :root.dark 切换。
-         用内联 SVG + fill="currentColor"：本主题不加载图标字体，<i class="fa ..."> 不会显示。 -->
     <span class="hbf-head-icon" aria-hidden="true">
       <svg
         xmlns="http://www.w3.org/2000/svg"
@@ -64,8 +51,6 @@ const { compact = false } = Astro.props as { compact?: boolean };
       </svg>
       <span th:text="#{page.links.applyTitle}">申请友链</span>
     </a>
-    <!-- 数量徽标：视觉上仍是原来的纯数字，数字对屏幕阅读器隐藏，
-         改由 sr-only 文本念出完整口径（总数，而非本页显示条数）。 -->
     <span class="hbf-count">
       <span aria-hidden="true" th:text="${hbfTotal}">
         0
@@ -79,15 +64,11 @@ const { compact = false } = Astro.props as { compact?: boolean };
     </span>
   </div>
   <div class="hbf-list" th:if="${hbfTotal > 0}">
-    <!-- hbfOffset：前面所有分组的有效链接数之和，把 max_items 当成跨分组的全局上限；
-         切片只能用 subList(from, to)，原因见文件顶部注释第 2 条。 -->
     <span
       th:each="hbfValidLinks, hbfGroupStat : ${hbfGroupedLinks}"
       th:remove="tag"
       th:with="hbfOffset = ${hbfGroupStat.index == 0 ? 0 : #aggregates.sum(hbfGroupedLinks.subList(0, hbfGroupStat.index).![size()])}"
     >
-      <!-- hbfLogoOk 只算一次，供下面 img / 占位块共用，避免同一段 4 条件判据写成镜像两份。
-           th:with（400）晚于同元素的 th:each（200）与 th:if（300）执行，且对子元素可见。 -->
       <a
         th:each="hbfLink, hbfStat : ${hbfValidLinks}"
         th:if="${hbfMaxItems == 0 or (hbfOffset + hbfStat.index) < hbfMaxItems}"
@@ -139,27 +120,20 @@ const { compact = false } = Astro.props as { compact?: boolean };
 </nav>
 
 <style is:global>
-  /* ===== 页脚友情链接卡片墙（.hbf- 前缀，全部复用主题变量，深浅色自动适配） ===== */
   .hbf-root {
     display: block;
     width: 100%;
     min-width: 0;
-    /* 上方间距由页脚分隔线的 margin-bottom（my-10 = 2.5rem）提供：
-       分隔线与本块是相邻块级兄弟，垂直 margin 会折叠，这里再写 margin-top 不生效，
-       故不再声明。下方 0.5rem 与页脚内部行距对齐，让卡片墙融入页脚的行节奏。 */
     margin-bottom: 0.5rem;
     text-align: center;
     font-size: 0.875rem;
     line-height: 1.6;
   }
 
-  /* ---- 「仅在首页显示」：由 body.is-home 单一控制 ----
-     首帧初值由服务端输出，运行期由 banner-sync.ts 的 syncHomeClass 按路径重算（换页也准确）。 */
   body:not(.is-home) .hbf-root.hbf-home-only {
     display: none;
   }
 
-  /* ---- 标题行 ---- */
   .hbf-head {
     display: flex;
     align-items: center;
@@ -172,8 +146,6 @@ const { compact = false } = Astro.props as { compact?: boolean };
     letter-spacing: 0.02em;
     color: var(--deep-text);
   }
-  /* 标题图标：复用 --btn-regular-bg / --btn-content，与侧边栏社交按钮同款
-     （同为淡色圆角方块 + 主题色图标），深色模式由 :root.dark 自动切换。 */
   .hbf-head-icon {
     display: inline-flex;
     align-items: center;
@@ -226,7 +198,6 @@ const { compact = false } = Astro.props as { compact?: boolean };
     color: var(--btn-content);
   }
 
-  /* ---- 卡片列表 ---- */
   .hbf-list {
     display: flex;
     flex-wrap: wrap;
@@ -263,8 +234,6 @@ const { compact = false } = Astro.props as { compact?: boolean };
     border-color: color-mix(in oklab, var(--primary) 40%, transparent);
     color: var(--primary);
   }
-  /* 悬浮位移接入主题 card-hover-lift 开关（后台「样式开关」+ 访客面板），
-     颜色/描边反馈保留恒定，不受该开关影响 */
   @media (min-width: 768px) {
     body.card-hover-lift-enabled .hbf-item:hover {
       transform: translateY(-2px);
@@ -297,7 +266,6 @@ const { compact = false } = Astro.props as { compact?: boolean };
     white-space: nowrap;
   }
 
-  /* ---- 「更多」：被 max_items 截断时显示在卡片下方，跳转完整友链页 ---- */
   .hbf-more {
     margin-top: 0.75rem;
     text-align: center;
@@ -339,7 +307,6 @@ const { compact = false } = Astro.props as { compact?: boolean };
     height: 100%;
   }
 
-  /* ---- 键盘焦点可见性：与主题其它交互元素一致（photos 页同款 outline） ---- */
   .hbf-item:focus-visible,
   .hbf-apply:focus-visible,
   .hbf-more-btn:focus-visible {
@@ -347,11 +314,7 @@ const { compact = false } = Astro.props as { compact?: boolean };
     outline-offset: 2px;
   }
 
-  /* ===== compact 形态：供调用方嵌进窄容器（当前用于「卡片页脚」顶行中间） =====
-     尺寸收一档、间距收窄并居中，宽度交给父级 flex-1 自适应；间距覆写靠源码顺序
-     （.hbf-root 的 margin-bottom 与 .hbf-list 的 margin-top 同优先级）。 */
   .hbf-compact {
-    /* 居中与 text-align 基线同 .hbf-root，不重复声明 */
     margin-bottom: 0;
     font-size: 0.8125rem;
     line-height: 1.5;
@@ -373,7 +336,6 @@ const { compact = false } = Astro.props as { compact?: boolean };
     font-weight: 600;
     letter-spacing: 0.01em;
   }
-  /* 卡片内空间有限：申请按钮与数量徽标都缩小一档 */
   .hbf-compact .hbf-apply {
     height: 1.25rem;
     padding: 0 0.4375rem;

@@ -1,24 +1,13 @@
 // @ts-check
-// 构建后处理：压缩产物 HTML 里的内联脚本。is:inline 脚本不进 Astro/Vite 打包，注释与缩进
-// 原样下发（首页内联脚本约 135 KB），这里用 esbuild 就地压缩。
-// 只处理能判定安全的块：带 th:* / data-th-* 属性（th:inline="none" 除外）或块内出现 Thymeleaf
-// 内联语法的一律跳过——压缩会删注释、重排表达式，服务端渲染会直接抛异常。
-// 以 Astro integration 挂载到 astro:build:done（见 astro.config.mjs），
-// 也可独立运行：node scripts/minify-inline-scripts.mjs [dir]（默认 ./templates）
 import { readdir, readFile, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { transform } from "esbuild";
 
-// 开始 / 结束标签都用 [^>]* 匹配：兼容 `</script >`、`</script data-x>` 等写法，替换时原样保留。
-// 注意属性值里的 `>`（如 th:if="${a > b}"）会让 `[^>]*` 提前截断，这类标签会匹配错位；
-// 当前产物中没有，新增带 `>` 的脚本标签时需改为更严格的属性解析。
 const SCRIPT = /<script([^>]*)>([\s\S]*?)<\/script([^>]*)>/gi;
 
-// 低于该长度的脚本压缩收益可忽略（按字符计，中文注释占比高时字符数远小于字节数）
 const MIN_BYTES = 400;
 
-// Thymeleaf 内联语法：/*[[${…}]]*/ 值内联、/*[# th:…]*/ 块内联、/*[(${…})]*/ 转义内联
 const THYMELEAF_INLINE = /\/\*\[[\[(#/]|\[\(\$\{/;
 
 /**
@@ -28,17 +17,14 @@ const THYMELEAF_INLINE = /\/\*\[[\[(#/]|\[\(\$\{/;
  * @param {string} body 标签之间的脚本正文
  */
 function isCompressible(attrs, body) {
-  if (/\bsrc\s*=/i.test(attrs)) return false; // 外链脚本没有内联体积
+  if (/\bsrc\s*=/i.test(attrs)) return false;
   if (
     /\btype\s*=/i.test(attrs) &&
     !/\btype\s*=\s*["']text\/javascript["']/i.test(attrs)
   ) {
-    return false; // module / application/json / importmap 等一律跳过
+    return false;
   }
-  // data-th-* 是 Thymeleaf 5 的替代写法，与 th:* 同样会把脚本交给服务端解析
   if (/\bdata-th-[a-z-]+/i.test(attrs)) return false;
-  // 属性名与 none 都按大小写敏感处理（Thymeleaf 只认小写 th:inline="none"），
-  // 大写写法不生效、脚本仍会按默认 javascript 内联解析，交给下面的内联语法检测兜底
   const thAttrs = attrs.match(/\bth:[a-z-]+/g) ?? [];
   const hasParsedTh = thAttrs.some(
     (name) => !new RegExp(`${name}\\s*=\\s*["']none["']`).test(attrs),
@@ -71,17 +57,13 @@ async function minifyHtml(html) {
           minify: true,
           target: ["es2015"],
           legalComments: "none",
-          // 默认 ascii 会把中文转义成 \uXXXX（3 字节变 6 字节），
-          // 页面本身是 UTF-8，保留原字符体积更小
           charset: "utf8",
         });
         out += `<script${attrs}>${result.code}</script${closeAttrs}>`;
         count++;
         saved += Buffer.byteLength(body) - Buffer.byteLength(result.code);
         continue;
-      } catch {
-        // 语法不可解析（模板片段、HTML 实体等）→ 原样保留，不中断构建
-      }
+      } catch {}
     }
     out += full;
   }
@@ -135,7 +117,6 @@ export async function minifyInlineScriptsInDir(dirPath) {
   return { files, count, saved };
 }
 
-// 独立运行入口：node scripts/minify-inline-scripts.mjs [dir]
 if (
   process.argv[1] &&
   resolve(fileURLToPath(import.meta.url)) === resolve(process.argv[1])

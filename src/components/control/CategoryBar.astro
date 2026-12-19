@@ -1,11 +1,4 @@
 ---
-// 分类导航栏：首页 → 归档 → 各分类 → 全部分类，水平滚动 pill；显隐由 MainGridLayout.astro
-// 的 wrapper th:if 控制。数据：categoryFinder.listAll() + postFinder.list 的总数。
-//
-// 高亮 = 液态滑块（.category-liquid，pill 不铺实色、只切文字色，消除 transition-colors
-// 闪烁）：pill z-index:1 在滑块（0）上方、半透明背景（6%）让滑块色透出；滑块是滚动区兄弟
-// 而非子级，不受 overflow / mask 裁剪，定位细节见脚本 computeLiquidTarget。归档页筛选由
-// FilterTabs 承担，本栏恒高亮「归档」（不随 URL 筛选参数切换）。
 ---
 
 <div
@@ -42,7 +35,6 @@
 
     <div class="category-divider shrink-0" aria-hidden="true"></div>
 
-    <!-- flex-1：中间滚动区吃掉剩余空间，右侧「分隔线 + 更多」始终贴右端 -->
     <div class="category-scroll flex flex-1 items-center gap-2 overflow-x-auto">
       <div class="contents" th:each="category : ${categoryFinder.listAll()}">
         <a
@@ -61,7 +53,6 @@
 
     <div class="category-divider shrink-0" aria-hidden="true"></div>
 
-    <!-- 「更多」：可见文本即天然可访问名，不设 aria-label（硬编码 "More" 会违反 WCAG 2.5.3） -->
     <a
       th:href="@{${site.routes.categoriesUri}}"
       class="category-pill shrink-0 flex items-center gap-1 rounded-xl px-3 py-1.5 text-sm active:scale-95"
@@ -89,13 +80,10 @@
     position: absolute;
     top: 0;
     left: 0;
-    /* 基准宽度，与脚本 LIQUID_BASE_WIDTH 同步；实际宽度由 scaleX 合成 */
     width: 100px;
     height: 100%;
     background: var(--primary);
-    /* 视觉圆角，与脚本 LIQUID_RADIUS 同步；水平半径由脚本按 scaleX 反向补偿 */
     border-radius: 0.75rem;
-    /* 位置/宽度/透明度由脚本 rAF 逐帧写入；加 CSS 过渡会被不断重启，滑块追不上目标 */
     transform-origin: 0 center;
     transform: translate3d(0, 0, 0) scaleX(0);
     will-change: transform;
@@ -169,9 +157,6 @@
     gap: 0.375rem;
     text-decoration: none;
     position: relative;
-    /* 按压反馈：颜色 / 背景 / 缩放与全站按钮同参（背景 0.18s、缩放 0.15s 缓动）。
-       不能只写 color——按压缩放会瞬跳（曾出现按压生硬）；本表是 .category-pill
-       过渡的唯一来源，全局样式表不再重复声明（同特异性会互相覆盖）。 */
     transition:
       color 0.2s ease,
       background-color 0.18s ease,
@@ -296,25 +281,19 @@
     var archivePath = pillPathname(archivePill);
     var categoriesPath = pillPathname(categoriesPill);
 
-    // ── 滑块动画 ──
-    // 位置/宽度/透明度不写 CSS 过渡：点击、滚动、换页的目标每帧都可能变，
-    // 过渡会被不断重启；改用 rAF 逐帧指数平滑，滚动也用同一循环插值 scrollLeft，
-    // 两者天然同步。宽度用 scaleX 合成（基准 100px），圆角按缩放比反向补偿。
     var LIQUID_BASE_WIDTH = 100;
     var LIQUID_RADIUS = 12;
-    // τ=0.05 时约 0.3s 到位。不能按距离拉长：远距离拖到 0.8s+ 会让
-    // 「白字 + 透明底」的中间态暴露成按钮整体消失。
-    var FOLLOW_TAU = 0.05; // 时间常数（秒）
-    var SCROLL_TAU = 0.135; // scrollLeft 插值时间常数
-    var SETTLE_X = 0.15; // 收敛阈值（px）
-    var SETTLE_OPACITY = 0.004; // 收敛阈值（opacity）
-    var SCROLL_PADDING_PX = 8; // 点击滚动时目标 pill 与视口边缘的余量
-    var FOLLOW_ALIGN_EPS = 2; // 判定「已对齐」的位移阈值（px）
-    var SCROLL_EPS = 1; // 滚动判定的通用容差（px）
+    var FOLLOW_TAU = 0.05;
+    var SCROLL_TAU = 0.135;
+    var SETTLE_X = 0.15;
+    var SETTLE_OPACITY = 0.004;
+    var SCROLL_PADDING_PX = 8;
+    var FOLLOW_ALIGN_EPS = 2;
+    var SCROLL_EPS = 1;
 
     var current = { x: 0, w: 0, o: 1 };
     var target = { x: 0, w: 0, o: 1 };
-    var scrollTarget = null; // 程序化滚动目标；null 表示没有
+    var scrollTarget = null;
     var scrollPos = 0;
     var prevScrollLeft = null;
     var liquidRaf = 0;
@@ -328,7 +307,6 @@
       var onMotionChange = function (e) {
         reduceMotion = e.matches;
         if (!reduceMotion) return;
-        // 先落到滚动目标再停，否则目标可能停在半路、不在视口内
         if (scrollTarget !== null && scroll) scroll.scrollLeft = scrollTarget;
         snapToActive();
       };
@@ -344,8 +322,6 @@
       );
     }
 
-    // 目标位置：与滚动可见窗口求交集（半露只铺可见段、完全滚出时贴边淡出）。
-    // 用布局坐标而非 getBoundingClientRect，不受 active:scale-95 影响。
     function computeLiquidTarget(el) {
       if (!el || !scroll || !track) {
         target.o = 0;
@@ -418,7 +394,6 @@
       if (!(dt > 0)) dt = 1 / 60;
       if (dt > 0.05) dt = 0.05;
 
-      // 程序化滚动与滑块共用同一循环：滚动位置和目标同步推进
       if (scrollTarget !== null && scroll) {
         var scrollK = 1 - Math.exp(-dt / SCROLL_TAU);
         scrollPos += (scrollTarget - scrollPos) * scrollK;
@@ -433,8 +408,6 @@
       prevScrollLeft = scrollLeft;
 
       var act = activePill();
-      // 高亮已与目标对齐时随滚动内容同步平移；否则滑块要等下一帧再追，
-      // 快速滚动时会明显落后（视觉上就是抖）
       if (
         act &&
         scroll &&
@@ -467,7 +440,6 @@
       if (!settled) liquidRaf = requestAnimationFrame(liquidTick);
     }
 
-    // 立即落位：首屏、resize、减弱动态效果
     function snapToActive(pill) {
       stopLiquidLoop();
       scrollTarget = null;
@@ -494,7 +466,6 @@
     function setActiveCategory(currentUrl) {
       currentUrl = currentUrl || new URL(window.location.href);
       var path = currentUrl.pathname.replace(/\/+$/, "") || "/";
-      // 特殊页路由从 pill 的 href 派生（跟随 site.routes 自定义前缀）
       var isHome = path === (homePath || "/");
       var isArchives =
         !!archivePath &&
@@ -509,8 +480,6 @@
       } else if (isCategories) {
         targetName = "__categories__";
       } else if (isArchives) {
-        // 归档页始终高亮"归档"按钮，无论 URL 带何种筛选参数
-        // （分类筛选由页面内 FilterTabs 承担，不反映到导航栏）
         targetName = "__archive__";
       } else {
         for (var i = 0; i < allPills.length; i++) {
@@ -572,8 +541,6 @@
       });
     }
 
-    // 需要滚动的距离。center=true 居中（首屏进入），false 只补到完整可见（点击/换页）：
-    // 点击已完整可见的 pill 不滚动，避免多余的滚动拉长滑块动画。
     function pillScrollDelta(pill, center) {
       if (!scroll || !scroll.contains(pill)) return 0;
       if (scroll.scrollWidth <= scroll.clientWidth) return 0;
@@ -600,8 +567,6 @@
       return target - viewLeft;
     }
 
-    // 统一入口：不需要滚动时只让滑块平滑追目标；需要滚动时把滚动也交给
-    // 同一个 rAF 循环插值，滚动与滑块同步推进（不会出现滚动先到、滑块再补）。
     function applyActive(animate, center, pill) {
       var act = pill || activePill();
       if (!act) {
@@ -623,8 +588,6 @@
       if (scroll) {
         if (delta !== 0) {
           var nextTarget = scroll.scrollLeft + delta;
-          // page:view 会对同一目标再调一次；目标没变就别重置插值起点，
-          // 否则滚动会在中途重新起速（一顿）
           if (
             scrollTarget === null ||
             Math.abs(nextTarget - scrollTarget) > SCROLL_EPS
@@ -640,7 +603,6 @@
       startLiquidLoop();
     }
 
-    // 用户手动操作滚动区时取消程序化滚动，交给滚动事件跟随
     function cancelProgrammaticScroll() {
       scrollTarget = null;
       scrollPos = scroll ? scroll.scrollLeft : 0;
@@ -648,7 +610,6 @@
 
     function handleScroll() {
       updateScrollMask();
-      // 程序化滚动由 liquidTick 推进，scroll 事件不重复驱动
       if (scrollTarget !== null) return;
       if (reduceMotion) {
         snapToActive();
@@ -677,7 +638,6 @@
       }
       scroll.setAttribute("data-features-bound", "true");
       scroll.addEventListener("scroll", handleScroll, { passive: true });
-      // 用户主动操作滚动区时让出程序化滚动，避免抢滚动位置
       scroll.addEventListener("pointerdown", cancelProgrammaticScroll, {
         passive: true,
       });
@@ -713,9 +673,6 @@
 
         e.preventDefault();
         setActiveCategory(targetUrl);
-        // pill 带 data-no-swup：由本脚本先驱动高亮/滚动，再手动 swup.navigate，
-        // 避免 Swup 默认跳转抢先打断。传入被点击的 pill 兜底：
-        // 路由未匹配到 active 时也照常高亮
         applyActive(true, false, pill);
 
         if (pathOf(href) === (location.pathname.replace(/\/+$/, "") || "/"))

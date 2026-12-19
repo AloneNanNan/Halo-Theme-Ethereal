@@ -1,5 +1,4 @@
 ---
-// 渲染分类元数据 icon（定义见 AGENTS.md 6.7）；无效值回退默认 slot
 interface Props {
   iconVar: string;
   wrapperClass: string;
@@ -12,7 +11,6 @@ const notEmpty = `not #strings.isEmpty(${iconVar})`;
 const imagePrefix = `(#strings.startsWith(${iconVar}, 'data:') or #strings.startsWith(${iconVar}, 'http'))`;
 const validExpr = `${notEmpty} and (${imagePrefix} or #strings.contains(${iconVar}, '/svg>'))`;
 const hasIconWith = `hasCustomIcon=\${${validExpr}}`;
-// th:if 先于同元素 th:with 执行，故 showIf 直接使用完整条件
 const showIfExpr = whenValid ? `\${${validExpr}}` : undefined;
 const imgExpr = `\${hasCustomIcon and ${imagePrefix}}`;
 const svgExpr = `\${hasCustomIcon and not ${imagePrefix}}`;

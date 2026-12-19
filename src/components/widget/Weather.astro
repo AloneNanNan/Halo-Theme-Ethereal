@@ -14,7 +14,6 @@ const className = Astro.props.class;
   id="weather"
   class={className}
 >
-  {/* 隐藏的图标元素，供 Tailwind 构建时检测生成 CSS */}
   <div class="hidden">
     <span class="icon-[mdi--loading]"></span>
     <span class="icon-[mdi--weather-sunny]"></span>
@@ -52,13 +51,12 @@ const className = Astro.props.class;
       document;
 
     var CACHE_KEY = "weather_cache";
-    var CACHE_TTL = 1 * 60 * 60 * 1000; // 天气缓存 1 小时
+    var CACHE_TTL = 1 * 60 * 60 * 1000;
     var IP_CACHE_KEY = "weather_ip_cache";
-    var IP_CACHE_TTL = 4 * 60 * 60 * 1000; // IP 定位缓存 4 小时
-    var REQUEST_GAP = 300; // 请求间隔 300ms（QPS=5 足够）
+    var IP_CACHE_TTL = 4 * 60 * 60 * 1000;
+    var REQUEST_GAP = 300;
     var API_BASE = "https://apis.map.qq.com/ws";
 
-    // 客户端 i18n：复用 Layout.astro 注入的全局助手（缺失时退化为回退文案）
     var t =
       window.__etherealI18n ||
       function (_key, fb) {
@@ -165,8 +163,6 @@ const className = Astro.props.class;
       }
     }
 
-    // 缓存写入：除 adcode 外同时保存完整 ad_info（国家/省/市/区县），
-    // 供欢迎弹窗等复用定位文本，避免同会话重复请求腾讯 IP 接口（兼容旧格式，无 ad_info 亦可）
     function setCachedAdcode(adcode, ad_info) {
       try {
         sessionStorage.setItem(
@@ -202,7 +198,6 @@ const className = Astro.props.class;
       var root = document.createElement("div");
       root.className = "flex flex-col gap-3 px-1";
 
-      // ── 第一行：城市 + 天气描述 ──
       var row1 = document.createElement("div");
       row1.className = "flex items-center justify-between";
 
@@ -236,7 +231,6 @@ const className = Astro.props.class;
 
       root.appendChild(row1);
 
-      // ── 第二行：温度 + 风力湿度 ──
       var row2 = document.createElement("div");
       row2.className = "flex items-center justify-between";
 
@@ -375,13 +369,10 @@ const className = Astro.props.class;
       });
     }
 
-    // 判断是否 QPS 限流状态码
     function isRateLimited(status) {
       return status === 101 || status === 102;
     }
 
-    // JSONP 请求封装：限流码 101/102 不重试、直接抛错（重试会成倍放大限流期请求数）；
-    // 不用 fetch——腾讯位置服务 API 无 CORS 头，JSONP 是纯前端唯一可用通道。
     async function jsonpOnce(url) {
       var data = await jsonp(url);
       if (isRateLimited(data.status)) {
@@ -398,9 +389,6 @@ const className = Astro.props.class;
       }
 
       var config = getConfig();
-      // 配置已外提到 sidebar.weather 分组，直读即可。
-      // （旧实现在 widgetsConfig 数组里逐个找 value === 'weather'，且写了
-      //  `rightWidgets || widgets`——右栏非空时只看右栏，天气配在左栏就读不到 Key）
       var wc = (config && config.sidebar && config.sidebar.weather) || {};
       var key = wc.tencent_key;
       var defaultAdcode = wc.default_city || "110000";
@@ -410,7 +398,6 @@ const className = Astro.props.class;
         return;
       }
 
-      // 请求天气：给定 adcode（限流不重试，见 jsonpOnce）
       async function fetchWeather(adcode) {
         var wxData = await jsonpOnce(
           API_BASE +
@@ -426,7 +413,6 @@ const className = Astro.props.class;
         throw new Error(wxData.message || "天气查询失败");
       }
 
-      // 优先使用 IP 缓存；没有则先请求 IP 定位（限流也自动重试）
       var adcodePromise;
       var cachedAdcode = getCachedAdcode();
       if (cachedAdcode) {
@@ -469,6 +455,5 @@ const className = Astro.props.class;
     }
 
     loadWeather();
-    // 换页后数据刷新：由 SwupScriptsPlugin 重执行本脚本时自动覆盖。
   })();
 </script>

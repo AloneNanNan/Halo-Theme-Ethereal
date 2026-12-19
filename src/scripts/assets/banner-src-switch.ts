@@ -1,12 +1,5 @@
-// @ts-nocheck —— legacy 手写脚本迁入源码目录（保持 ES5 原样，不做类型改造）
-// Banner 移动端独立来源切换引擎：双容器（#banner / #banner-mobile）显隐由 CSS 媒体查询
-// 驱动（首帧即定），本脚本只管媒体生命周期——激活容器首图升级 eager、视频 preload/播放切换。
-// 配置来自 #theme-config JSON；未启用移动端独立来源或移动端无有效来源时早退。本脚本会被
-// SwupScriptsPlugin 每次换页重执行，而 #banner 位于容器外跨页持久，故全局守卫只绑一次
-// matchMedia 监听。
+// @ts-nocheck
 (function () {
-  // #theme-config JSON 解析（写/读 window.__themeConfig 缓存，与
-  // scripts/assets/_theme-config.ts 共享契约，避免重复 JSON.parse）
   var cfg = null;
   var cachedCfg = window.__themeConfig;
   if (cachedCfg !== undefined) {
@@ -24,8 +17,6 @@
   var bannerCfg =
     cfg && cfg.style && cfg.style.bannerStyle ? cfg.style.bannerStyle : null;
   if (!bannerCfg || bannerCfg.useMobileSrc !== true) return;
-  // 移动端是否有有效来源由 SSR 统一判定（responsive-image.ts 的 mobileActive），移动容器仅在
-  // true 时渲染；此处以容器是否存在为准，避免 JS 侧重复实现造成双实现漂移。
   var hasMobileSrc = !!document.getElementById("banner-mobile");
   if (!hasMobileSrc) return;
 
@@ -44,8 +35,6 @@
     return isMobile() ? mobile : desktop;
   }
 
-  // 激活容器首图升级 eager：SSR 为保证隐藏端不下载全部 lazy，
-  // 容器激活后立即升级，避免首图显示延迟
   function upgradeFirstImg(container) {
     if (!container) return;
     var img = container.querySelector("img");
@@ -54,9 +43,6 @@
     img.setAttribute("fetchpriority", "high");
   }
 
-  // 视频生命周期：激活端 preload=auto + 播放（autoplay 在 display:none 下会被忽略/延迟）；
-  // 隐藏端暂停并 preload=none；用户手动暂停（dataset.etherealUserPaused）时跳过自动播放。
-  // 仅在 readyState===0 时才 load()：跨断点反复切换不得重置 currentTime、不得中止在途拉流。
   function setVideoActive(video, active) {
     if (!video) return;
     if (active) {
@@ -71,8 +57,6 @@
       if (p && p.catch) {
         p.catch(function () {});
       }
-      // 播放图标与真实状态同步（初始为暂停态，直接 play 不会触发 media.js 的
-      // 图标更新；函数由 banner-media.js 挂在 video 上，保持图标类名单一来源）
       if (typeof video.__etherealSyncIcon === "function") {
         video.__etherealSyncIcon(false);
       }
@@ -95,7 +79,6 @@
       setVideoActive(document.getElementById("banner-video"), false);
       setVideoActive(document.getElementById("banner-video-mobile"), true);
     }
-    // 隐藏容器图片保持 lazy，display:none 下浏览器不下载
   }
 
   apply();

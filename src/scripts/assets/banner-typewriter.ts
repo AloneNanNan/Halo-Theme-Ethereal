@@ -1,12 +1,10 @@
-// @ts-nocheck —— legacy 手写脚本迁入源码目录（保持 ES5 原样，不做类型改造）
-// 打字机效果
+// @ts-nocheck
 import { splitGraphemes } from "../../utils/text-graphemes";
 
 (function () {
   var TypewriterEffect = function (el, lines) {
     this.el = el;
     this.lines = lines;
-    // 按字素簇预切分：emoji / 组合字符不会被按 UTF-16 码元劈成半个代理项
     this.segments = lines.map(function (line) {
       return splitGraphemes(line);
     });
@@ -72,7 +70,6 @@ import { splitGraphemes } from "../../utils/text-graphemes";
     }
   };
 
-  // 光标闪烁（抽出供初始化与后台恢复共用）
   function createCursorBlink(cursor) {
     cursor.style.opacity = "1";
     var vis = true;
@@ -124,14 +121,9 @@ import { splitGraphemes } from "../../utils/text-graphemes";
     setTimeout(initTypewriter, 220);
   }
 
-  // document 级监听器只绑一次：脚本每次换页被克隆重执行（banner 元素跨页持久，打字机/
-  // 光标状态存于元素的 __twInstance / __blinkInterval）；不守卫会逐次累积，
-  // 换页后的重初始化由下方 runInitTW() 承担。
   if (!window.__bannerTwBound) {
     window.__bannerTwBound = true;
 
-    // 后台标签页暂停（打字链 + 光标闪烁；状态保留在实例字段，回前台继续。
-    // 对照 wave.js visibilitychange 守卫，动画本体不变）
     document.addEventListener("visibilitychange", function () {
       var subtitle = document.getElementById("banner-subtitle");
       var cursor = document.getElementById("banner-cursor");

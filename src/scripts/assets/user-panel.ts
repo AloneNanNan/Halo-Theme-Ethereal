@@ -8,12 +8,9 @@ import { splitGraphemes } from "../../utils/text-graphemes";
 
 const USER_INFO_URL = "/apis/uc.api.halo.run/v1alpha1/users/-";
 const NOTIFICATION_BASE = "/apis/api.notification.halo.run/v1alpha1/userspaces";
-/** 资料缓存：跨整页加载复用，避免刷新后头像闪回占位图标 */
 const PROFILE_CACHE_KEY = "ethereal_user_profile";
 const PROFILE_CACHE_TTL = 10 * 60 * 1000;
-/** 未读角标缓存（布尔）：整页刷新后先按上次结果画红点，再等接口纠正 */
 const UNREAD_CACHE_KEY = "ethereal_user_unread";
-/** 面板内最多拉取的消息条数；列表区域固定展示约 3 条，其余内部滚动 */
 const MESSAGE_PREVIEW_SIZE = 10;
 
 interface UserProfile {
@@ -22,7 +19,6 @@ interface UserProfile {
   avatar?: string;
 }
 
-/** GET /users/- 的返回：用户信息嵌在 user 下，不是平铺对象 */
 interface UserInfoResponse {
   user?: {
     metadata?: { name?: string };
@@ -66,7 +62,6 @@ if (panelEl && triggerEl && !window.__userPanelBound) {
   const handleEls =
     document.querySelectorAll<HTMLElement>("[data-user-handle]");
   const greetEls = document.querySelectorAll<HTMLElement>("[data-user-greet]");
-  /** 「欢迎回来，昵称」下方的时段问候行 */
   const greetingSubEl = panel.querySelector<HTMLElement>(
     "[data-user-greet-sub]",
   );
@@ -87,7 +82,6 @@ if (panelEl && triggerEl && !window.__userPanelBound) {
   const statusPillHostEl = panel.querySelector<HTMLElement>(
     "[data-status-pill-host]",
   );
-  /** 消息条目与「查看全部消息」同指向通知中心：列表行直接复用该链接 */
   const notificationsHref =
     panel
       .querySelector<HTMLElement>("[data-view-all-unread]")
@@ -96,15 +90,12 @@ if (panelEl && triggerEl && !window.__userPanelBound) {
   let open = false;
   let loading = false;
   let profile: UserProfile | null = null;
-  /** 进行中的资料请求：首屏预热与面板打开可能同时触发，合并成一次 */
   let profileRequest: Promise<UserProfile> | null = null;
 
-  // ── 开合 ──────────────────────────────────────────────
   function setOpen(next: boolean) {
     open = next;
     panel.classList.toggle("float-panel-closed", !next);
     trigger.setAttribute("aria-expanded", String(next));
-    // 移动端抽屉会盖住右下角悬浮按钮，样式侧据此收起它们（<640px 生效）
     document.body.classList.toggle("user-panel-open", next);
     if (next && isMember) {
       void refresh();
@@ -129,7 +120,6 @@ if (panelEl && triggerEl && !window.__userPanelBound) {
     trigger.focus();
   });
 
-  // 导航栏在 Swup 容器外，换页不重跑脚本：换页时主动收起，避免面板悬在新页面上
   const closeOnVisit = () => setOpen(false);
   const bindSwup = () => {
     if (!window.swup?.hooks || window.__userPanelSwupBound) return;
@@ -139,19 +129,15 @@ if (panelEl && triggerEl && !window.__userPanelBound) {
   if (window.swup?.hooks) bindSwup();
   else document.addEventListener("swup:enable", bindSwup);
 
-  // 退出后丢弃会话缓存：同一标签页换账号登录时不能带出上一位的头像 / 红点
   panel
     .querySelector<HTMLFormElement>(".user-panel-logout-form")
     ?.addEventListener("submit", () => {
       try {
         sessionStorage.removeItem(PROFILE_CACHE_KEY);
         sessionStorage.removeItem(UNREAD_CACHE_KEY);
-      } catch {
-        // 隐私模式禁用存储时忽略
-      }
+      } catch {}
     });
 
-  // ── 资料 ──────────────────────────────────────────────
   function readProfileCache(): UserProfile | null {
     try {
       const raw = sessionStorage.getItem(PROFILE_CACHE_KEY);
@@ -172,9 +158,7 @@ if (panelEl && triggerEl && !window.__userPanelBound) {
         PROFILE_CACHE_KEY,
         JSON.stringify({ t: Date.now(), user }),
       );
-    } catch {
-      // 隐私模式禁用存储时忽略：只影响下次整页加载的首屏头像
-    }
+    } catch {}
   }
 
   function readUnreadCache(): boolean | null {
@@ -189,12 +173,9 @@ if (panelEl && triggerEl && !window.__userPanelBound) {
   function writeUnreadCache(hasUnread: boolean) {
     try {
       sessionStorage.setItem(UNREAD_CACHE_KEY, hasUnread ? "1" : "0");
-    } catch {
-      // 隐私模式禁用存储时忽略：只影响下次整页加载的首帧角标
-    }
+    } catch {}
   }
 
-  /** 时段问候：文案由服务端下发的 data-greet-* 提供，脚本按访客本地小时挑一条 */
   function applyGreetingSub() {
     if (!greetingSubEl) return;
     const hour = new Date().getHours();
@@ -212,7 +193,6 @@ if (panelEl && triggerEl && !window.__userPanelBound) {
     if (text) greetingSubEl.textContent = text;
   }
 
-  /** 头像首字：按字素取（emoji / 组合字不被截成半个） */
   function initialOf(name: string): string {
     return splitGraphemes(name.trim())[0] || "?";
   }
@@ -225,15 +205,12 @@ if (panelEl && triggerEl && !window.__userPanelBound) {
     handleEls.forEach((el) => (el.textContent = "@" + user.name));
     greetEls.forEach((el) => (el.textContent = displayName));
 
-    // 无头像（或加载失败）时用昵称首字兜底，见 user-panel.css 的 .is-initial；
-    // className 整体重写会连带清掉 hidden，故显隐一律在下面统一收口
     fallbackIcons.forEach((el) => {
       el.className = "user-panel-avatar-fallback is-initial";
       el.textContent = initialOf(displayName);
     });
 
     if (!user.avatar) {
-      // 缓存里有过头像、当前资料已清空：不收起图片会与文字头像叠在一起
       avatarImages.forEach((img) => img.classList.add("hidden"));
       return;
     }
@@ -244,7 +221,6 @@ if (panelEl && triggerEl && !window.__userPanelBound) {
       if (!img.dataset.fallbackBound) {
         img.dataset.fallbackBound = "true";
         img.addEventListener("error", () => {
-          // 记下失败地址：同址重设 src 不保证再触发 error，不记会让两者同时可见
           img.dataset.avatarFailed = img.getAttribute("src") || "";
           img.classList.add("hidden");
           fallbackIcons.forEach((icon) => icon.classList.remove("hidden"));
@@ -275,7 +251,6 @@ if (panelEl && triggerEl && !window.__userPanelBound) {
     return user;
   }
 
-  /** 首屏预热与面板打开共用同一次资料请求：并发时不重复拉取，命中缓存直接返回 */
   function ensureProfile(): Promise<UserProfile> {
     if (profile) return Promise.resolve(profile);
     if (!profileRequest) {
@@ -294,7 +269,6 @@ if (panelEl && triggerEl && !window.__userPanelBound) {
   const cachedProfile = readProfileCache();
   if (cachedProfile) applyProfile(cachedProfile);
 
-  // ── 消息 ──────────────────────────────────────────────
   async function refresh() {
     if (loading) return;
     loading = true;
@@ -321,7 +295,6 @@ if (panelEl && triggerEl && !window.__userPanelBound) {
       if (kind === "auth") showTip("auth");
       else if (kind === "permission") showTip("permission");
       else showTip("error");
-      // 出错时不留「暂无消息」占位，避免与错误提示同时出现
       emptyEl?.classList.add("hidden");
     } finally {
       loading = false;
@@ -344,7 +317,6 @@ if (panelEl && triggerEl && !window.__userPanelBound) {
     }
   }
 
-  /** 取全部未读通知的 name：批量已读接口只接受 names 列表（页面上限与 UC 一致取 1000） */
   async function fetchUnreadNames(username: string): Promise<string[]> {
     const data = (await fetchJson(
       notificationUrl(
@@ -415,7 +387,6 @@ if (panelEl && triggerEl && !window.__userPanelBound) {
     const hasUnread = count > 0;
     if (countEl) countEl.textContent = String(count);
     if (markAllEl) markAllEl.disabled = !hasUnread;
-    // 导航栏只画一枚红点：具体条数留在面板里，公开页面上不露个人未读数量
     badgeEl?.classList.toggle("hidden", !hasUnread);
     writeUnreadCache(hasUnread);
   }
@@ -463,23 +434,16 @@ if (panelEl && triggerEl && !window.__userPanelBound) {
     }
   });
 
-  // ── 首屏预热 ──────────────────────────────────────────
-  /** 整页加载先拉一次资料与未读数（头像 / 红点不等面板打开）；失败静默，打开面板时会重试 */
   async function bootstrap() {
     if (!isMember) return;
-    // 缓存先落一帧：接口未回或失败时，红点也不会凭空消失
     if (readUnreadCache()) badgeEl?.classList.remove("hidden");
     try {
       const user = await ensureProfile();
       const unread = await countUnread(user.name);
       if (typeof unread === "number") setUnread(unread);
-    } catch {
-      // 会话失效 / 网络异常：保留缓存态，交给面板打开时的提示
-    }
+    } catch {}
   }
 
-  // ── 状态 ──────────────────────────────────────────────
-  // 只渲染一枚状态胶囊：点击复用 profile-status 的切换模态框（同一份写回逻辑）
   let statusApi: Window["__etherealStatusApi"];
   let statusPillEl: HTMLElement | null = null;
   let statusPillIconEl: HTMLElement | null = null;
@@ -488,7 +452,6 @@ if (panelEl && triggerEl && !window.__userPanelBound) {
   function initStatus() {
     const api = window.__etherealStatusApi;
     if (!statusBlockEl) return;
-    // 能力缺失时整块隐藏，不留死胶囊
     if (!api) {
       statusBlockEl.classList.add("hidden");
       return;
@@ -500,7 +463,6 @@ if (panelEl && triggerEl && !window.__userPanelBound) {
       pill.type = "button";
       pill.className = "user-panel-status-pill";
       pill.addEventListener("click", () => {
-        // 先收起面板：模态框是全屏层，面板留在下方只会被遮罩盖住
         setOpen(false);
         api.open?.();
       });
@@ -515,7 +477,6 @@ if (panelEl && triggerEl && !window.__userPanelBound) {
     }
 
     const settings = statusSettings();
-    // 每次打开都重读配置：状态可能在其它标签页 / 后台被改过
     const current =
       typeof settings.status === "string" ? (settings.status as string) : "";
     renderStatusPill(current);
@@ -541,13 +502,11 @@ if (panelEl && triggerEl && !window.__userPanelBound) {
     }
   }
 
-  // 模态框切换成功后广播：胶囊与侧栏徽章同源更新
   document.addEventListener("ethereal:status-changed", (event) => {
     const key = (event as CustomEvent<{ key?: string }>).detail?.key;
     if (key) renderStatusPill(key);
   });
 
-  // ── 工具 ──────────────────────────────────────────────
   function notificationUrl(username: string, suffix: string): string {
     return (
       NOTIFICATION_BASE +
@@ -582,7 +541,6 @@ if (panelEl && triggerEl && !window.__userPanelBound) {
     if (resp.status === 403) throwKind("permission");
     if (!resp.ok) throwKind("http");
     const contentType = resp.headers.get("content-type") || "";
-    // 会话失效时 Halo 会把 API 请求重定向到登录页：fetch 跟随 302 后拿到 200 的 HTML
     if (!contentType.includes("application/json")) throwKind("auth");
     return resp.json();
   }

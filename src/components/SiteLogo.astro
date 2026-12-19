@@ -12,11 +12,8 @@
 // useLogoHeight：仅导航栏应用（按钮高 3.25rem，即高度上限来源），抽屉头部 h-10 沿用 h-7 以免撑破。
 const { iconClass = "text-[1.75rem] mb-1", useLogoHeight = false } =
   Astro.props;
-// 尺寸类只写一处、两张图共用，改高度/圆角不会漂移；宽度封顶（35vw / sm 起 13rem）防大高度 +
-// 超宽横版图挤破导航栏——shrink-0 与 object-contain 都不限制盒子尺寸。
 const logoBaseClass =
   "navbar-logo h-7 w-auto max-w-[35vw] shrink-0 rounded object-contain sm:max-w-[13rem]";
-// clamp 收敛越界旧值（validation 只拦后续保存），边界与 settings.yaml 的 min/max/validation 同步。
 const heightStyle = useLogoHeight
   ? "${theme.config?.layout?.mobileMenu?.logoHeight != null ? 'height:clamp(20px,' + theme.config?.layout?.mobileMenu?.logoHeight + 'px,52px)' : null}"
   : undefined;

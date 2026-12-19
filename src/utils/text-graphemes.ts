@@ -1,5 +1,3 @@
-// 文本按字素簇切分：打字机逐字显示与摘要截断共用，避免按 UTF-16 码元切开 emoji / 组合字符
-// 产生孤立代理项（渲染为 �）。优先 Intl.Segmenter，不支持时退化为按码点切分。
 type GraphemeSegmenter = {
   segment(input: string): Iterable<{ segment: string }>;
 };

@@ -1,23 +1,14 @@
-// 共享：樱花特效参数与类型。主脚本 sakura.ts 消费并经 Worker init 消息传给
-// sakura-worker.ts（Worker 仅 import type）。参数为内置默认；调整时注意两条生效路径：
-// 主线程回退版直接读本模块，Worker 版读消息里的 config。
 export interface SakuraConfig {
-  /** 樱花数量 */
   sakuraNum: number;
-  /** 樱花越界限制次数，-1 为无限循环 */
   limitTimes: number;
-  /** 樱花尺寸倍数区间 */
   size: { min: number; max: number };
-  /** 不透明度区间 */
   opacity: { min: number; max: number };
-  /** 移动速度 */
   speed: {
     horizontal: { min: number; max: number };
     vertical: { min: number; max: number };
     rotation: number;
     fadeSpeed: number;
   };
-  /** 层级，确保樱花浮于内容之上 */
   zIndex: number;
 }
 

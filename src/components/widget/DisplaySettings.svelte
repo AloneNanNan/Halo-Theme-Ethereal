@@ -51,7 +51,6 @@
   } from "../../utils/setting-utils";
   import { t } from "../../utils/i18n";
 
-  /* ── 主题色（原有） ── */
   let hue = $state(getHue());
   const defaultHue = getDefaultHue();
   const hueFixed = isHueFixed();
@@ -64,13 +63,11 @@
     setHue(hue);
   });
 
-  /* ── 访客样式切换：标签页开关（一个后台开关 = 一个标签页） ── */
   const switches = getVisitorSwitches();
   const showAppearance = switches.appearance;
   const showWallpaper = switches.wallpaper;
   const showEffects = switches.effects;
 
-  /* ── 壁纸模式 / 壁纸设置（首页壁纸标题 + 波浪）状态 ── */
   let wallpaperMode = $state<BannerDisplayMode>(getStoredBannerDisplay());
   let fullscreenLayout = $state<FullscreenLayoutMode>(
     getStoredFullscreenLayout(),
@@ -89,9 +86,6 @@
     wave !== defaultWave || bannerTitle !== defaultBannerTitle,
   );
 
-  // 壁纸标签页内的分区显隐：仅随访客当前模式变化（标签页可见性由上方开关管）。
-  // 全屏布局（经典/沉浸）仅全屏模式；壁纸设置（首页标题 + 波浪）仅横幅/全屏且后台有
-  // 可用项；透明参数区仅全屏透明（含全屏沉浸 hero，此时模糊/卡片透明度仍可调）
   const showFullscreenLayout = $derived(wallpaperMode === "fullscreen");
   const showWallpaperSettings = $derived(
     (defaultWave || defaultBannerTitle) &&
@@ -102,9 +96,7 @@
       (wallpaperMode === "fullscreen" && fullscreenLayout === "hero"),
   );
 
-  /* ── 面板 Tab（外观 / 壁纸 / 特效） ── */
   type PanelTab = "appearance" | "wallpaper" | "effects";
-  // 可见 Tab 按固定顺序收集：≥2 个时显示 Tab 栏，=1 个时直接渲染该标签页内容
   const visibleTabs = $derived.by<PanelTab[]>(() => {
     const tabs: PanelTab[] = [];
     if (showAppearance) tabs.push("appearance");
@@ -113,13 +105,11 @@
     return tabs;
   });
   const showTabBar = $derived(visibleTabs.length >= 2);
-  // Tab 按钮文案（i18n key 保持字面量，供 Layout.astro 注入的 i18nResources 精确匹配）
   const tabMeta: Record<PanelTab, { i18nKey: string; fallback: string }> = {
     appearance: { i18nKey: "display.tabAppearance", fallback: "外观" },
     wallpaper: { i18nKey: "display.tabWallpaper", fallback: "壁纸" },
     effects: { i18nKey: "display.tabEffects", fallback: "特效" },
   };
-  // 初始即定位到第一个可见 Tab（避免首帧渲染不可见分区）；运行期不可见时自动纠偏
   let activeTab = $state<PanelTab>(
     visibleTabs.length > 0 ? visibleTabs[0] : "appearance",
   );
@@ -129,7 +119,6 @@
     }
   });
 
-  /* ── 文章布局：当前生效值 = localStorage 覆盖 ?? 容器实际类（启动脚本已应用覆盖） ── */
   function serverLayout(): PostListLayoutMode {
     const container = document.getElementById("post-list-container");
     const server = container?.dataset.serverLayout;
@@ -152,13 +141,10 @@
   let navbarBlur = $state(getStoredNavbarBlur());
   let postListMasonry = $state(getStoredPostListMasonry());
   let sakura = $state(getStoredSakuraEnabled());
-  // 面板里透明度类参数以百分比展示（存储为 0–1）
   const storedWallpaper = getStoredWallpaperParams();
   let wallpaperOpacity = $state(Math.round(storedWallpaper.opacity * 100));
   let wallpaperBlur = $state(Math.round(storedWallpaper.blur));
   let wallpaperCardAlpha = $state(Math.round(storedWallpaper.cardAlpha * 100));
-  // 各分区是否偏离默认（用于标题旁「恢复默认」按钮显隐）。
-  // 判定与主题色一致：对比当前值与默认值，手动切回默认即自动隐藏。
   const defaultLayout = serverLayout();
   const defaultCardBorder = getDefaultCardBorder();
   const defaultCardFollowTheme = getDefaultCardFollowTheme();
@@ -213,7 +199,6 @@
     },
   ];
 
-  /* 全屏布局（经典 / 沉浸 Hero）：仅全屏模式下显示 */
   const fullscreenLayouts: {
     value: FullscreenLayoutMode;
     icon: string;
@@ -342,7 +327,6 @@
 
 <div id="display-setting" class="float-panel float-panel-closed absolute w-80 right-4 px-4 pb-4 pt-0">
   {#if showTabBar}
-    <!-- Tab 按钮由 visibleTabs 驱动生成：与可见性判断同源，避免按钮列表与开关失步 -->
     <div class="panel-tabs" role="tablist">
       {#each visibleTabs as tab}
         <button type="button" class="panel-tab" class:panel-tab-on={activeTab === tab}
@@ -355,7 +339,6 @@
 
   <div class="panel-sections" class:pt-3={!showTabBar}>
     {#if activeTab === "appearance"}
-      <!-- 主题色 -->
       {#if !hueFixed}
         <div class="flex flex-row gap-2 mb-3 items-center justify-between">
           <div class="section-title">
@@ -375,14 +358,11 @@
           </div>
         </div>
         <div class="w-full h-6 rounded select-none overflow-hidden">
-          <!-- aria-label 原为写死的 "11"（当前值），屏幕阅读器会误读；改为固定语义标签
-               "主题色"，当前值由 range 的 aria-valuenow 自动暴露 -->
           <input aria-label={t("theme.color", "主题色相")} type="range" min="0" max="360" bind:value={hue}
                  class="display-setting-slider" id="colorSlider" step="5" style="width: 100%">
         </div>
       {/if}
 
-      <!-- 文章布局 -->
       {#if showAppearance}
         <div class="section-title mb-3">
           {t("display.layout", "文章布局")}
@@ -407,7 +387,6 @@
         </div>
       {/if}
 
-      <!-- 卡片样式 -->
       {#if showAppearance}
         <div class="section-title mb-3">
           {t("display.cardStyle", "卡片样式")}
@@ -444,7 +423,6 @@
     {/if}
 
     {#if activeTab === "wallpaper"}
-      <!-- 壁纸模式（纯色背景/横幅/全屏/全屏透明） -->
       {#if showWallpaper}
         <div class="section-title mb-3">
           {t("display.wallpaperMode", "壁纸模式")}
@@ -466,7 +444,6 @@
         </div>
       {/if}
 
-      <!-- 全屏布局（经典 / 沉浸 Hero）：仅全屏模式显示 -->
       {#if showFullscreenLayout}
         <div class="section-title mb-3 mt-4">
           {t("display.fullscreenLayout", "全屏布局")}
@@ -488,7 +465,6 @@
         </div>
       {/if}
 
-      <!-- 壁纸设置（横幅/全屏：首页壁纸标题 + 波浪开关） -->
       {#if showWallpaperSettings}
         <div class="section-title mb-3">
           {t("display.wallpaperSettings", "壁纸设置")}
@@ -506,8 +482,6 @@
             <span class="toggle" class:toggle-on={bannerTitle}><span class="toggle-knob"></span></span>
           </button>
         {/if}
-        <!-- 波浪开关：沉浸模式（hero）没有波浪（#wave-container 被 opacity:0 隐去），
-             选择该布局时隐藏开关；经典模式与横幅模式保留 -->
         {#if defaultWave && !(wallpaperMode === "fullscreen" && fullscreenLayout === "hero")}
           <button type="button" class="toggle-row" class:toggle-on={wave} role="switch" aria-checked={wave} on:click={toggleWave}>
             <span class="icon-[material-symbols--water-lux-rounded] toggle-icon"></span>
@@ -517,7 +491,6 @@
         {/if}
       {/if}
 
-      <!-- 透明设置（全屏透明模式） -->
       {#if showTransparent}
         <div class="section-title mb-3">
           {t("display.wallpaper", "壁纸设置")}
@@ -528,7 +501,6 @@
             </div>
           </button>
         </div>
-        <!-- 壁纸透明度只对全屏透明模式有意义（hero 下壁纸恒不透明，模糊由下一项承担） -->
         {#if wallpaperMode === "transparent"}
           <div class="slider-row">
             <div class="slider-label">
@@ -559,7 +531,6 @@
     {/if}
 
     {#if activeTab === "effects"}
-      <!-- 特效设置（目前仅樱花；后续特效在其后追加 toggle-row 即可） -->
       {#if showEffects}
         <div class="section-title mb-3">
           {t("display.effectsSettings", "特效设置")}
@@ -582,7 +553,6 @@
 
 
 <style>
-  /* 分区标题：沿用主题色区的装饰条样式 */
   #display-setting .section-title {
     display: flex;
     gap: 0.5rem;
@@ -595,7 +565,6 @@
     margin-top: 0.75rem;
     align-items: center;
   }
-  /* 每个 Tab 的第一个分区标题不带上边距，保证与顶部装饰线距离一致 */
   #display-setting .panel-sections > :first-child,
   #display-setting .panel-sections > :first-child .section-title {
     margin-top: 0;
@@ -615,13 +584,11 @@
     translate: 0 -50%;
   }
 
-  /* 面板内滚动：覆盖 .float-panel 的 overflow-hidden，避免内容超出视口被裁切 */
   #display-setting {
     max-height: 80vh;
     overflow-y: auto;
   }
 
-  /* Tab 栏（外观/壁纸/特效）：参考状态模态框的居中标题 + 主题色短横线样式 */
   #display-setting .panel-tabs {
     display: flex;
     justify-content: center;
@@ -638,8 +605,6 @@
     padding: 0.25rem 0.5rem;
     font-size: 1.0625rem;
     font-weight: 700;
-    /* 未选中用主题次级文字色（黑/白 + 透明度，参考页面的 text-black/50），
-       比固定浅灰在磨砂面板（透出黑灰壁纸）上对比度更好 */
     color: rgb(0 0 0 / 0.55);
     transition: color 0.15s ease-in-out;
   }
@@ -670,7 +635,6 @@
     width: 1.25rem;
   }
 
-  /* 列表/网格分段控件 */
   #display-setting .seg-control {
     display: flex;
     gap: 0.5rem;
@@ -698,7 +662,6 @@
     color: white;
   }
 
-  /* 壁纸模式 2×2 网格：图标 + 文字，当前模式主题色高亮 */
   #display-setting .mode-grid {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
@@ -725,7 +688,6 @@
     background: var(--primary);
     color: white;
   }
-  /* 主题常用点击内凹动效（同 active:scale-95），作用于整行按钮背景 */
   #display-setting .seg-item:active,
   #display-setting .mode-item:active,
   #display-setting .toggle-row:active {
@@ -736,7 +698,6 @@
     flex-shrink: 0;
   }
 
-  /* 开关行（卡片式整行：开启时主题色背景 tint + 图标 + 开关） */
   #display-setting .toggle-row {
     display: flex;
     width: 100%;
@@ -772,7 +733,6 @@
     width: 2.25rem;
     height: 1.25rem;
     border-radius: 9999px;
-    /* 未开启轨道用比行背景更深的按钮色，避免与行底色重合 */
     background: var(--btn-regular-bg-active);
     position: relative;
     flex-shrink: 0;
@@ -796,7 +756,6 @@
     background: white;
   }
 
-  /* 壁纸参数滑块行 */
   #display-setting .slider-row {
     margin-bottom: 0.5rem;
   }
@@ -825,8 +784,6 @@
     padding: 0 0.375rem;
   }
 
-  /* 透明设置滑块：样式同主题色相滑块（1.5rem 高轨道 + 小圆角直角 + 白色矩形滑块），
-  轨道用比开关行开启态背景再深一档的按钮色（btn-regular-bg-active） */
   #display-setting input[type="range"].wallpaper-slider {
     -webkit-appearance: none;
     appearance: none;

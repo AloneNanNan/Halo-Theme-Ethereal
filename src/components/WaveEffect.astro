@@ -1,16 +1,11 @@
 ---
 ---
 
-<!-- 三选开关渲染门：旧布尔 false 与三选 'disabled' 均不渲染（'enabled'/'desktop_only'/旧 true 渲染容器与脚本）；
-     'desktop_only' 的移动端跳过由 wave.js 运行时守卫处理（Thymeleaf 无法判断 UA）；
-     容器无条件渲染（不再依赖 bannerHasMedia），壁纸模式的显隐由 components.css 的
-     html[data-banner-display] 与 body.wave-disabled 门控，访客运行期切换模式无需重建 DOM -->
 <div
   th:if="${theme.config?.style?.styleSwitches?.banner_wave != false && theme.config?.style?.styleSwitches?.banner_wave != 'disabled'}"
   id="wave-container"
   class="pointer-events-none absolute z-20 block left-0 right-0 h-32 sm:h-28 md:h-32 lg:h-36 overflow-hidden"
 >
-  <!-- 第1层：纯色背景波浪 -->
   <svg
     id="wave-svg-1"
     viewBox="0 0 1440 200"
@@ -22,7 +17,6 @@
       fill="var(--page-bg)"
     ></path>
   </svg>
-  <!-- 第2层：半透明波浪 -->
   <svg
     id="wave-svg-2"
     viewBox="0 0 1440 200"
@@ -49,7 +43,6 @@
       fill="url(#wg2)"
     ></path>
   </svg>
-  <!-- 第3层：半透明波浪 -->
   <svg
     id="wave-svg-3"
     viewBox="0 0 1440 200"
@@ -76,7 +69,6 @@
       fill="url(#wg3)"
     ></path>
   </svg>
-  <!-- 脚本移入 th:if 容器内——波浪关闭时（disabled/旧 false）不再下载 wave.js -->
   <script
     src={`${import.meta.env.BASE_URL.replace(/\/+$/, "")}/assets/wave.js?v=${ASSET_VERSION}`}
     defer

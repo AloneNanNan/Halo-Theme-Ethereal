@@ -13,9 +13,6 @@ html.is-animating .transition-swup-fade {
   @apply translate-y-4 opacity-0;
 }
 
-/* 侧栏换页动画抑制：换页换入的节点（目录槽位）与换入节点内部的 onload-animation
-   （WidgetSwitch 每个 case 都加）不重播。swup-visited 首次换页起永久挂 <html>，
-   首刷尚无该标记 ⇒ 两侧栏小组件正常播放入场动画（仅首刷播一次）。 */
 html.is-changing #right-sidebar,
 html.is-animating #right-sidebar,
 html.swup-visited #right-sidebar {
@@ -57,8 +54,6 @@ html.swup-visited #right-sidebar .onload-animation {
   animation-delay: 0ms;
 }
 
-/* 首页 banner 标题：紧随导航栏。
-   各区块错峰用 min() 收敛到 --dur-entry-max：疾速档（0ms）全部归零 */
 #banner-title {
   opacity: 0;
   animation: var(--dur-entry, 300ms) fade-in-up;
@@ -66,7 +61,6 @@ html.swup-visited #right-sidebar .onload-animation {
   animation-delay: min(50ms, var(--dur-entry-max, 400ms));
 }
 
-/* 首页 banner 副标题：标题之后，侧边栏之前 */
 #banner-subtitle-wrapper {
   opacity: 0;
   animation: var(--dur-entry, 300ms) fade-in-up;
@@ -74,7 +68,6 @@ html.swup-visited #right-sidebar .onload-animation {
   animation-delay: min(130ms, var(--dur-entry-max, 400ms));
 }
 
-/* 首页 banner 链接行（bannerText.links）：副标题之后 */
 #banner-links {
   opacity: 0;
   animation: var(--dur-entry, 300ms) fade-in-up;
@@ -138,9 +131,6 @@ html.swup-visited #right-sidebar .onload-animation {
   );
 }
 
-/* —— 疾速档（data-speed="snappy"）——
-   入场只做纯位移（slide-in-up）、不透明门控：内容立即可读，
-   只保留一瞬"进场"运动感。错峰延迟已由上方 min(--dur-entry-max) 归零。 */
 @keyframes slide-in-up {
   from {
     translate: 0 8px;
@@ -162,11 +152,6 @@ html[data-speed="snappy"] #banner-links {
   animation-fill-mode: forwards;
 }
 
-/* —— 首页↔其他页换页（home-switch，is-home 变化时由 app.ts 挂载）——
-   换入瞬间横幅/网格/波浪 700ms 平滑上升/下沉，两侧组件随网格一起滑动；
-   主内容淡入与位移同速（--dur-banner），完全显示时位移恰好结束，
-   消除"内容先显示、再位移"的闪烁。is-rendering 仅换入阶段存在
-   （content:replace 加入、visit:end 清除），故退场淡出仍保持 --dur-swup 不变。 */
 html.home-switch.is-rendering .transition-swup-fade {
   transition-duration: var(--dur-banner, 700ms);
 }

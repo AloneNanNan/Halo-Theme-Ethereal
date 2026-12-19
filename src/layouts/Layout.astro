@@ -36,7 +36,6 @@ const {
   isHomePage = false,
 } = Astro.props;
 
-// 构建期由 astro.config.mjs 从 theme.yaml 注入（vite.define），供版本横幅使用
 const bannerVersion = ASSET_VERSION;
 
 const i18nInlineScript = `<script th:inline="javascript">
@@ -189,9 +188,6 @@ const i18nInlineScript = `<script th:inline="javascript">
   };
 </script>`;
 
-// （暂缓）：曾尝试在输出前用 #strings.replace 将 "</" 替换为 "<\/" 堵 script 闭合，
-// 但表达式字面量中的 "</" 会使 attoparser 在模板解析阶段抛错（全站 500），
-// 且 #strings.replace 参数为 Map 也会类型不匹配。维持审计建议原状。
 const themeSettingScript = `<script type="application/json" id="theme-config" th:inline="javascript">
        /*[[\${theme.config}]]*/
     </script>`;
@@ -216,7 +212,6 @@ const themeSettingScript = `<script type="application/json" id="theme-config" th
 >
   <head>
     <meta charset="UTF-8" />
-    <!-- Guard against duplicate Custom Element registration during Swup page transitions -->
     <script>
       (function () {
         var _define = customElements.define.bind(customElements);
@@ -230,8 +225,6 @@ const themeSettingScript = `<script type="application/json" id="theme-config" th
     <!-- 必须含 initial-scale=1：缺失时 iOS Safari 会按视口宽度自动缩放页面 -->
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="author" th:content="${theme.config?.sidebar?.profile?.name}" />
-    <!-- description 显隐条件可由页面经 descriptionShowIfExpr 传入（裸表达式，缺省无条件输出；
-         首页让位用法见 index.astro） -->
     <meta
       name="description"
       th:content={description}
@@ -239,8 +232,6 @@ const themeSettingScript = `<script type="application/json" id="theme-config" th
         descriptionShowIfExpr ? "${" + descriptionShowIfExpr + "}" : undefined
       }
     />
-    <!-- 社交分享标签由「杂项设置 → SEO 设置」开关控制（默认开启）；canonical 在文章 /
-         独立页面模板内输出；og:url 不输出（模板上下文不暴露请求对象） -->
     <meta
       property="og:site_name"
       th:content="${site.title}"
@@ -256,16 +247,12 @@ const themeSettingScript = `<script type="application/json" id="theme-config" th
       content={setOGTypeArticle ? "article" : "website"}
       th:if="${theme.config?.misc?.seo?.enable_metadata != false}"
     />
-    <!-- 全站唯一 <title>：页面组件不再自行定义，避免重复输出 -->
     <title th:text={title}></title>
-    <!-- favicon 由 Halo 注入，主题不输出（避免与注入重复） -->
 
     <Fragment set:html={themeSettingScript} />
     <Fragment set:html={i18nInlineScript} />
     <script is:inline>
-      // @ts-nocheck 本脚本组多处使用 define:vars 注入常量，检查器无法感知（构建期注入）
-      // 全局 i18n 助手（单一来源）：供各页面内联脚本与 Svelte 组件共用，
-      // 避免多处重复实现（历史各脚本自带的 t() 已陆续收敛到此）。
+      // @ts-nocheck
       (function () {
         var read = function (key, fallback) {
           var res = window.i18nResources || {};
@@ -273,7 +260,6 @@ const themeSettingScript = `<script type="application/json" id="theme-config" th
           return value && value.indexOf("#{") === -1 ? value : fallback;
         };
         window.__etherealI18n = read;
-        // 语言标签归一化：zh-tw/zh-hant → zh-TW，zh* → zh-CN，其余 → en
         window.__etherealLangTag = function (lang) {
           var l = String(lang || "").toLowerCase();
           if (l.indexOf("zh-tw") !== -1 || l.indexOf("zh-hant") !== -1) {
@@ -282,12 +268,10 @@ const themeSettingScript = `<script type="application/json" id="theme-config" th
           if (l.indexOf("zh") === 0) return "zh-CN";
           return "en";
         };
-        // 写入 language cookie（前台切换 / 默认语言引导共用同一格式）
         window.__etherealSetLanguage = function (lang) {
           document.cookie =
             "language=" + lang + "; path=/; max-age=31536000; samesite=Lax";
         };
-        // 大数格式化：中文站以「万」为单位（÷10000），英文站以 k 为单位（÷1000）
         window.__etherealBigNum = function (num, unitKey, unitFallback) {
           var unit = read(unitKey, unitFallback || "k");
           var divisor = unit === "k" ? 1000 : 10000;
@@ -296,15 +280,11 @@ const themeSettingScript = `<script type="application/json" id="theme-config" th
       })();
     </script>
     <script th:inline="javascript" is:inline>
-      // Thymeleaf 运行时注入后台配色配置（Elvis 操作符同时覆盖两种可能的路径）
       var __ecs =
         /*[[${theme.config?.style?.colorScheme?.color_scheme}]]*/ "auto";
       var __eecs = /*[[${theme.config?.layout?.mobileMenu?.enable_change_color_scheme ?: theme.config?.style?.colorScheme?.enable_change_color_scheme}]]*/ true;
     </script>
     <script th:inline="javascript" is:inline>
-      // 默认语言引导：非「跟随系统」时，首次访问且 SSR 语言与默认不一致 → 写 cookie 并刷新
-      // 一次（服务端用默认语言重渲染）；访客手动切换过（ethereal_lang_chosen 标记）则以
-      // 访客为准；sessionStorage 防 cookie 被禁用时无限刷新。
       (function () {
         var defaultLang =
           /*[[${theme.config?.style?.language?.defaultLanguage}]]*/ "auto";
@@ -318,7 +298,6 @@ const themeSettingScript = `<script type="application/json" id="theme-config" th
           if (sessionStorage.getItem("__ethereal_lang_bootstrapped")) return;
           sessionStorage.setItem("__ethereal_lang_bootstrapped", "1");
         } catch (e) {
-          // 存储被禁用时拿不到防重标记，直接放弃跳转，避免无限刷新
           return;
         }
         window.__etherealSetLanguage(defaultLang);
@@ -341,7 +320,6 @@ const themeSettingScript = `<script type="application/json" id="theme-config" th
       }}
     >
       (() => {
-        // 存储被禁用时访问 localStorage 会抛错，统一走兜底读取
         var lsGet = function (key) {
           try {
             var s = window.localStorage;
@@ -353,7 +331,6 @@ const themeSettingScript = `<script type="application/json" id="theme-config" th
         const configHue = document.documentElement.dataset.hue || "250";
         const fixedHue = document.documentElement.dataset.hueFixed === "true";
 
-        // 读取并校验 Thymeleaf 注入的后台配置（null 表示路径不存在，用 DEFAULT_THEME 兜底）
         var defaultScheme = DEFAULT_THEME;
         if (
           typeof __ecs !== "undefined" &&
@@ -364,7 +341,6 @@ const themeSettingScript = `<script type="application/json" id="theme-config" th
         }
         var enableChange =
           typeof __eecs !== "undefined" && __eecs !== null ? __eecs : true;
-        // 允许切换时：仅当用户手动选择过才读 localStorage，否则始终用后台默认
         var storedTheme;
         if (enableChange && lsGet("__user_chose_theme")) {
           storedTheme = lsGet("theme") || defaultScheme;
@@ -385,7 +361,6 @@ const themeSettingScript = `<script type="application/json" id="theme-config" th
           document.documentElement.classList.remove("dark");
         }
 
-        // 插件配色契约：与 setting-utils.applyThemeToDocument、pages/layout.astro 启动脚本同步（契约见 AGENTS.md 6.5）
         const contractMode =
           storedTheme === LIGHT_MODE || storedTheme === DARK_MODE
             ? storedTheme
@@ -434,7 +409,6 @@ const themeSettingScript = `<script type="application/json" id="theme-config" th
           replaceState: window.history.replaceState,
         };
 
-        // 版本横幅：仅首次加载输出一次（Swup 切换页面会重复执行本脚本）
         if (!window.__etherealBannerLogged) {
           window.__etherealBannerLogged = true;
           console.log(
@@ -445,7 +419,6 @@ const themeSettingScript = `<script type="application/json" id="theme-config" th
         }
       })();
     </script>
-    <!-- 外部字体：CSS-link 模式用静态 <link> + 非阻塞加载；字体文件模式维持 JS 注入 -->
     <script
       th:if="${theme.config?.style?.externalFont?.enable and not #strings.isEmpty(theme.config?.style?.externalFont?.fontFile)}"
       th:inline="javascript"
@@ -455,7 +428,6 @@ const themeSettingScript = `<script type="application/json" id="theme-config" th
         var url = /*[[${theme.config.style.externalFont.fontFile}]]*/ "";
         var family = /*[[${theme.config.style.externalFont.family}]]*/ "";
         if (!url) return;
-        // CSS 链接模式：.css 结尾或包含 fonts.googleapis.com
         if (
           /\.css(\?|$)/.test(url) ||
           url.indexOf("fonts.googleapis.com") !== -1
@@ -468,7 +440,6 @@ const themeSettingScript = `<script type="application/json" id="theme-config" th
             this.media = "all";
           };
           document.head.appendChild(link);
-          // noscript fallback
           var noscript = document.createElement("noscript");
           var fallbackLink = document.createElement("link");
           fallbackLink.rel = "stylesheet";
@@ -481,7 +452,6 @@ const themeSettingScript = `<script type="application/json" id="theme-config" th
             document.head.appendChild(fs);
           }
         } else if (family) {
-          // 字体文件模式：直接注入 @font-face
           var ext = (url.split(".").pop().split("?")[0] || "").toLowerCase();
           var fmtMap = {
             woff2: "woff2",
@@ -505,7 +475,6 @@ const themeSettingScript = `<script type="application/json" id="theme-config" th
         }
       })();
     </script>
-    <!-- 仅当启用外部字体时才预连接常用字体 CDN -->
     <link
       rel="preconnect"
       href="https://cdn.bootcdn.net"
@@ -524,8 +493,6 @@ const themeSettingScript = `<script type="application/json" id="theme-config" th
     />
     <slot name="head" />
   </head>
-  <!-- is-home 服务端初值仅作首帧兜底（避免 JS 运行前无 FOUC 感知）；运行期以
-       客户端 isHomePath（utils/banner-sync.ts）为权威，换页时由 syncHomeClass 纠正 -->
   <body
     class:list={["relative min-h-screen transition", { "is-home": isHomePage }]}
     th:classappend="${(bannerHasMedia ? ' enable-banner' : '') + (theme.config?.style?.styleSwitches?.navbar_blur ? ' navbar-blur-enabled' : '') + (theme.config?.style?.styleSwitches?.card_hover_lift != false ? ' card-hover-lift-enabled' : '') + (theme.config?.style?.styleSwitches?.card_border ? ' card-border-enabled' : '') + (theme.config?.style?.styleSwitches?.card_follow_theme ? ' card-follow-theme-enabled' : '') + (theme.config?.layout?.pageLayout?.layoutMode == 'two-column' and theme.config?.layout?.pageLayout?.rightSidebarMode ? ' layout-two-column-right' : '')}"
@@ -533,13 +500,8 @@ const themeSettingScript = `<script type="application/json" id="theme-config" th
     data-overlayscrollbars-initialize
   >
     <ConfigCarrier />
-    <!-- 访客样式覆盖启动脚本：紧跟 ConfigCarrier（body 首元素），在可见内容
-         解析前应用 body class 与壁纸变量，无 FOUC。body 不被 Swup 替换，
-         仅需首载执行一次；文章布局覆盖见 visitor-post-layout.js。
-         开关关闭时忽略并清理对应 localStorage（与 __eecs 语义一致）。 -->
     <script is:inline>
       (function () {
-        // 存储被禁用时访问 localStorage 会抛错，统一走兜底读写
         var lsGet = function (key) {
           try {
             var s = window.localStorage;
@@ -561,14 +523,11 @@ const themeSettingScript = `<script type="application/json" id="theme-config" th
           return value !== "false";
         };
         var enable = on(d.visitorEnable);
-        // 标签页级开关（对应后台「访客样式切换」：外观 / 壁纸 / 特效；总开关关闭时全视为关）
         var appearanceOn = enable && on(d.visitorAppearance);
         var wallpaperOn = enable && on(d.visitorWallpaper);
         var effectsOn = enable && on(d.visitorEffects);
         var body = document.body;
 
-        // 卡片样式：边框和阴影 / 跟随主题色 / 高级材质
-        // （卡片悬浮效果已不对访客开放：恒用后台默认，仅清理历史残留键）
         lsRemove("cardHoverLift");
         if (appearanceOn) {
           var cardBorder = lsGet("cardBorder");
@@ -592,7 +551,6 @@ const themeSettingScript = `<script type="application/json" id="theme-config" th
           lsRemove("navbarBlur");
         }
 
-        // 透明设置（全屏透明模式）：覆盖 body 内联变量
         if (wallpaperOn) {
           var num = function (key) {
             var n = parseFloat(lsGet(key) || "");
@@ -633,8 +591,6 @@ const themeSettingScript = `<script type="application/json" id="theme-config" th
             mode = d.bannerDisplayDefault || "banner";
           }
           var extendVh = mode === "fullscreen" ? 65 : 30;
-          // 基准同 head 脚本 / constants.ts 的 cssVhViewportHeight：内联探针
-          // （与 CSS vh 一致；用 innerHeight 会在动态地址栏浏览器上错位露缝）
           var __vhProbe = document.createElement("div");
           __vhProbe.style.cssText =
             "position:fixed;top:0;left:0;width:0;height:100vh;visibility:hidden;pointer-events:none";
@@ -656,9 +612,6 @@ const themeSettingScript = `<script type="application/json" id="theme-config" th
           lsRemove("bannerDisplay");
         }
 
-        // 全屏布局访客覆盖（classic/hero）：写 html[data-fullscreen-layout]，
-        // 仅全屏模式下有视觉效果（CSS 全部带 fullscreen 前缀门控），非全屏模式
-        // 保留属性值；访客开关关闭时清 localStorage、交回后台默认（SSR 已写入）
         if (wallpaperOn) {
           var fsLayouts = ["classic", "hero"];
           var fsLayout = lsGet("fullscreenLayout");
@@ -673,8 +626,6 @@ const themeSettingScript = `<script type="application/json" id="theme-config" th
           lsRemove("fullscreenLayout");
         }
 
-        // 壁纸设置访客覆盖（波浪 + 首页壁纸标题）：关闭时给 body 加对应
-        // 隐藏类（CSS 门控）；开启/缺省时由后台默认决定
         if (wallpaperOn) {
           var waveDefault = d.waveDefault !== "false";
           var waveStored = lsGet("bannerWave");
@@ -693,8 +644,6 @@ const themeSettingScript = `<script type="application/json" id="theme-config" th
           lsRemove("bannerTitle");
         }
 
-        // 特效（樱花）：可切换时由 sakura.js 自行读取 localStorage 决定启停；
-        // 关闭时清理，交回全局默认（与 setting-utils 的忽略语义一致）
         if (!effectsOn) {
           lsRemove("sakuraEnabled");
         }
@@ -702,11 +651,9 @@ const themeSettingScript = `<script type="application/json" id="theme-config" th
     </script>
     <slot />
     <WaveEffect />
-    <!-- 欢迎弹窗：置于 Swup 容器之外，换页不被替换销毁，弹窗逻辑仅首载执行一次 -->
     <WelcomePopup />
     <div id="page-height-extend" class="hidden h-[300vh]"></div>
     <style is:global>
-      /* 移动/平板端（<1024px / lg）强制导航栏始终可见且固定 */
       @media (max-width: 1023px) {
         #navbar-wrapper {
           position: fixed !important;
@@ -720,18 +667,11 @@ const themeSettingScript = `<script type="application/json" id="theme-config" th
           opacity: 1 !important;
           visibility: visible !important;
         }
-        /* 防止内容被固定导航栏遮挡 */
         #top-row {
           height: var(--navbar-height) !important;
         }
       }
 
-      /* 导航栏宽度跟随内容区：fixed 脱离文档流后若不显式收窄，会占满整屏
-         （视口 <84.5rem 时卡片 max-w 撑满屏幕；宽屏时缺少 #top-row 的 md:px-4
-         内边距、与内容边缘齐平）。按 #top-row 同款几何收窄并居中。
-         768px 起统一（<768px 由上方移动端块 left/right:0 全宽），xl（80rem）
-         起 #top-row 由 w-full 换为 xl:w-[92vw]，宽度覆盖见下方 1024+ 块。
-         改动时务必与 #top-row 的 md:px-4 / xl:w-[92vw] 同步 */
       @media (min-width: 768px) {
         #navbar-wrapper {
           margin-left: auto !important;
@@ -741,9 +681,6 @@ const themeSettingScript = `<script type="application/json" id="theme-config" th
         }
       }
 
-      /* 两栏布局「右栏模式」：侧栏挪到右侧（正文在左），悬浮目录镜像到左侧空白槽。
-         类挂 <body>——#main-grid 与 #toc-container 是兄弟节点，只有 body 级类能同时命中；
-         用 CSS 覆盖而非第二套任意值工具类（同属性两条任意值类的胜负取决于产物顺序）。 */
       body.layout-two-column-right #toc-wrapper {
         right: auto !important;
         left: calc(-1 * var(--toc-width)) !important;
@@ -760,8 +697,6 @@ const themeSettingScript = `<script type="application/json" id="theme-config" th
         }
       }
 
-      /* 配置了「移动端小组件」时：移动端隐藏左右两栏。类由 MobileSideBar 的内联脚本在
-         挂载成功后加到 <html>——脚本没跑（禁用 JS / 报错）时类不存在，照旧显示两栏、不白屏。 */
       @media (max-width: 767.98px) {
         html.has-mobile-sidebar #sidebar,
         html.has-mobile-sidebar #right-sidebar {
@@ -778,11 +713,6 @@ const themeSettingScript = `<script type="application/json" id="theme-config" th
         display: contents;
       }
 
-      /* 侧栏含目录时的吸顶块（左右两栏同源规则）：max-height 需扣除吸顶位置
-         下移的让位量（--navbar-sticky-offset，低于 1024+ 断点回退导航栏高度），
-         否则目录底部溢出屏幕；从 md 起生效（卡片 hidden md:flex，手机上不能让
-         看不见的卡片白吃吸顶名额）；:has(槽位 > *) 同时是按页门控——无目录页面
-         这些规则不命中，吸顶组件照常全部显示、不限高不被裁 */
       @media (min-width: 768px) {
         #sidebar-sticky:has(#sidebar-toc > *),
         #right-sidebar-sticky:has(#right-sidebar-toc > *) {
@@ -791,17 +721,12 @@ const themeSettingScript = `<script type="application/json" id="theme-config" th
           ) !important;
           overflow: hidden !important;
         }
-        /* 吸顶组件保持自然高度：限高变化只该由目录卡片承担。组件参与收缩时 flex 负空间会
-           全压到组件上（目录卡片 basis 为 0 不参与）；> :not(槽位) 把槽位排除使其仍可伸缩。 */
         #sidebar-sticky:has(#sidebar-toc > *) > :not(#sidebar-toc) .card-base,
         #right-sidebar-sticky:has(#right-sidebar-toc > *)
           > :not(#right-sidebar-toc)
           .card-base {
           flex-shrink: 0;
         }
-        /* 空目录（"此文章无目录"占位）时卡片回到内容高度：既不长大、也撤掉 min-h 保底，
-           否则一行提示会被撑在一整块空白卡片里（移动端弹窗目录是另一套容器，不受影响）。
-           [data-toc-empty] 的 hidden 类由 TOC 组件 init() 按有无标题切换，:has() 实时跟随 */
         #sidebar-toc .card-base:has([data-toc-empty]:not(.hidden)),
         #right-sidebar-toc .card-base:has([data-toc-empty]:not(.hidden)) {
           flex-grow: 0;
@@ -832,40 +757,31 @@ const themeSettingScript = `<script type="application/json" id="theme-config" th
           right: 0 !important;
           z-index: 50 !important;
         }
-        /* xl 起 #top-row 由 w-full 换为 xl:w-[92vw]，宽度同步跟随 */
         @media (min-width: 80rem) {
           #navbar-wrapper {
             width: calc(92vw - 2rem) !important;
           }
         }
-        /* 吸顶让位量：导航栏可见时为导航栏高度，收起时（body.dynamic-navbar-hidden）归零——
-           否则导航栏收起后侧栏顶部仍空出 72px。侧栏/目录统一引用该变量。 */
         :root {
           --navbar-sticky-offset: var(--navbar-height);
         }
         body.dynamic-navbar-hidden {
           --navbar-sticky-offset: 0rem;
         }
-        /* 固定模式：navbar-hidden 不生效，始终可见 */
         html[data-navbar-fixed="true"] #navbar-wrapper.navbar-hidden {
           translate: none !important;
           opacity: 1 !important;
           visibility: visible !important;
         }
-        /* 导航栏 fixed 后脱离文档流，给 #top-row 留出行高（内容区
-           #main-panel-wrapper 是 absolute，位置不依赖本高度） */
         #top-row {
           height: var(--navbar-height) !important;
         }
-        /* 侧边栏吸顶位置：非首页 / 首页无 banner（关闭、纯色、全屏透明）同为
-           导航栏下方 1rem */
         body:not(.is-home) #sidebar-sticky,
         body:not(.is-home) #right-sidebar-sticky,
         body.is-home:not(.enable-banner) #sidebar-sticky,
         body.is-home:not(.enable-banner) #right-sidebar-sticky {
           top: calc(var(--navbar-sticky-offset) + 1rem) !important;
         }
-        /* 首页有 banner：与 banner 底边重叠（--banner-height-extend） */
         body.is-home.enable-banner #sidebar-sticky,
         body.is-home.enable-banner #right-sidebar-sticky {
           top: calc(
@@ -883,20 +799,12 @@ const themeSettingScript = `<script type="application/json" id="theme-config" th
         }
       }
     </style>
-    <!-- 右侧边栏入场动画类静态写在 RightSideBar 组件上（首帧即带动画）；
-         换页防重播由 transition.css 的 html.swup-visited 门控承担（app.ts
-         在 visit:start 加标记），首播后的清理由 app.ts 的 animationend 委托承担。 -->
     <!-- 客户端入口脚本：必须位于 </body> 内。若写在 </html> 之外，Astro 会把打包后的
          module 脚本排到文档末尾之后，产出非法 HTML（线上曾复现） -->
     <script>
       import "../scripts/app";
     </script>
-    <!-- 全屏沉浸（hero）布局：滚动模糊斜坡 + 首页标题淡出（脚本内部按
-         data-banner-display / data-fullscreen-layout 自门控，无条件加载） -->
     <FullscreenHeroEffect />
-    <!-- 樱花特效：全局开启或访客可切换时加载（两者都不成立则樱花永不显示，不输出脚本）。
-         脚本自身带 window 守卫与 sakuraToggle 监听，Swup 换页重跑不重复初始化；
-         canvas 动态挂 body（Swup 容器外），动画跨页持续 -->
     <script
       th:if="${theme.config?.style?.styleSwitches?.sakura == true or (theme.config?.layout?.mobileMenu?.visitorStyle?.enable != false and theme.config?.layout?.mobileMenu?.visitorStyle?.effects != false)}"
       src={`${import.meta.env.BASE_URL.replace(/\/+$/, "")}/assets/sakura.js?v=${ASSET_VERSION}`}

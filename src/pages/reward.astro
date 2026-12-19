@@ -1,7 +1,4 @@
 ---
-// 打赏页面：由「打赏插件」（plugin-reward）注册的 /reward 路由渲染，内容全部取自插件路由
-// 注入的 reward.* 模型。
-// ⚠️ 本路由没有单页变量：一律 reward?.xxx，写成 singlePage.xxx 会直接抛模板异常。
 import MainGridLayout from "../layouts/MainGridLayout.astro";
 import PageHeader from "../components/control/PageHeader.astro";
 ---
@@ -11,16 +8,11 @@ import PageHeader from "../components/control/PageHeader.astro";
   description="#{page.reward.description(${site.title})}"
 >
   <Fragment slot="head">
-    <!-- 独立页面 canonical（开关见「杂项设置 → SEO 设置」）；og 标签由 Layout.astro 统一输出。
-         路径固定 /reward：本页由插件路由提供，没有单页 permalink 可取 -->
     <link
       rel="canonical"
       th:href="@{${site.url + '/reward'}}"
       th:if="${theme.config?.misc?.seo?.enable_metadata != false}"
     />
-    <!-- 二维码白盒的静态阴影：取主题色（与 card-hover-lift 的悬浮阴影同款取值）。
-         用 is:global 样式而非 Tailwind 任意值类：color-mix 含逗号/空格，
-         塞进任意值里转义易踩坑（见 AGENTS「常见坑」） -->
     <style is:global>
       .reward-qr-box {
         box-shadow: 0 4px 20px
@@ -29,7 +21,6 @@ import PageHeader from "../components/control/PageHeader.astro";
     </style>
   </Fragment>
 
-  <!-- 头部卡与内容卡共用的派生量，统一挂在 th:remove="tag" 的包装层上 -->
   <div
     th:remove="tag"
     th:with="cs=${reward?.currencySymbol ?: ''},
@@ -37,9 +28,7 @@ import PageHeader from "../components/control/PageHeader.astro";
       hasBothQr=${!#strings.isEmpty(reward?.wechatQr) and !#strings.isEmpty(reward?.alipayQr)},
       hasAfdian=${!#strings.isEmpty(reward?.afdianPageUrl)}"
   >
-    <!-- 头部卡：新版页头（modern，含图标水印） -->
     <div class="card-base page-head-card onload-animation relative z-10 mb-4 w-full">
-      <!-- 统计徽章取自插件路由模型（reward.totalCount / totalAmount / monthCount），服务端直出、无需前端请求 -->
       <PageHeader
         containerClass=""
         titleExpr="${#strings.isEmpty(reward?.title) ? #messages.msg('page.reward.title') : reward.title}"
@@ -70,9 +59,7 @@ import PageHeader from "../components/control/PageHeader.astro";
       />
     </div>
 
-    <!-- 内容卡：简介 + 收款码 + 爱发电入口 + 收款提示 + 提交入口 -->
     <section class="card-base onload-animation relative z-10 mb-4 w-full px-6 py-6 md:px-9">
-      <!-- 页面简介（插件「基础设置 → 页面简介」，留空不显示；支持多行） -->
       <div
         th:if="${not #strings.isEmpty(reward?.intro)}"
         class="mb-6 flex items-start gap-2.5 rounded-xl border border-(--primary)/15 bg-(--primary)/8 px-4 py-3.5"
@@ -86,11 +73,6 @@ import PageHeader from "../components/control/PageHeader.astro";
         </p>
       </div>
 
-      <!-- 收款码（插件「收款设置」，两张卡满宽双列、只配一种时降级单卡居中；
-           子卡不写底色、透出父卡表面——父卡本就是同一底色，写死 --card-bg 会在
-           父卡磨砂透明时留下实心白块。卡片不做悬浮反馈（大卡不叠主色，分档见
-           AGENTS「卡片悬浮语言」）；仅二维码白盒恒为白色保证识别（.reward-qr-box），
-           文字用 text-90 / text-50 跟进；底侧内边距比顶侧大 4px 以抵消标题行高） -->
       <div
         th:if="${hasQr}"
         class="grid grid-cols-1 gap-4"
@@ -100,8 +82,6 @@ import PageHeader from "../components/control/PageHeader.astro";
           th:if="${!#strings.isEmpty(reward?.wechatQr)}"
           class="flex flex-col items-center gap-3 rounded-xl border border-(--primary)/18 px-4 pt-4 pb-5"
         >
-          <!-- 标题：图标 text-2xl + 标题 text-xl font-semibold。
-               文字色用 text-90 随深浅色切换；图标沿用模态框的主题色 text-(--primary) -->
           <div class="flex items-center gap-3 text-90">
             <span class="icon-[fa6-brands--weixin] text-2xl text-(--primary)"></span>
             <span class="text-xl font-semibold" th:text="#{post.wechat}">
@@ -150,9 +130,6 @@ import PageHeader from "../components/control/PageHeader.astro";
         </div>
       </div>
 
-      <!-- 爱发电入口（插件「爱发电 → 爱发电主页」，未启用时不渲染）：横向条目卡，
-           置于收款码下方，底色随父卡（原因见上）；小条目可叠主色淡底，
-           走 card-hover-lift 统一悬浮 -->
       <a
         th:if="${hasAfdian}"
         th:href="${reward.afdianPageUrl}"
@@ -172,7 +149,6 @@ import PageHeader from "../components/control/PageHeader.astro";
         <span class="icon-[fa6-solid--arrow-up-right-from-square] shrink-0 text-[0.7rem] text-(--primary)"></span>
       </a>
 
-      <!-- 收款提示（插件「收款设置 → 收款提示」，留空不显示） -->
       <p
         th:if="${not #strings.isEmpty(reward?.paymentTip)}"
         class="mt-4 text-center text-xs leading-relaxed text-50"
@@ -181,7 +157,6 @@ import PageHeader from "../components/control/PageHeader.astro";
         扫码后请手动输入金额
       </p>
 
-      <!-- 访客提交入口：打开页尾自建的打赏信息表单（见本页 ③） -->
       <button
         th:if="${reward?.enableRecordSubmit}"
         type="button"
@@ -192,7 +167,6 @@ import PageHeader from "../components/control/PageHeader.astro";
         <span th:text="#{page.reward.submitRecord}">我已完成打赏</span>
       </button>
 
-      <!-- 既没有收款码、也没有爱发电入口 -->
       <div
         th:unless="${hasQr or hasAfdian}"
         class="flex flex-col items-center gap-2.5 rounded-xl border border-dashed border-(--line-divider) px-6 py-10 text-center"
@@ -205,9 +179,6 @@ import PageHeader from "../components/control/PageHeader.astro";
     </section>
   </div>
 
-  <!-- ================= ② 赞助者墙 =================
-       首屏由插件路由服务端渲染（wallPageSize 条），「加载更多」由页尾脚本调插件公开接口
-       追加；追加卡片的标记见 #reward-wall-item-template，与本节的 th:each 卡片结构同步。 -->
   <section
     id="reward-wall"
     th:if="${reward?.wallEnabled}"
@@ -253,8 +224,6 @@ import PageHeader from "../components/control/PageHeader.astro";
       </p>
     </div>
 
-    <!-- 条目最小宽 240px、卡片语言对齐 /links 的链接卡：首行「头像 + 昵称/日期」垂直居中，
-         整块内容顶端对齐（justify-start），留言行数不同时由卡片下方留白吸收 -->
     <div
       data-wall-list
       class="grid gap-4 grid-cols-[repeat(auto-fill,minmax(min(240px,100%),1fr))]"
@@ -272,7 +241,6 @@ import PageHeader from "../components/control/PageHeader.astro";
             loading="lazy"
             class="h-12 w-12 shrink-0 rounded-xl bg-(--btn-regular-bg) object-cover"
           />
-          <!-- 无头像时用插件给的昵称首码点兜底（emoji 不会被截断） -->
           <div
             th:if="${#strings.isEmpty(item.avatar)}"
             class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-(--btn-regular-bg) text-base font-bold text-(--primary)"
@@ -288,8 +256,6 @@ import PageHeader from "../components/control/PageHeader.astro";
               >
                 昵称
               </div>
-              <!-- 金额：插件「在赞助者墙显示金额」关闭时 amount 为 null；统一两位小数，
-                   与页尾脚本追加的卡片保持一致 -->
               <span
                 th:if="${reward.showAmountOnWall and item.amount != null}"
                 class="shrink-0 text-sm font-bold text-(--primary)"
@@ -317,8 +283,6 @@ import PageHeader from "../components/control/PageHeader.astro";
       </div>
     </div>
 
-    <!-- 节点常驻、按「已渲染条数 vs 总数」隐藏：提交后的刷新会复用同一节点重新显示，
-         写成 th:if 会在“总数刚好等于首屏条数、之后又被确认一条”时没有按钮可用 -->
     <button
       type="button"
       id="reward-wall-more"
@@ -330,8 +294,6 @@ import PageHeader from "../components/control/PageHeader.astro";
     </button>
   </section>
 
-  <!-- 追加卡片模板：「加载更多」克隆 content 第一层子元素填充（结构须与上面 th:each 的卡片一致）。
-       data-field 只给脚本定位用，不进服务端渲染路径 -->
   <template id="reward-wall-item-template">
     <div class="btn-card btn-card-outline min-h-28 justify-start! flex-col! items-stretch! gap-3 rounded-xl p-4 text-left card-hover-lift">
       <div class="flex items-center gap-4">
@@ -366,10 +328,6 @@ import PageHeader from "../components/control/PageHeader.astro";
     </div>
   </template>
 
-  <!-- ================= ③ 打赏信息表单（自建） =================
-       样式与交互复用 /links「申请友链」模态框（link-apply-modal.css / links.bundle.js）：
-       挂 body、出场动画、Esc / 遮罩关闭、验证码点图刷新、提交态锁定。
-       字段按插件设置开关服务端渲染，提交逻辑见 reward-form.ts。 -->
   <div
     th:if="${reward?.enableRecordSubmit}"
     id="reward-form-modal"
@@ -406,13 +364,11 @@ import PageHeader from "../components/control/PageHeader.astro";
       </div>
       <form id="reward-form" class="link-apply-form" novalidate>
         <div class="link-apply-body">
-          <!-- 第一行：打赏金额 | 打赏方式 -->
           <label class="link-apply-field">
             <span class="link-apply-label">
               <span th:text="#{page.reward.formAmount}">打赏金额</span>
               <em>*</em>
             </span>
-            <!-- type=text + inputmode：避开 number 的上下箭头，金额格式由 reward-form.ts 校验 -->
             <input
               type="text"
               name="amount"
@@ -436,7 +392,6 @@ import PageHeader from "../components/control/PageHeader.astro";
               </option>
             </select>
           </label>
-          <!-- 第二行：昵称 | 联系方式 -->
           <label class="link-apply-field">
             <span class="link-apply-label">
               <span th:text="#{page.reward.formNickname}">昵称</span>
@@ -471,7 +426,6 @@ import PageHeader from "../components/control/PageHeader.astro";
               th:placeholder="#{page.reward.formContactPlaceholder}"
             />
           </label>
-          <!-- 交易单号：插件开启「要求填写交易单号」时显示 -->
           <label
             th:if="${reward?.enableTransactionNo}"
             class="link-apply-field link-apply-field--full"
@@ -490,7 +444,6 @@ import PageHeader from "../components/control/PageHeader.astro";
               th:placeholder="#{page.reward.formTransactionNoPlaceholder}"
             />
           </label>
-          <!-- 头像链接：插件开启「允许访客填写头像地址」时显示 -->
           <label
             th:if="${reward?.enableAvatar}"
             class="link-apply-field link-apply-field--full"
@@ -513,7 +466,6 @@ import PageHeader from "../components/control/PageHeader.astro";
               th:placeholder="#{page.reward.formAvatarPlaceholder}"
             />
           </label>
-          <!-- 留言：插件开启「允许填写留言」时显示 -->
           <label
             th:if="${reward?.allowMessage}"
             class="link-apply-field link-apply-field--full"
@@ -535,7 +487,6 @@ import PageHeader from "../components/control/PageHeader.astro";
               th:placeholder="#{page.reward.formMessagePlaceholder}"
             ></textarea>
           </label>
-          <!-- 验证码：插件开启「提交时校验图形验证码」时显示 -->
           <div
             th:if="${reward?.enableCaptcha}"
             class="link-apply-field link-apply-field--full"
@@ -596,18 +547,12 @@ import PageHeader from "../components/control/PageHeader.astro";
     is:inline
   ></script>
   <script is:inline>
-    // 打赏页脚本：赞助者墙「加载更多」与提交后刷新。
-    // 墙面首屏服务端渲染，追加卡片克隆 #reward-wall-item-template，分页状态存 #reward-wall 的 data-*；
-    // 监听走 document 委托 + window 标记去重（Swup 换页会重执行脚本，委托避免重复绑定）。
-    // window.__rewardWallReload()：提交成功后由 reward-form.ts 调回第一页（自动通过时新记录立刻上墙）。
     (function () {
       if (window.__rewardWallBound) return;
       window.__rewardWallBound = true;
 
-      // 接口挂起兜底：超时按失败处理，避免「加载更多」按钮一直停在加载中
       var TIMEOUT = 15000;
 
-      // 带超时的 JSON 取数；AbortController 不可用时退化为普通 fetch（老内核只是少了超时兜底）
       function fetchJson(url, onOk, onFail) {
         var controller = null;
         try {
@@ -690,13 +635,11 @@ import PageHeader from "../components/control/PageHeader.astro";
         };
       }
 
-      // 每页条数：服务端没给或给坏值时退回 10，避免拼出 size=NaN
       function pageSize(wall) {
         var size = parseInt(wall.dataset.size || "", 10);
         return size > 0 ? size : 10;
       }
 
-      // 空闲文案只抓一次：loading / 失败态会覆盖 textContent
       function idleLabel(btn) {
         if (!btn.dataset.idleLabel) {
           btn.dataset.idleLabel = btn.textContent.trim();
@@ -704,8 +647,6 @@ import PageHeader from "../components/control/PageHeader.astro";
         return btn.dataset.idleLabel;
       }
 
-      // 按「已渲染条数 vs 总数」决定按钮是否还留着：隐藏而不移除，
-      // 提交成功后的 reload 需要复用同一个节点重新显示
       function syncMore(nodes) {
         if (!nodes.more) return;
         var total = Number(nodes.wall.dataset.total || 0);
@@ -727,7 +668,6 @@ import PageHeader from "../components/control/PageHeader.astro";
         }
       }
 
-      // 提交成功后拉回第一页（分页状态一起重置）
       function reload() {
         var nodes = wallNodes();
         if (!nodes || !nodes.list || !nodes.template) return;
@@ -745,9 +685,7 @@ import PageHeader from "../components/control/PageHeader.astro";
             if (nodes.empty) nodes.empty.hidden = items.length > 0;
             syncMore(nodes);
           },
-          function () {
-            // 刷新失败保持原样即可：记录已提交成功，不额外打扰用户
-          },
+          function () {},
         );
       }
 
@@ -777,14 +715,12 @@ import PageHeader from "../components/control/PageHeader.astro";
             var items = data.items || [];
             appendCards(nodes, items);
             nodes.wall.dataset.page = String(page + 1);
-            // total 以接口最新返回为准（新记录可能刚被确认）
             if (data.total != null) {
               nodes.wall.dataset.total = String(data.total);
               if (nodes.count)
                 nodes.count.textContent = nodes.wall.dataset.total;
             }
             btn.disabled = false;
-            // 空页 = 已到底（total 可能与实际条数不一致），隐藏按钮别再空翻
             if (!items.length) btn.hidden = true;
             else syncMore(nodes);
           },

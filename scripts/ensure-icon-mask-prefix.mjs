@@ -1,18 +1,9 @@
 // @ts-check
-// 构建后处理：兜底补回 iconify mask 图标规则被 CSS 工具链裁掉的 -webkit- 前缀。icon-[...]
-// 是 CSS 遮罩，Chromium < 120（老微信内核、国产浏览器等）只认 -webkit-mask-*，缺声明时
-// 遮罩按固有尺寸绘制、被裁掉右下角；前缀是否保留随构建环境漂移，故不依赖工具链、直接补齐
-// 并写进构建日志（补回即说明工具链又裁了）。挂 astro:build:done；可独立运行（默认
-// ./templates）。发版前的解包复核步骤见 AGENTS.md「常见坑」。
 import { readdir, readFile, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-// 只有 iconify mask 图标规则含此标记（主题自身的渐变遮罩、提示框图标不含 --svg）。
-// 冒号/括号后允许空白：产物 CSS 已压缩（`--svg:url(`），但内联进 HTML 的样式可能是美化过的（`--svg: url(`）
 const ICON_MARKER = /--svg:\s*url\(\s*["']?data:image\/svg\+xml/;
-// 匹配「选择器 { 含标记的声明块 }」：@media/@layer 等外层花括号含 `{`，故 [^{}] 不会跨层匹配，
-// 只会命中最内层那条图标规则；声明块内的换行由 [^{}] 正常匹配（兼容美化的内联样式）
 const ICON_RULE =
   /([^{}]+)\{([^{}]*--svg:\s*url\(\s*["']?data:image\/svg\+xml[^{}]*)\}/g;
 /** 必须具备的 -webkit- 前缀声明（值即 iconify 插件本意，缺失时按此补齐） */
@@ -35,16 +26,12 @@ function patchMaskPrefixes(content) {
     rules++;
     const missing = REQUIRED.filter(([prop]) => !body.includes(prop + ":"));
     if (missing.length === 0) return match;
-    // 压缩产物的末位声明一般不带分号（如 `…mask-repeat:no-repeat}`），直接拼接会把值
-    // 粘成 `no-repeat-webkit-mask-size:100% 100%`：整条声明非法 → 前缀等于没补上。
-    // 故先补一个声明分隔符，再把缺的声明接在后面。
     const separator = /[;{]\s*$/.test(body) ? "" : ";";
     const additions = missing
       .map(([prop, value]) => `${prop}:${value};`)
       .join("");
     const nextBody = `${body}${separator}${additions}`;
-    // 断言：新增声明必须落在声明边界上。若拼接方式出问题（历史上曾出现缺分隔符导致
-    // 静默产出非法 CSS、日志却显示"已补回"），这里直接抛错中断构建，而不是放过。
+    // 断言：新增声明必须落在声明边界上，否则抛错中断构建，避免静默产出非法 CSS
     for (const [prop] of missing) {
       if (!new RegExp(`(?:^|[;{])\\s*${prop}:`).test(nextBody)) {
         throw new Error(
@@ -73,7 +60,6 @@ export async function ensureIconMaskPrefixInDir(outDir, assetsName = "assets") {
   /** @type {{ dir: string, ext: string, label: string }[]} */
   const targets = [
     { dir: join(outDir, assetsName), ext: ".css", label: "CSS" },
-    // HTML 分支是防御性兜底：Astro 的 inlineStylesheets 变化时图标规则可能被内联进页面
     { dir: outDir, ext: ".html", label: "HTML" },
   ];
 
@@ -82,13 +68,12 @@ export async function ensureIconMaskPrefixInDir(outDir, assetsName = "assets") {
     try {
       entries = await readdir(dir);
     } catch {
-      continue; // 目录不存在（如无 HTML 的独立运行场景）跳过
+      continue;
     }
     for (const name of entries) {
       if (!name.endsWith(ext)) continue;
       const file = join(dir, name);
       const content = await readFile(file, "utf8");
-      // 快速跳过不含图标规则的产物（绝大多数文件）
       if (!ICON_MARKER.test(content)) continue;
       const {
         content: fixed,
@@ -125,7 +110,6 @@ export async function ensureIconMaskPrefixInDir(outDir, assetsName = "assets") {
   return result;
 }
 
-// 独立运行入口：node scripts/ensure-icon-mask-prefix.mjs [outDir]
 if (
   process.argv[1] &&
   resolve(fileURLToPath(import.meta.url)) === resolve(process.argv[1])

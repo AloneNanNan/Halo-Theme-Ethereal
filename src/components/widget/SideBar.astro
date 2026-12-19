@@ -5,7 +5,6 @@ import Tags from "./Tags.astro";
 
 interface Props {
   class?: string;
-  /** 当前页是否为带目录的页面（文章页），由 MainGridLayout 按路由传入 */
   showToc?: boolean;
   "th:classappend"?: string;
 }
@@ -13,20 +12,11 @@ interface Props {
 const className = Astro.props.class;
 const showToc = Astro.props.showToc || false;
 const thClassappend = Astro.props["th:classappend"] || "";
-// 小组件分派片段的引用表达式：片段在 WidgetSwitch.astro 定义一次（全站一套），
-// 这里只留一行引用，条目配置以参数传入（详见 WidgetSwitch.astro 顶部注释）
 const widgetSwitchReplace = "~{::widgetSwitch(${widget})}";
 
-/**
- * 吸顶前缀规则：条目未勾选吸顶、且它前面所有条目也都未勾选时才归入不吸顶区；前面一旦有
- * 勾选项，后面的未勾选项一律回退为吸顶。判定写作「前缀中未勾选吸顶数 == 当前下标」
- * （前缀规则下与「前面没有勾选项」等价）；.?[] 内只引用 #this、不触上下文变量，规避
- * SpringEL 7 的 EL1008E（见 archives.astro 顶部注释）。
- */
 const nonStickyExpr = `widget.sticky == false and widgets.subList(0, widgetStat.index).?[#this.sticky == false].size() == widgetStat.index`;
 const nonStickyIf = `\${${nonStickyExpr}}`;
 const stickyIf = `\${not (${nonStickyExpr})}`;
-// 不吸顶区只可能是一段前缀，故「列表首项不吸顶」即代表该区有内容
 const hasNonStickyIf = `\${widgets != null and not #lists.isEmpty(widgets) and widgets[0].sticky == false}`;
 // 左栏目录卡片：目录位置配置为 left、且非两栏布局（两栏继续用 #toc-container 的悬浮目录）。
 // position / layoutMode 都是运行时主题配置，只能在 Thymeleaf 侧判断，故用 th:with 引入
@@ -45,7 +35,6 @@ const tocIf = showToc ? `\${tocOnLeft and (${tocEnabledExpr})}` : "false";
     th:with="widgets=${theme.config?.sidebar?.widgetsConfig?.widgets}, tocOnLeft=${theme.config?.post?.toc?.position == 'left' and theme.config?.layout?.pageLayout?.layoutMode != 'two-column'}"
     th:remove="tag"
   >
-    {/* 不吸顶区：正常流，排在吸顶块之前，随页面一起滚走 */}
     <div class="mb-4 flex w-full flex-col gap-4" th:if={hasNonStickyIf}>
       <div
         class="contents"
@@ -65,7 +54,6 @@ const tocIf = showToc ? `\${tocOnLeft and (${tocEnabledExpr})}` : "false";
       >
         <div th:replace={widgetSwitchReplace}></div>
       </div>
-      {/* 默认小组件（新安装主题未保存设置时显示） */}
       <div th:if="${widgets == null}" class="contents">
         <div class="contents">
           <Categories class="onload-animation" />

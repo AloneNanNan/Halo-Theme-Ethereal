@@ -5,7 +5,6 @@
   margin-bottom: 1rem;
 }
 
-/* 两列从 ≥1024px 起：md 侧栏加入后主列仅约 440px，双列会把卡片压到 212px */
 .cat-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -18,7 +17,6 @@
   }
 }
 
-/* 描边沿用 btn-card-outline（避开卡片边框开关覆盖），悬浮只加深描边 */
 .cat-card:hover {
   border-color: color-mix(in oklab, var(--primary) 26%, transparent);
 }

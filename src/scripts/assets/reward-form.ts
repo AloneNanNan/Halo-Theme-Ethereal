@@ -9,7 +9,6 @@ import {
   unlockPageScroll,
 } from "../../utils/scroll-lock";
 
-// 客户端 i18n：复用 Layout.astro 注入的全局助手（缺失时退化为回退文案）
 var t =
   window.__etherealI18n ||
   function (_k: string, f: string) {
@@ -17,14 +16,10 @@ var t =
   };
 
 interface RewardFormState {
-  /** 当前验证码挑战 id（提交时随 payload 带上） */
   captchaId: string | null;
-  /** 是否已加载过验证码：仅首次打开自动加载，之后保留，点图或提交后才刷新 */
   captchaLoaded: boolean;
-  /** 验证码刷新点击冷却（插件按 IP 限流 10 次/分钟） */
   captchaCooldownUntil: number;
   submitting: boolean;
-  /** 「仅登录用户可提交」且当前未登录：锁住提交按钮 */
   needLogin: boolean;
   loginChecked: boolean;
 }
@@ -32,7 +27,6 @@ interface RewardFormState {
 type RewardFormWindow = Window & {
   __rewardFormState?: RewardFormState;
   __rewardFormBound?: boolean;
-  /** 赞助者墙刷新钩子（reward.astro 内联脚本挂载），提交成功后调用 */
   __rewardWallReload?: () => void;
 };
 
@@ -41,9 +35,7 @@ type RewardFormWindow = Window & {
 
   var API_BASE = "/apis/api.reward.nanzhiy.cn/v1alpha1";
   var MAX_AMOUNT = 1000000;
-  // 接口挂起兜底：超时即按失败收尾，避免提交按钮 / 登录态永久卡在「进行中」
   var REQUEST_TIMEOUT = 15000;
-  // 金额只接受正数且最多两位小数（与插件 buildRecord 的校验一致）
   var AMOUNT_PATTERN = /^\d+(\.\d{1,2})?$/;
 
   var win = window as unknown as RewardFormWindow;
@@ -60,15 +52,12 @@ type RewardFormWindow = Window & {
       loginChecked: false,
     });
 
-  // 关闭动画定时器：出场动画（约 200ms）结束后再隐藏；再次打开时取消
   var closeTimer: ReturnType<typeof setTimeout> | null = null;
 
   function byId(id: string): HTMLElement | null {
     return document.getElementById(id);
   }
 
-  // 给 fetch 挂超时：返回 { signal, done }，done 在响应/失败后清理定时器。
-  // 刻意不返回 Promise（返回 Promise 会触发 TS 的「可改 async」建议）。
   function withTimeout(): { signal?: AbortSignal; done: () => void } {
     if (typeof AbortController === "undefined") {
       return { signal: undefined, done: function () {} };
@@ -94,7 +83,6 @@ type RewardFormWindow = Window & {
     return node instanceof HTMLFormElement ? node : null;
   }
 
-  // 表单控件按 name 取（form.elements.namedItem 可能返回 RadioNodeList，用 instanceof 收窄）
   function input(name: string): HTMLInputElement | null {
     var form = getForm();
     if (!form) return null;
@@ -125,8 +113,6 @@ type RewardFormWindow = Window & {
     return !!captchaImg();
   }
 
-  // 将模态框挂到 <body>：swup 容器内 #content-wrapper 的 onload-animation 用了 translate，
-  // 会创建包含块，position: fixed 会相对内容区定位；挂 body 后与分享 / 打赏 / 外链弹层一致
   function mountModalToBody() {
     var modal = getModal();
     if (modal && modal.parentElement !== document.body) {
@@ -154,7 +140,6 @@ type RewardFormWindow = Window & {
       (type === "success" ? " is-success" : " is-error");
   }
 
-  // 验证码：插件 GET /public/captcha 返回 { id, image }，一次性、5 分钟失效
   function refreshCaptcha() {
     var now = Date.now();
     if (now < state.captchaCooldownUntil) return;
@@ -194,9 +179,7 @@ type RewardFormWindow = Window & {
         guard.done();
         state.captchaId = null;
         var img = captchaImg();
-        // 移除 src 后由 CSS 隐藏图片，不显示破图图标
         if (img) img.removeAttribute("src");
-        // 限流提示已在 429 分支给出，此处不再覆盖
         if (!err || err.message !== "captcha-busy") {
           showMessage(
             t(
@@ -232,7 +215,6 @@ type RewardFormWindow = Window & {
     if (closeBtn instanceof HTMLButtonElement) closeBtn.disabled = submitting;
   }
 
-  // 仅「仅登录用户可提交」时需要：打开面板先锁提交，再用公开配置里的 loggedIn 判定
   function checkLogin() {
     var modal = getModal();
     if (!modal || modal.dataset.requireLogin !== "true" || state.loginChecked) {
@@ -259,7 +241,6 @@ type RewardFormWindow = Window & {
       })
       .catch(function () {
         guard.done();
-        // 查询失败（含超时）不拦提交：服务端会再校验并返回明确提示
         state.loginChecked = true;
         state.needLogin = false;
         setSubmitting(state.submitting);
@@ -269,7 +250,6 @@ type RewardFormWindow = Window & {
   function openModal() {
     var modal = getModal();
     if (!modal || state.submitting) return;
-    // 若处于关闭动画中：取消未完成的关闭并去掉 is-closing，重新走入场
     if (closeTimer) clearTimeout(closeTimer);
     modal.classList.remove("is-closing");
     modal.classList.add("is-open");
@@ -291,7 +271,6 @@ type RewardFormWindow = Window & {
   function closeModal() {
     var modal = getModal();
     if (!modal || state.submitting) return;
-    // 防重复触发（连点 / Esc 与点击同帧）：已在出场动画中则忽略
     if (modal.classList.contains("is-closing")) return;
     var card = modal;
     card.classList.add("is-closing");
@@ -301,7 +280,6 @@ type RewardFormWindow = Window & {
       card.setAttribute("aria-hidden", "true");
       unlockPageScroll();
     }, 200);
-    // 保留验证码与挑战 id：再次打开时沿用，点图或提交后才刷新
   }
 
   function submitForm() {
@@ -401,10 +379,8 @@ type RewardFormWindow = Window & {
 
     setSubmitting(true);
 
-    // 状态码单独留存：错误响应体可能不是 JSON（网关 / 限流页），拿不到 message 时走兜底文案
     var status = 0;
 
-    // 收尾：解锁提交态 + 换验证码（一次性，服务端校验后即失效，无论成败）
     function finish(): void {
       setSubmitting(false);
       if (hasCaptcha()) {
@@ -423,13 +399,11 @@ type RewardFormWindow = Window & {
           "success",
         );
         formEl.reset();
-        // 插件开「提交后自动通过」时记录会立即上墙：让墙面拉回第一页
         if (typeof win.__rewardWallReload === "function") {
           win.__rewardWallReload();
         }
         return;
       }
-      // 400 可能是「未登录」，下次打开重新查一次登录态（本页缓存不长期作废）
       var modal = getModal();
       if (status === 400 && modal && modal.dataset.requireLogin === "true") {
         state.loginChecked = false;
@@ -441,8 +415,6 @@ type RewardFormWindow = Window & {
       showMessage(String(text));
     }
 
-    // 外层回调不 return Promise（否则触发 TS 的「可改 async」建议，而经典脚本按 es2015
-    // 编译、不宜引入 async 降级 helper）；解析在内部链处理，外层只兜网络层失败。
     var guard = withTimeout();
     // 不要加 credentials: "omit"：服务端按 cookie 判定登录态（「仅登录用户可提交」会直接 400）
     fetch(API_BASE + "/records", {
@@ -472,7 +444,6 @@ type RewardFormWindow = Window & {
       });
   }
 
-  // document 级监听器只绑一次（防换页重执行后多闭包重复响应）
   if (!win.__rewardFormBound) {
     win.__rewardFormBound = true;
 
@@ -513,7 +484,6 @@ type RewardFormWindow = Window & {
       if (modal && modal.classList.contains("is-open")) closeModal();
     });
 
-    // 换页后复位：模态框挂在 body 下、不随 Swup 容器替换，需按新页面重新挂载或清理
     document.addEventListener("astro:after-swap", function () {
       resetPageScrollLock();
       state.submitting = false;
@@ -521,7 +491,6 @@ type RewardFormWindow = Window & {
       state.loginChecked = false;
       state.captchaId = null;
       state.captchaLoaded = false;
-      // 同一 id 的旧副本（上一页遗留在 body 下）先清掉，避免与新页面的模态框并存
       var modals = document.querySelectorAll("#reward-form-modal");
       for (var i = 0; i < modals.length; i++) {
         if (modals[i].parentElement === document.body) modals[i].remove();

@@ -6,7 +6,6 @@ import MainGridLayout from "../layouts/MainGridLayout.astro";
   title="${project.title + ' - ' + (projectFinder.setting().seoTitle ?: #messages.msg('page.portfolio.seoTitle')) + ' - ' + site.title}"
   description="#{page.portfolioDetail.description(${site.title}, ${project.title})}"
 >
-  <!-- 页面 <title> 由 Layout.astro 统一输出，此处不再重复定义 -->
   <div
     th:remove="tag"
     th:with="platformLabels=${projectFinder.platformLabels()},
@@ -14,10 +13,7 @@ import MainGridLayout from "../layouts/MainGridLayout.astro";
              content=${projectFinder.renderContent(project)}"
   >
     <article class="card-base onload-animation mb-4 px-6 py-6 md:px-9">
-      <!-- 头部：标签 + 标题 + 元信息 -->
       <header class="mb-8">
-        <!-- 标题行：标题 flex-1 + min-w-0（长标题内部换行、徽章留在右侧），mb-3 移到本行
-             容器；h1 的 before 竖线仍以本容器为包含块。推荐徽章是权重标识，不并入下方分类区。 -->
         <div class="relative mb-3 flex flex-wrap items-center gap-x-3 gap-y-2">
           <h1
             class="min-w-0 flex-1 text-3xl font-bold text-black/90 transition before:absolute before:-left-4.5 before:top-3 before:h-5 before:rounded-md before:bg-(--primary) dark:text-white/90 md:text-[2.25rem]/[2.75rem] md:before:w-1"
@@ -34,9 +30,7 @@ import MainGridLayout from "../layouts/MainGridLayout.astro";
           </span>
         </div>
 
-        <!-- 元信息行 -->
         <div class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-50">
-          <!-- 创建日期 -->
           <div
             th:if="${not #strings.isEmpty(project.createTime)}"
             class="flex items-center"
@@ -52,9 +46,6 @@ import MainGridLayout from "../layouts/MainGridLayout.astro";
             </span>
           </div>
 
-          <!-- 外链：结构与文章页 PostMeta 分类/标签项一致——meta-icon 方形图标 + link-lg 文字链接
-               （悬浮时文字浮现圆角矩形背景高亮并变主题色），不带外链箭头；
-               th:if 挂在外层 div 上，避免空 URL 时只剩一个空图标框 -->
           <div
             th:if="${not #strings.isEmpty(project.repoUrl)}"
             class="flex items-center"
@@ -105,13 +96,10 @@ import MainGridLayout from "../layouts/MainGridLayout.astro";
           </div>
         </div>
 
-        <!-- 分类区：分类 / 技术栈 / 标签三行、行首小标题固定宽 w-13(52px)；小标题 pt-1.5
-             用于与右侧 chip 文字对齐；仅展示、不做点击筛选（全部用 <span>，无链接无 hover）。 -->
         <div
           th:if="${not #strings.isEmpty(project.platform) or not #strings.isEmpty(project.type) or not #lists.isEmpty(project.techStacks) or not #lists.isEmpty(project.tags)}"
           class="mt-5 flex flex-col gap-2 border-t border-black/10 pt-5 dark:border-white/10"
         >
-          <!-- 分类（平台 / 类型） -->
           <div
             th:if="${not #strings.isEmpty(project.platform) or not #strings.isEmpty(project.type)}"
             class="flex items-start gap-3"
@@ -140,7 +128,6 @@ import MainGridLayout from "../layouts/MainGridLayout.astro";
             </span>
           </div>
 
-          <!-- 技术栈 -->
           <div
             th:if="${not #lists.isEmpty(project.techStacks)}"
             class="flex items-start gap-3"
@@ -162,7 +149,6 @@ import MainGridLayout from "../layouts/MainGridLayout.astro";
             </span>
           </div>
 
-          <!-- 标签 -->
           <div
             th:if="${not #lists.isEmpty(project.tags)}"
             class="flex items-start gap-3"
@@ -186,7 +172,6 @@ import MainGridLayout from "../layouts/MainGridLayout.astro";
         </div>
       </header>
 
-      <!-- 封面图 -->
       <div
         th:if="${not #strings.isEmpty(project.cover)}"
         class="mb-5 overflow-hidden rounded-xl"
@@ -199,21 +184,17 @@ import MainGridLayout from "../layouts/MainGridLayout.astro";
         />
       </div>
 
-      <!-- 正文内容 -->
       <div
         th:if="${not #strings.isEmpty(content)}"
         class="prose-custom portfolio-content"
       >
         <div th:utext="${content}">Content</div>
       </div>
-
-      <!-- 技术栈 / 标签已上移到 header 末尾的分类区（全页只保留那一处分类展示） -->
     </article>
   </div>
 </MainGridLayout>
 
 <style is:global>
-  /* 正文内容样式 - 与文章页保持一致 */
   .portfolio-content {
     color: var(--content-color, inherit);
     line-height: 1.8;

@@ -1,22 +1,9 @@
 ---
-// 页头统一组件（分组页与分类 / 标签 / 作者详情页共用：眉题 + 标题 + 简介 + 已筛选钮 +
-// 统计片 + 右侧 slot），容器自带内边距（样式见 components.css 的 .page-head-modern）。
-//
-// 约定（Thymeleaf 表达式字符串传 props，与 FilterTab 一致）：
-// - titleExpr / filteredExpr / filteredClearExpr 传完整表达式（含 ${} 或 #{}）；
-//   titleExpr 缺省时 h1 改由默认 slot 渲染。
-// - descriptionExpr 供术语页简介（分类描述 / 作者简介），只认 `${...}`，为空整行不渲染。
-// - iconClass / eyebrowIconClass 只传 icon-[...] 字面量（尾缀扫描生成规则）；iconClass 兼作水印与眉题默认图标。
-// - filteredExpr 缺省则清除钮不渲染（wishes 为客户端筛选、无 URL 参数）。
-// - 右侧按钮 / 徽章放 slot="right"；stats 的 valueExpr 传数值、labelExpr 传词条，
-//   可选 key 渲染成 .stat[data-stat] 供筛选脚本改写数值，无数字可展示的页面不传。
 export interface HeaderStat {
   valueExpr: string;
   value: string;
   labelExpr: string;
   label: string;
-  /** 可选定位钩子：渲染成 .stat 上的 data-stat，供页面脚本在筛选态改写数值。
-   *  计数只能在行级求值、无法用聚合成聚合表达式的页面用（archives / links / wishes）。 */
   key?: string;
 }
 
@@ -27,12 +14,9 @@ interface Props {
   descriptionExpr?: string;
   description?: string;
   iconClass: string;
-  /** 眉题图标，缺省同 iconClass */
   eyebrowIconClass?: string;
-  /** 英文大写眉题：静态设计词（如 ARCHIVES / MOMENTS），不走 i18n */
   eyebrow?: string;
   filteredExpr?: string;
-  /** 「已筛选」徽章的清除链接（Thymeleaf @{} 表达式，点击回无参/默认地址） */
   filteredClearExpr?: string;
   stats?: HeaderStat[];
 }
@@ -51,10 +35,8 @@ const {
   stats,
 } = Astro.props;
 
-// th:if 里要裸表达式：剥掉 ${...} 外壳再交给 #strings.isEmpty
 const inner = (expr: string) => expr.replace(/^\$\{/, "").replace(/\}$/, "");
 
-// 右侧区（已筛选钮 + 统计片 + 动作槽）是否有内容渲染：都没有时整个右区不输出
 const hasRight = Astro.slots.has("right");
 ---
 
@@ -65,7 +47,6 @@ const hasRight = Astro.slots.has("right");
         <span class={`${eyebrowIconClass} text-[0.9rem]`}></span>
         <span>{eyebrow}</span>
       </div>
-      <!-- 标题行：只留大标题（「已筛选」清除钮在右侧统计区，见组件头文档） -->
       <div class="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1">
         <h1
           class="text-[1.7rem] leading-[1.2] font-extrabold tracking-tight text-90 md:text-[1.95rem]"

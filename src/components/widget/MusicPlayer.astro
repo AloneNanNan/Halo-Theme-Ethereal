@@ -1,12 +1,6 @@
 ---
 import WidgetLayout from "./WidgetLayout.astro";
 
-/*
- * 音乐播放器：播放列表 / 歌词抽屉 / 封面旋转，交互实现见下方脚本。
- * 图标统一用 span + icon-[...]、不用 astro-icon 的 <Icon> sprite：本组件可配在左栏或右栏，
- * 首个使用处未渲染时另一栏只剩 <use> 引用、图标全丢（机制见 AGENTS.md「常见坑」）。
- */
-
 interface Props {
   class?: string;
   style?: string;
@@ -18,7 +12,6 @@ const widgetId = `music-widget-${Math.random().toString(36).slice(2, 9)}`;
 const layoutId = `${widgetId}-layout`;
 ---
 
-<!-- data-widget="music"：本小组件节点的类型标记（与下方未配置提示卡互斥渲染） -->
 <div
   class="contents"
   data-widget="music"
@@ -128,8 +121,6 @@ const layoutId = `${widgetId}-layout`;
                 ></span>
               </button>
               <div class="flex w-16 items-center transition-all duration-300 ease-out">
-                <!-- 音量滑块：原为不可聚焦的 div（仅鼠标可拖/点），
-                     加 tabindex 与 keydown 支持键盘操作（方向键/Home/End） -->
                 <div
                   class="vol-container relative ml-1 h-1 w-16 cursor-pointer rounded-full bg-neutral-200 dark:bg-neutral-600"
                   role="slider"
@@ -148,8 +139,6 @@ const layoutId = `${widgetId}-layout`;
       </div>
 
       <div class="px-1">
-        <!-- 进度滑块：原为不可聚焦的 div（仅鼠标可拖/点），
-             加 tabindex 与 keydown 支持键盘操作（方向键/Home/End） -->
         <div
           class="progress-container group relative mb-2 mt-2 h-1 w-full cursor-pointer touch-none rounded-full bg-neutral-100 dark:bg-neutral-700/50"
           role="slider"
@@ -300,8 +289,6 @@ const layoutId = `${widgetId}-layout`;
   </WidgetLayout>
 </div>
 
-<!-- 未配置 ID：渲染提示卡而不是静默消失（与上方播放器 th:if 互斥，共用 data-widget="music"）。
-     配置已外提为独立分组、无法判断小组件是否真的进了侧栏列表，故用前台提示代替必填校验。 -->
 <div
   class="contents"
   data-widget="music"
@@ -324,11 +311,8 @@ const layoutId = `${widgetId}-layout`;
 </div>
 
 <script define:vars={{ widgetId }} is:inline>
-  // @ts-nocheck 本脚本组多处使用 define:vars 注入常量，检查器无法感知（构建期注入）
+  // @ts-nocheck
   (() => {
-    // 同 id 多实例：侧栏经 WidgetSwitch 片段复用，左/右栏与移动端副本的 widgetId 相同，
-    // getElementById 只命中第一份（同 PopularPosts）；按脚本父节点限定作用域，
-    // 每份副本只绑定自己的播放器与播放列表模板。
     const widgetRoot =
       (document.currentScript && document.currentScript.parentElement) ||
       document;
@@ -436,8 +420,6 @@ const layoutId = `${widgetId}-layout`;
       ),
     };
 
-    // 封面旋转用 WAAPI 驱动而非 CSS 动画：动画句柄由脚本持有，节点被重新挂载时
-    // 不会像 CSS 动画那样从 0 重启。不支持 WAAPI 时降级为不旋转（不阻断初始化）。
     const coverSpin =
       typeof ui.cover.animate === "function"
         ? ui.cover.animate(
@@ -530,7 +512,6 @@ const layoutId = `${widgetId}-layout`;
       );
     };
 
-    // Meting API 对空 id 的 pic/url/lrc 请求会返回 401，需跳过避免控制台报错
     const isValidMetingUrl = (url) =>
       typeof url === "string" &&
       url.length > 0 &&
@@ -547,7 +528,6 @@ const layoutId = `${widgetId}-layout`;
       ui.cover.alt = isValidMetingUrl(track.pic)
         ? `${track.name} - ${track.artist}`
         : cfg.i18n.noCover;
-      // 换歌时旋转归零，与原先重启 CSS 动画的观感一致
       if (coverSpin) {
         coverSpin.currentTime = 0;
         coverSpin.pause();
@@ -680,7 +660,6 @@ const layoutId = `${widgetId}-layout`;
       if (index < 0 || index >= state.playlist.length) return;
       state.currentIndex = index;
       const track = state.playlist[index];
-      // 空 id 播放地址（Meting 返回 401）自动跳下一首；skipGuard 防整单异常时死循环
       if (!isValidMetingUrl(track.url) && skipGuard < 5) {
         const next = index + 1 >= state.playlist.length ? 0 : index + 1;
         return loadTrack(next, autoPlay, skipGuard + 1);
@@ -782,7 +761,6 @@ const layoutId = `${widgetId}-layout`;
       audio.muted = state.isMuted;
       updateVolumeUI();
     });
-    // 音量与进度的共用更新函数：鼠标点击与键盘 keydown 都走这里，保证行为一致
     function setVolume(v) {
       state.volume = Math.max(0, Math.min(1, v));
       state.isMuted = false;
@@ -805,7 +783,6 @@ const layoutId = `${widgetId}-layout`;
       seekByRatio((event.clientX - rect.left) / rect.width);
     });
 
-    // 键盘可访问：方向键 ±5%（音量）或 ±5%（进度，约 ±12 秒/4 分钟歌曲），Home/End 到边界
     ui.volContainer.addEventListener("keydown", (event) => {
       let v = state.volume;
       if (event.key === "ArrowRight" || event.key === "ArrowUp") v += 0.05;
@@ -819,7 +796,7 @@ const layoutId = `${widgetId}-layout`;
     });
     ui.progressContainer.addEventListener("keydown", (event) => {
       if (!audio.duration) return;
-      const step = 5 / 100; // 每次移动 5%
+      const step = 5 / 100;
       let r = audio.currentTime / audio.duration;
       if (event.key === "ArrowRight" || event.key === "ArrowUp") r += step;
       else if (event.key === "ArrowLeft" || event.key === "ArrowDown")
@@ -887,7 +864,6 @@ const layoutId = `${widgetId}-layout`;
       ui.currentTime.textContent = formatTime(audio.currentTime);
       ui.totalTime.textContent = formatTime(audio.duration);
       if (state.lyrics.length) {
-        // 二分查找当前歌词位置（歌词已按时间排序）
         let lo = 0,
           hi = state.lyrics.length - 1,
           index = -1;
@@ -928,12 +904,9 @@ const layoutId = `${widgetId}-layout`;
         );
       })
       .catch((e) => {
-        // 对齐 Hitokoto 小组件先例：失败时输出告警便于排查，UI 保持 i18n 错误文案
         console.warn("[MusicPlayer] 歌单加载失败", e && e.message);
         ui.title.textContent = cfg.i18n.error;
       })
       .finally(() => setLoading(false));
-
-    // 换页清理音频：Swup 容器替换时旧 audio 元素随之销毁。
   })();
 </script>

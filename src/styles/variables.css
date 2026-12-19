@@ -2,9 +2,7 @@
   --hue: 250;
   --radius-large: 1rem;
   --content-delay: 150ms;
-  /* TOC 目录高亮/悬浮过渡时长（TOC.astro 的 duration-() 与 components.css 共用） */
   --toc-transition-duration: 150ms;
-  /* 卡片悬浮过渡（上浮 / 阴影 / 底色）统一时长，见 AGENTS「卡片悬浮语言」 */
   --card-hover-duration: 300ms;
   /* 两栏布局总宽（宽屏）= 内容列 64rem(1024px) + md:px-4(2) + 侧栏(17.5) + gap(1) = 84.5rem；
      三栏共用同一内容列宽 ⇒ 总宽 103rem。
@@ -14,24 +12,14 @@
   --banner-height: 35vh;
   --banner-height-home: 65vh;
   --banner-height-extend: 30vh;
-  /* 全屏首页内容区顶部间距（原 #main-grid padding-top，现折进 panel top） */
   --banner-home-content-gap: 1.5rem;
-  /* 波浪底边相对 banner 底边的覆盖量：--banner-height-extend 是 4px 向下取整的
-     像素值，0~4px 余量会吃掉覆盖。取值 8px > 取整步长 + 安全边距，实际覆盖恒
-     ≥4px，避免过渡动画中波浪底边与背景边界亚像素错位露 1px 缝隙 */
   --wave-cover-offset: 8px;
   /* 主内容面板与 banner 的交叠量：panel top = var(--banner-height) − 此值。
      与 constants.ts MAIN_PANEL_OVERLAPS_BANNER_HEIGHT(3.5) 同值，勿单独改 */
   --panel-overlap: 3.5rem;
-  /* banner 禁用时主内容面板的顶部位置：固定导航栏 4.5rem + 1rem 间距 */
   --no-banner-panel-top: 5.5rem;
-  /* 导航栏高度（桌面/移动固定模式同值）；scroll-manager.ts NAVBAR_HEIGHT_PX 与之对应 */
   --navbar-height: 4.5rem;
-  /* banner 图片定位平移量：position=top→30vh / bottom→0 / center→15vh，
-     由 Layout.astro 按后台设置注入覆盖，此为默认兜底 */
   --bannerOffset: 15vh;
-  /* 列表模式卡片封面宽度（占卡片宽 %）：34% 使封面 16:9 高度贴合单行标题
-     卡片高度、跨阈值切换无跳变（详见 PostList.astro 的 cover-fixed 块） */
   --post-card-cover-width: 34%;
 
   --primary: oklch(0.7 0.14 var(--hue));
@@ -97,29 +85,21 @@
      注入的 :root{…} 覆盖。勿用 color-mix(primary, 白) 调淡色——低饱和主色
      混白后视觉近白 */
   --md-table-radius: calc(var(--radius-large) - 0.25rem);
-  /* 表格上下留白（em 相对表格自身 0.925em 字号，≈ 正文 0.46em） */
   --md-table-margin-y: 0.5em;
-  /* 外框与内部分割线同用 15% 主色（同 .summary-box），分开便于只调其一 */
   --md-table-border: color-mix(in oklab, var(--primary) 15%, transparent);
   --md-table-cell-bg: var(--card-bg);
   --md-table-cell-rule: color-mix(in oklab, var(--primary) 15%, transparent);
   --md-table-head-bg: var(--btn-regular-bg);
   --md-table-head-color: var(--btn-content);
   --md-table-cell-stripe: var(--btn-plain-bg-active);
-  /* 单元格内边距（em，随正文字号缩放）；列最小宽度防列过窄（本主题无滚动
-     容器包裹表格，值过大会在窄屏撑破正文） */
   --md-table-cell-padding-y: 0.5em;
   --md-table-cell-padding-x: 0.875em;
   --md-table-cell-min-width: 5rem;
 
-  /* 正文图片圆角：与表格半径、文章封面（rounded-xl）一致 */
   --md-img-radius: var(--md-table-radius);
-  /* 折叠块（details）：圆角同图片，描边同表格外框（15% 主色） */
   --md-details-radius: var(--md-img-radius);
   --md-details-border: color-mix(in oklab, var(--primary) 15%, transparent);
 
-  /* 圆角三角指示器（components.css .round-triangle 与 markdown.css details
-     summary 共用同一形状）：SVG 描边圆角，mask 上主题色 */
   --triangle-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='black' stroke='black' stroke-width='3' stroke-linejoin='round'%3E%3Cpath d='M4.5 3.5 11.5 8 4.5 12.5z'/%3E%3C/svg%3E");
 
   --admonitions-color-tip: oklch(0.7 0.14 180);
@@ -128,15 +108,9 @@
   --admonitions-color-warning: oklch(0.7 0.14 60);
   --admonitions-color-caution: oklch(0.6 0.2 25);
 
-  /* 点赞失败提示色（upvote-failed 闪烁），约 Tailwind red-400，与文章页点赞红心一致 */
   --upvote-error: oklch(0.7 0.19 22);
 }
 
-/* 卡片跟随主题色（样式开关 → 访客可在显示设置面板覆盖）：浅色模式下把卡片
-   背景从纯白换成带主题色色调的白（与 --page-bg 同彩度，卡片与页面色调一致）。
-   暗色卡片 --card-bg 本就跟随 var(--hue)，无需处理。
-   注：全屏透明 / 高级材质场景下卡片背景被半透明覆盖规则接管（!important），
-   跟随在此场景不体现，属已知取舍 */
 :root:not(.dark) body.card-follow-theme-enabled {
   --card-bg: oklch(1 0.01 var(--hue));
 }
@@ -151,8 +125,6 @@
   --btn-regular-bg-active: oklch(0.43 0.045 var(--hue));
   --btn-plain-bg-hover: oklch(0.3 0.035 var(--hue));
   --btn-plain-bg-active: oklch(0.27 0.025 var(--hue));
-  /* 卡片悬浮底色只比 --card-bg 抬一档亮度、彩度与卡片相同：与浅色（近白）同量级，
-     深色下不泛出明显主题色；改大亮度/彩度会让整卡悬浮时发紫 */
   --btn-card-bg-hover: oklch(0.26 0.015 var(--hue));
   --btn-card-bg-active: oklch(0.35 0.035 var(--hue));
   --deep-text: oklch(0.85 0.02 var(--hue));
@@ -195,8 +167,6 @@
   --admonitions-color-caution: oklch(0.65 0.2 25);
 }
 
-/* 全屏模式：首页 banner 占满整屏（100vh），延伸/平移随 --banner-height-home 推导。
-   数值对应 constants.ts 的 *_FULLSCREEN（仅作 JS 接管前的首帧兜底）。 */
 html[data-banner-display="fullscreen"] {
   --banner-height-home: 100vh;
   --banner-height-extend: 65vh;

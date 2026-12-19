@@ -1,6 +1,4 @@
 ---
-// 小组件分派片段的引用表达式：片段在 WidgetSwitch.astro 定义一次（全站一套），
-// 这里只留一行引用，条目配置以参数传入（详见 WidgetSwitch.astro 顶部注释）
 const widgetSwitchReplace = "~{::widgetSwitch(${widget})}";
 
 /**
@@ -49,14 +47,12 @@ const widgetSwitchReplace = "~{::widgetSwitch(${widget})}";
         function mount() {
           if (!query.matches || host.dataset.mounted === "true") return;
           host.dataset.mounted = "true";
-          // 先挂内容再显示：否则会闪一下空侧栏
           host.appendChild(template.content.cloneNode(true));
           document.documentElement.classList.add("has-mobile-sidebar");
           host.classList.remove("hidden");
         }
 
         mount();
-        // 桌面 → 移动（拖窄 / 转屏）时补挂一次；移动 → 桌面不卸载，交给 md:hidden 收起
         if (query.addEventListener) query.addEventListener("change", mount);
       })();
     </script>

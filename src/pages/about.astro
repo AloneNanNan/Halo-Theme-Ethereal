@@ -1,8 +1,4 @@
 ---
-// 关于页面模板（Halo 自定义页面，模板选 about），配置来自 extendPages.about。数据源：
-// 项目集插件 / 技能页设置 / 友链插件 random(N) / 文章 + 瞬间（extend-pages.js 归并）/
-// flow-post 订阅；「个人简介」服务端直出纯文本、脚本再重建段落。两栏阈值 880px 大于内容
-// 列宽 872px，分栏暂不触发（已知预期）。
 import MainGridLayout from "../layouts/MainGridLayout.astro";
 import "../styles/about.css";
 ---
@@ -12,7 +8,6 @@ import "../styles/about.css";
   description="#{page.about.description(${site.title})}"
 >
   <Fragment slot="head">
-    <!-- 独立页面 canonical（开关见「杂项设置 → SEO 设置」）；og 标签由 Layout.astro 统一输出 -->
     <link
       rel="canonical"
       th:href="@{${site.url + singlePage.status.permalink}}"
@@ -65,11 +60,7 @@ import "../styles/about.css";
           : ident?.actions.?[#this.label != null and #this.label != '' and #this.url != null and #this.url != '']}"
     >
       <div class="relative z-1 flex flex-col gap-5 sm:flex-row sm:items-center">
-        <!-- 头像：本卡单独设置优先；留空回落到侧栏「个人简介小组件」的头像
-             （该字段默认值就是主题内置头像，两者都空时也用它兜底，不留破图） -->
         <span class="about-avatar">
-          <!-- 头像与右侧 h1 是同一身份，语义上属装饰（空 alt），
-               避免读屏把名字播报两遍 -->
           <img
             class="about-avatar__image"
             th:src="${avatarSrc}"
@@ -99,12 +90,6 @@ import "../styles/about.css";
           >
             一句话简介
           </p>
-          <!-- 状态：启用侧栏「在线状态」时用可点击的胶囊（与侧栏头像卡同源，
-               由 profile-status.ts 委托切换），否则回退 ident.status 静态文案。
-               图标/动效类名与 Profile.astro 的 th:case 分支逐字面量一致
-               （Tailwind 只认完整字面量，别运行时拼类名）。 -->
-          <!-- 无障碍名 = 可见文案 + sr-only 的「切换当前状态」：胶囊有可见文本，
-               写死 aria-label 会违反 WCAG 2.5.3（Label in Name）。 -->
           <button
             type="button"
             class="about-status about-status-pill"
@@ -175,7 +160,6 @@ import "../styles/about.css";
                 暂时离开
               </span>
             </span>
-            <!-- 在线（默认分支） -->
             <span th:case="*" class="about-status-item">
               <span class="about-status-ico icon-[mingcute--leaf-fill] text-green-500 status-pulse"></span>
               <span
@@ -228,17 +212,12 @@ import "../styles/about.css";
         </div>
       </div>
 
-      <!-- 右下角大图标水印：与各页页头 PageHeader 的 .ph-watermark 同款（本卡是
-           自定义身份卡、无 PageHeader，手动补一枚保持家族观感；纯装饰） -->
       <span
         class="about-hero-watermark icon-[material-symbols--person-rounded]"
         aria-hidden="true"
       ></span>
     </section>
 
-    <!-- ================= ② 顶部导航（长条菜单） =================
-        条目完全自定义（设置 → 关于页面 → 顶部导航卡片）；全空不渲染；链接留空 = 指向
-        当前页（自动带 is-active / aria-current="page"）。 -->
     <nav
       class="card-base about-subnav onload-animation mb-4"
       th:if="${cfg?.nav?.enable != false and cfg?.nav?.items != null and not #lists.isEmpty(cfg?.nav?.items)}"
@@ -263,13 +242,9 @@ import "../styles/about.css";
       </a>
     </nav>
 
-    <!-- ================= ③ 两栏正文 ================= -->
     <div class="about-cols-wrap">
       <div class="about-cols">
-        <!-- ---------- 主列 ---------- -->
         <div class="about-col-main">
-          <!-- 关于我（个人简介卡片）：显隐与内容都取自 cfg.intro。
-               引语与正文都为空时整卡不渲染，避免留一张只有标题的空卡（同其它内容卡口径）。 -->
           <section
             class="card-base onload-animation"
             th:if="${cfg?.intro?.enable != false and (!#strings.isEmpty(cfg?.intro?.quote) or !#strings.isEmpty(cfg?.intro?.intro))}"
@@ -289,9 +264,6 @@ import "../styles/about.css";
             >
               引语
             </blockquote>
-            <!-- 正文先由服务端直出纯文本（.about-paragraphs 的 pre-line 让换行可见），
-                 extend-pages.js 再清空本容器、按同一份 th:data-lines 重建成 <p> 段落 ——
-                 保证有 / 无 JS 都读得到正文，且文本同源不额外增加体积。 -->
             <div
               class="about-paragraphs"
               data-lines-render="paragraphs"
@@ -301,9 +273,6 @@ import "../styles/about.css";
             ></div>
           </section>
 
-          <!-- 本人项目：数据 = 「项目集」插件（plugin metadata.name = portfolio），
-               按其默认排序取前 N 个，点击进项目详情页；插件未安装时整卡隐藏
-               （直接调 Finder 会抛异常）。techStacks 是字符串数组，直接 th:each 渲染。 -->
           <section
             class="card-base onload-animation"
             th:if="${cfg?.projects?.enable != false and projects != null and projects.items != null and not #lists.isEmpty(projects.items)}"
@@ -315,7 +284,6 @@ import "../styles/about.css";
               >
                 本人项目
               </h2>
-              <!-- 文字走 i18n、地址是插件固定路由 /portfolio；@{} 兼容部署上下文路径 -->
               <a
                 class="about-section-link"
                 th:if="${cfg?.projects?.showMore != false}"
@@ -325,7 +293,6 @@ import "../styles/about.css";
               </a>
             </div>
             <div class="about-proj-grid">
-              <!-- 不放图标：项目模型没有图标字段，按下标编一套等于假信息；右上角保留外链箭头 -->
               <a
                 class="about-proj"
                 th:each="project : ${projects.items}"
@@ -360,9 +327,6 @@ import "../styles/about.css";
             </div>
           </section>
 
-          <!-- 最近提交：最新文章 + 最新瞬间服务端直出（无 JS 也完整），样式为时间轴；瞬间
-               正文先剥标签当纯文本。行上 data-time 供客户端归并、按 data-count 截断；
-               无 JS 时按服务端顺序完整展示。 -->
           <section
             class="card-base onload-animation"
             th:if="${cfg?.activity?.enable != false and (aboutPostCount + aboutMomentCount) > 0}"
@@ -414,7 +378,6 @@ import "../styles/about.css";
                       标题
                     </span>
                   </span>
-                  <!-- 箭头放进 <a> 内部：悬停高亮（胶囊底）要把它一起包住 -->
                   <span
                     class="about-activity-arrow icon-[material-symbols--arrow-outward-rounded]"
                     aria-hidden="true"
@@ -458,7 +421,6 @@ import "../styles/about.css";
                     >
                       内容
                     </span>
-                    <!-- 无正文的瞬间（例如只发了一张图）没有可展示文本，退回 i18n 通用文案 -->
                     <span
                       class="about-activity-title"
                       th:unless="${!#strings.isEmpty(momentText)}"
@@ -467,7 +429,6 @@ import "../styles/about.css";
                       分享了一条瞬间
                     </span>
                   </span>
-                  <!-- 箭头放进 <a> 内部：悬停高亮（胶囊底）要把它一起包住 -->
                   <span
                     class="about-activity-arrow icon-[material-symbols--arrow-outward-rounded]"
                     aria-hidden="true"
@@ -478,12 +439,7 @@ import "../styles/about.css";
           </section>
         </div>
 
-        <!-- ---------- 侧列 ---------- -->
         <div class="about-col-side">
-          <!-- 我的技能：数据 = 「技能页面」设置里的技能，按 category 分 5 组展示
-               （写死分组而非动态归并：分类是固定枚举，写死才能直接对上 i18n key 且顺序稳定）。
-               分组为空则不渲染该组，全空则整卡隐藏；分组数据已在顶层 th:with 过滤「名称非空」。
-               胶囊纯展示不可点；右上角「全部技能」按钮由设置里的开关 + 地址控制。 -->
           <section
             class="card-base onload-animation"
             th:if="${cfg?.skills?.enable != false and skillItems != null and not #lists.isEmpty(skillItems)}"
@@ -495,9 +451,6 @@ import "../styles/about.css";
               >
                 我的技能
               </h2>
-              <!-- 右上角「全部技能 →」：与「本人项目」同一套写法（文字走 i18n、地址来自设置）。
-                   ml-auto 把它推到行尾；本卡用 .about-card-head（flex 卡头）而非
-                   .about-card-head-row，因为要留出 ml-auto 推到行尾的空间。 -->
               <a
                 class="about-section-link ml-auto"
                 th:if="${skillsShowMore and !#strings.isEmpty(skillsUrl)}"
@@ -614,11 +567,6 @@ import "../styles/about.css";
             </div>
           </section>
 
-          <!-- 我的朋友：卡片墙（圆形 logo + 名称 + 单行描述，两列网格）。
-               数据源 = 友链插件 linkFinder.random(N)（N = 设置里的「显示数量」），
-               服务端每次请求随机取 N 条 ⇒「刷新换一批」零 JS，超量条目也不下发到前台。
-               ⚠️ 依赖插件的 random(maxSize)：若插件版本不支持会渲染抛错，届时把顶层
-               th:with 的 friendLinks 换回 linkFinder.groupBy()，本段按分组两轮遍历即可。 -->
           <section
             class="card-base onload-animation"
             th:if="${cfg?.friends?.enable != false and friendLinks != null and !#lists.isEmpty(friendLinks)}"
@@ -631,7 +579,6 @@ import "../styles/about.css";
                 我的朋友
               </h2>
             </div>
-            <!-- logo / url 只接受 http、//、/ 开头；url 非法时只渲染卡片不生成 href -->
             <div class="about-friends">
               <a
                 class="about-friend"
@@ -710,9 +657,6 @@ import "../styles/about.css";
             </div>
           </section>
 
-          <!-- 订阅卡片：邮箱订阅推送（flow-post 插件，自建主题表单直连其公开接口，
-               接口地址与提交逻辑见 extend-pages.ts，样式见 about.css ⑫-B）。
-               插件缺失（或开关关闭）时整卡不渲染。 -->
           <div
             th:with="aboutSubscribe=${cfg?.subscribe},
               followPlugin=${pluginFinder != null and pluginFinder.available('flow-post')}"
@@ -736,7 +680,6 @@ import "../styles/about.css";
               >
                 订阅本站，第一时间收到文章更新
               </p>
-              <!-- 邮箱订阅表单（提交逻辑与文案切换约束见 extend-pages.ts） -->
               <form id="about-subscribe-form">
                 <div class="about-subscribe-row">
                   <input
@@ -761,7 +704,6 @@ import "../styles/about.css";
                     </span>
                   </button>
                 </div>
-                <!-- 提交结果（成功/失败），由 extend-pages.ts 填充与显隐 -->
                 <p class="about-subscribe-msg" hidden></p>
               </form>
             </section>
@@ -770,9 +712,6 @@ import "../styles/about.css";
       </div>
     </div>
 
-    <!-- ================= ④ 页脚卡 ================= -->
-    <!-- 页脚卡：小标题 + 文案 + 链接按钮（结构化设置，最多 5 条由设置项 max 限制）。
-         图标与技能胶囊 / 身份卡按钮同一套：iconify 内联 SVG 走 th:utext，留空不渲染。 -->
     <section
       class="card-base about-footer-card onload-animation mb-4"
       th:if="${cfg?.footer?.enable != false and ((!#strings.isEmpty(cfg?.footer?.motto)) or (cfg?.footer?.linkItems != null and !#lists.isEmpty(cfg?.footer?.linkItems)))}"
@@ -817,8 +756,6 @@ import "../styles/about.css";
     </section>
   </div>
 
-  <!-- extend-pages.js：个人简介正文的段落重建（服务端已直出同一份纯文本兜底）
-       + 「最近提交」两组数据按 data-time 归并排序 -->
   <script
     is:inline
     src={`${import.meta.env.BASE_URL.replace(/\/+$/, "")}/assets/extend-pages.js?v=${ASSET_VERSION}`}
