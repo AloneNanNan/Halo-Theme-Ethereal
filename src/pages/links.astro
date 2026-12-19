@@ -41,6 +41,126 @@ import PageHeader from "../components/control/PageHeader.astro";
         text-decoration: underline;
       }
 
+      .links-toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem 1rem;
+        flex-wrap: wrap;
+        min-height: 2.75rem;
+      }
+      .links-avatars {
+        display: flex;
+        align-items: center;
+        min-width: 0;
+      }
+      .links-avatar {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex: none;
+        width: 2.5rem;
+        height: 2.5rem;
+        overflow: hidden;
+        border: 2px solid var(--card-bg);
+        border-radius: 9999px;
+        background: var(--btn-regular-bg);
+        color: var(--primary);
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+        transition:
+          transform 0.25s cubic-bezier(0.4, 0, 0.2, 1),
+          margin-left 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+          box-shadow 0.25s;
+      }
+      .links-avatar img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      .links-avatar + .links-avatar,
+      .links-avatar + .links-avatar-more {
+        margin-left: -1rem;
+      }
+      @media (min-width: 561px) {
+        .links-avatars:not(:has(.links-avatar:nth-child(13))):hover
+          .links-avatar
+          + .links-avatar,
+        .links-avatars:not(:has(.links-avatar:nth-child(13))):hover
+          .links-avatar
+          + .links-avatar-more {
+          margin-left: -0.375rem;
+        }
+      }
+      .links-avatar:hover {
+        z-index: 3;
+        transform: translateY(-5px) scale(1.07);
+        box-shadow:
+          0 0 0 2px var(--primary),
+          0 8px 18px color-mix(in oklab, var(--primary) 35%, transparent);
+      }
+      .links-avatar-more {
+        display: grid;
+        place-items: center;
+        flex: none;
+        width: auto;
+        min-width: 2.5rem;
+        height: 2.5rem;
+        padding: 0 0.375rem;
+        border: 2px solid var(--card-bg);
+        border-radius: 9999px;
+        background: var(--deep-text);
+        color: var(--card-bg);
+        font-size: 0.75rem;
+        font-weight: 700;
+        user-select: none;
+        transition: margin-left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+      @media (max-width: 1023px) {
+        .links-avatar:nth-child(n + 17) {
+          display: none;
+        }
+      }
+      @media (max-width: 767px) {
+        .links-avatar:nth-child(n + 13) {
+          display: none;
+        }
+      }
+      @media (max-width: 560px) {
+        .links-avatar:nth-child(n + 9) {
+          display: none;
+        }
+        .links-avatar,
+        .links-avatar-more {
+          width: 2rem;
+          height: 2rem;
+          font-size: 0.7rem;
+        }
+        .links-avatar + .links-avatar,
+        .links-avatar + .links-avatar-more,
+        .links-avatars:hover .links-avatar + .links-avatar,
+        .links-avatars:hover .links-avatar + .links-avatar-more {
+          margin-left: -0.75rem;
+        }
+        .links-avatar-more {
+          width: auto;
+          min-width: 2rem;
+          padding: 0 0.3rem;
+        }
+        .links-toolbar .random-visit-btn {
+          height: 2.25rem;
+          padding: 0 0.9rem;
+          font-size: 0.75rem;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .links-avatar,
+        .links-avatar-more {
+          transition: none;
+        }
+      }
+
       .links-search {
         position: relative;
       }
@@ -156,21 +276,6 @@ import PageHeader from "../components/control/PageHeader.astro";
         },
       ]}
     >
-      <button
-        th:if="${theme.config?.links?.features?.enable_random_visit != false && not #lists.isEmpty(groups)}"
-        type="button"
-        id="random-visit-btn"
-        th:attr="data-random-groups=${theme.config?.links?.features?.random_visit_groups}"
-        class="random-visit-btn act-outline group w-fit active:scale-95"
-        title="随机访问一个友链"
-        th:title="#{page.links.randomVisitTitle}"
-        slot="right"
-      >
-        <span class="random-visit-icon icon-[material-symbols--shuffle-rounded] text-base"></span>
-        <span class="random-visit-label" th:text="#{page.links.randomVisit}">
-          随机访问
-        </span>
-      </button>
       <a
         th:if="${theme.config?.links?.features?.enable_apply_btn != false and linkApplicationEnabled == true}"
         id="link-apply-anchor"
@@ -210,6 +315,60 @@ import PageHeader from "../components/control/PageHeader.astro";
   </div>
 
   <section class="card-base onload-animation mb-4 px-6 py-6 md:px-9">
+    <div
+      th:if="${not #lists.isEmpty(groups) and theme.config?.links?.features?.enable_random_visit != false}"
+      th:with="rawAvatarMax=${#strings.isEmpty(theme.config?.links?.features?.avatar_max) ? 10 : #conversions.convert(theme.config?.links?.features?.avatar_max, 'java.lang.Integer')}, avatarMax=${rawAvatarMax > 20 ? 20 : (rawAvatarMax < 1 ? 1 : rawAvatarMax)}, allTotal=${#aggregates.sum(groups.![links.size()])}"
+      class="links-toolbar mb-4"
+    >
+      <div th:if="${allTotal > 0}" class="links-avatars" aria-hidden="true">
+        <div
+          th:each="group, groupStat : ${groups}"
+          th:if="${#lists.isEmpty(param.group) or #lists.contains(param.group, group.spec.displayName)}"
+          th:with="groupOffset=${#lists.isEmpty(param.group) and groupStat.index > 0 ? #aggregates.sum(groups.subList(0, groupStat.index).![links.size()]) : 0}"
+          th:remove="tag"
+        >
+          <span
+            th:each="link, linkStat : ${group.links}"
+            th:if="${groupOffset + linkStat.index < avatarMax}"
+            class="links-avatar"
+          >
+            <img
+              th:if="${not #strings.isEmpty(link.spec.logo)}"
+              th:src="${link.spec.logo != null and (link.spec.logo.startsWith('http') or link.spec.logo.startsWith('//') or link.spec.logo.startsWith('/')) ? link.spec.logo : null}"
+              th:alt="${link.spec.displayName}"
+              loading="lazy"
+            />
+            <span
+              th:unless="${not #strings.isEmpty(link.spec.logo)}"
+              class="icon-[material-symbols--link-rounded] text-base"
+            ></span>
+          </span>
+          <span
+            th:if="${not #lists.isEmpty(param.group) and #lists.size(group.links) > avatarMax}"
+            class="links-avatar-more"
+            th:text="|+${#lists.size(group.links) - avatarMax}|"
+          ></span>
+        </div>
+        <span
+          th:if="${#lists.isEmpty(param.group) and allTotal > avatarMax}"
+          class="links-avatar-more"
+          th:text="|+${allTotal - avatarMax}|"
+        ></span>
+      </div>
+      <button
+        type="button"
+        id="random-visit-btn"
+        th:attr="data-random-groups=${theme.config?.links?.features?.random_visit_groups}"
+        class="random-visit-btn btn-regular group h-11 rounded-xl px-5 text-sm font-bold active:scale-95"
+        title="随机访问一个友链"
+        th:title="#{page.links.randomVisitTitle}"
+      >
+        <span class="random-visit-icon icon-[material-symbols--shuffle-rounded] mr-1.5 text-base"></span>
+        <span class="random-visit-label" th:text="#{page.links.randomVisit}">
+          随机访问
+        </span>
+      </button>
+    </div>
     <div
       th:if="${not #lists.isEmpty(groups) and theme.config?.links?.features?.enable_search != false}"
       class="links-search mb-4"

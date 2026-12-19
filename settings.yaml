@@ -2522,6 +2522,7 @@ spec:
             enable_comment: true
             enable_apply_btn: true
             enable_random_visit: true
+            avatar_max: 10
             random_visit_groups: ""
             enable_search: true
           children:
@@ -2541,8 +2542,18 @@ spec:
               name: enable_random_visit
               id: random_visit_enable
               value: true
-              label: 显示随机访问按钮
-              help: "在友链页面标题右侧显示随机访问按钮，点击随机跳转到一个友链"
+              label: 显示头像排列与随机访问按钮
+              help: "在友链列表上方显示头像排列与随机访问按钮：头像排列在搜索框上方左侧，随机访问按钮在右侧，点击随机跳转到一个友链；关闭后两者都不显示"
+            - $formkit: number
+              name: avatar_max
+              if: "$get(random_visit_enable).value"
+              value: 10
+              min: 1
+              max: 20
+              step: 1
+              validation: "min:1|max:20"
+              label: 头像排列最大数量
+              help: "最多显示多少个友链头像，超出部分以 +N 折叠；默认 10，最大 20"
             - $formkit: textarea
               name: random_visit_groups
               if: "$get(random_visit_enable).value"

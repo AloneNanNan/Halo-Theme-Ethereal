@@ -602,6 +602,12 @@ export interface LinksFeatures {
   enable_comment: boolean;
   enable_apply_btn: boolean;
   enable_random_visit: boolean;
+  /**
+   * 头像排列最大数量（1~20，默认 10）。
+   * 注意：Halo FormKit 的 number 字段实际存出来的可能是字符串，模板侧需先经
+   * #conversions.convert(..., 'java.lang.Integer') 再参与比较。
+   */
+  avatar_max?: number | string;
   random_visit_groups: string;
   enable_search: boolean;
 }
