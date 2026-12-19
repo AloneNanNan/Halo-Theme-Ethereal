@@ -21,6 +21,9 @@ allowBuilds:
 # - glob 10.x（archiver-utils 打包用）/ minimatch 9.x、10.x（glob、nodemon 用）存在
 #   AbortSignal 绕过与 ReDoS（GHSA-3g3m-2fjr-6pw4 / GHSA-g3hv-75wg-m249），修复只在
 #   glob 14 / minimatch 11；glob 7 不受影响故按主版本锁定，避免误伤老包
+# - css-what < 8.1.0 存在 3 个 moderate（选择器 CSS 注入、深嵌套解析/序列化栈溢出，
+#   GHSA-4x64-245j-54h4、GHSA-2xp8-p559-r942、GHSA-9j36-46c5-8qff），仅构建期由
+#   svgo / microbundle 使用；8.1.0 为 ESM-only，要求 Node >= 20.19（项目 >= 22.12）
 overrides:
   serialize-javascript: ^7.1.3
   fast-uri: ^3.1.9
@@ -33,3 +36,4 @@ overrides:
   "minimatch@10": ^11.0.1
   source-map-js: ^1.2.2
   postcss-selector-parser: 7.1.6
+  "css-what@<8.1.0": 8.1.0
