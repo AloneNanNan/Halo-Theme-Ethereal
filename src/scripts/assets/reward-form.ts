@@ -8,6 +8,7 @@ import {
   resetPageScrollLock,
   unlockPageScroll,
 } from "../../utils/scroll-lock";
+import { toast } from "../../utils/toast";
 
 var t =
   window.__etherealI18n ||
@@ -120,24 +121,8 @@ type RewardFormWindow = Window & {
     }
   }
 
-  function clearMessage() {
-    var msg = byId("reward-form-message");
-    if (!msg) return;
-    msg.textContent = "";
-    msg.className = "link-apply-message";
-  }
-
   function showNeedLogin() {
-    showMessage(t("page.reward.formNeedLogin", "请先登录后再提交打赏信息"));
-  }
-
-  function showMessage(text: string, type?: "success") {
-    var msg = byId("reward-form-message");
-    if (!msg) return;
-    msg.textContent = text;
-    msg.className =
-      "link-apply-message is-visible" +
-      (type === "success" ? " is-success" : " is-error");
+    toast(t("page.reward.formNeedLogin", "请先登录后再提交打赏信息"), "error");
   }
 
   function refreshCaptcha() {
@@ -153,8 +138,9 @@ type RewardFormWindow = Window & {
       .then(function (res) {
         guard.done();
         if (res.status === 429) {
-          showMessage(
+          toast(
             t("page.reward.formCaptchaBusy", "验证码获取过于频繁，请稍后再试"),
+            "error",
           );
           throw new Error("captcha-busy");
         }
@@ -181,11 +167,12 @@ type RewardFormWindow = Window & {
         var img = captchaImg();
         if (img) img.removeAttribute("src");
         if (!err || err.message !== "captcha-busy") {
-          showMessage(
+          toast(
             t(
               "page.reward.formCaptchaFailed",
               "验证码加载失败，请点击图片重试",
             ),
+            "error",
           );
         }
       });
@@ -255,7 +242,6 @@ type RewardFormWindow = Window & {
     modal.classList.add("is-open");
     modal.setAttribute("aria-hidden", "false");
     lockPageScroll();
-    clearMessage();
     captureIdleLabel();
     if (hasCaptcha() && !state.captchaLoaded) refreshCaptcha();
     checkLogin();
@@ -290,7 +276,6 @@ type RewardFormWindow = Window & {
       showNeedLogin();
       return;
     }
-    clearMessage();
 
     var amountEl = input("amount");
     var nicknameEl = input("nickname");
@@ -309,7 +294,7 @@ type RewardFormWindow = Window & {
     var captchaCode = captchaEl ? captchaEl.value.trim() : "";
 
     if (!rawAmount) {
-      showMessage(t("page.reward.formAmountRequired", "请填写打赏金额"));
+      toast(t("page.reward.formAmountRequired", "请填写打赏金额"), "error");
       if (amountEl) amountEl.focus();
       return;
     }
@@ -319,41 +304,47 @@ type RewardFormWindow = Window & {
       amount <= 0 ||
       amount > MAX_AMOUNT
     ) {
-      showMessage(
+      toast(
         t(
           "page.reward.formAmountInvalid",
           "打赏金额不合法（需大于 0 且最多两位小数）",
         ),
+        "error",
       );
       if (amountEl) amountEl.focus();
       return;
     }
     if (!nickname) {
-      showMessage(t("page.reward.formNicknameRequired", "请填写昵称"));
+      toast(t("page.reward.formNicknameRequired", "请填写昵称"), "error");
       if (nicknameEl) nicknameEl.focus();
       return;
     }
     if (transactionEl && !transactionNo) {
-      showMessage(t("page.reward.formTransactionRequired", "请填写交易单号"));
+      toast(
+        t("page.reward.formTransactionRequired", "请填写交易单号"),
+        "error",
+      );
       transactionEl.focus();
       return;
     }
     if (avatar && !/^https?:\/\//i.test(avatar)) {
-      showMessage(
+      toast(
         t("page.reward.formAvatarInvalid", "头像链接需以 http(s):// 开头"),
+        "error",
       );
       if (avatarEl) avatarEl.focus();
       return;
     }
     if (captchaEl) {
       if (!captchaCode) {
-        showMessage(t("page.reward.formCaptchaRequired", "请输入验证码"));
+        toast(t("page.reward.formCaptchaRequired", "请输入验证码"), "error");
         captchaEl.focus();
         return;
       }
       if (!state.captchaId) {
-        showMessage(
+        toast(
           t("page.reward.formCaptchaFailed", "验证码加载失败，请点击图片重试"),
+          "error",
         );
         return;
       }
@@ -391,7 +382,7 @@ type RewardFormWindow = Window & {
 
     function handlePayload(data: Record<string, unknown>): void {
       if (status >= 200 && status < 300) {
-        showMessage(
+        toast(
           String(
             data.message ||
               t("page.reward.formSuccess", "已提交，等待站长确认后展示"),
@@ -412,7 +403,7 @@ type RewardFormWindow = Window & {
         status === 429
           ? t("page.reward.formRateLimited", "提交过于频繁，请稍后再试")
           : data.message || t("page.reward.formFailed", "提交失败，请稍后再试");
-      showMessage(String(text));
+      toast(String(text), "error");
     }
 
     var guard = withTimeout();
@@ -439,7 +430,10 @@ type RewardFormWindow = Window & {
       })
       .catch(function () {
         guard.done();
-        showMessage(t("page.reward.formNetworkError", "网络异常，请稍后再试"));
+        toast(
+          t("page.reward.formNetworkError", "网络异常，请稍后再试"),
+          "error",
+        );
         finish();
       });
   }

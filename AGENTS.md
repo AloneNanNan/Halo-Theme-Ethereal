@@ -255,6 +255,13 @@ widget.sticky == false and widgets.subList(0, widgetStat.index).?[#this.sticky =
 - **状态胶囊**：登录用户可点，点击走 `profile-status.ts` 的 `openStatusModal`（经 `window.__etherealStatusApi` 桥接，无 app.ts 的插件页整块隐藏）；无主题配置权限由模态框提示。状态变化由 `ethereal:status-changed` 事件广播；读写统一 `window.__themeConfig`（见 6.5），避免胶囊停在 SSR 旧状态。
 - **挂载位置**：脚本随组件加载（不依赖 app.ts）；导航栏在 Swup 容器外，换页靠 `page:load` 收起；勿把面板移进 `#swup-container`。
 
+### 6.11 全局 toast 通知
+
+- **容器与样式**：常驻容器 `[data-ethereal-toast]` 渲染在 `Layout.astro` 的 `</body>` 前、`<halo:footer />` 之前，必须在 Swup 容器外；`src/styles/toast.css` 需同时被 `src/scripts/app.ts` 与 `pages/layout.astro` 引入（插件页也渲染 Navbar 的样式面板与账户面板，漏引会无样式）。插件页没有 `Layout.astro` 的容器，`toast.ts` 缺失时会兜底创建。
+- **调用与共享**：`src/utils/toast.ts` 导出 `toast(message, type)`，`type` 为 `info` / `success` / `error`（`info` / `success` 2200ms，`error` 3200ms），单实例覆盖式；挂 `window.__etherealToast` 供内联脚本调用。经典脚本各自打包一份本模块，计时器必须挂 `window.__etherealToastTimer`，否则多条脚本的提示会互相覆盖/提前消失。
+- **层级**：`toast.css` 的 `z-index`（100001）必须高于 `external-link-modal`（100000）与 `link-apply-modal`（9999），否则模态框内的提示会被遮住。
+- **文案与边界**：脚本用到的文案走 `window.__etherealI18n`，需同步三份 `i18n/*.properties` 与 `Layout.astro` 的 `i18nInlineScript`（`pages/layout.astro` 无 i18n 注入时走中文 fallback）；提交类模态框成功后不自动关闭；背景加载失败（一言 / 天气 / 音乐 / 热门文章）维持内联展示不弹 toast；页面私有 toast 已统一移除，新增提示一律走全局 toast。
+
 ## 7. 常见坑（务必注意）
 
 **构建与产物**

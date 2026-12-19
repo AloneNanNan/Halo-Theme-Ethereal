@@ -16,6 +16,10 @@ interface Window {
     toggle: () => void;
   };
   __etherealFloatingControlsReposition?: () => void;
+  __etherealToast?: (
+    message: string,
+    type?: "info" | "success" | "error",
+  ) => void;
 }
 
 declare namespace astroHTML.JSX {

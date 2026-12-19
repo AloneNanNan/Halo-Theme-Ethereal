@@ -50,13 +50,19 @@
     type FullscreenLayoutMode,
   } from "../../utils/setting-utils";
   import { t } from "../../utils/i18n";
+  import { toast } from "../../utils/toast";
 
   let hue = $state(getHue());
   const defaultHue = getDefaultHue();
   const hueFixed = isHueFixed();
 
+  function notifyReset() {
+    toast(t("display.resetDone", "已恢复默认"), "success");
+  }
+
   function resetHue() {
     hue = getDefaultHue();
+    notifyReset();
   }
 
   $effect(() => {
@@ -242,11 +248,13 @@
   function resetWallpaperModeBtn() {
     resetWallpaperMode();
     wallpaperMode = getDefaultBannerDisplay();
+    notifyReset();
   }
 
   function resetFullscreenLayoutBtn() {
     resetFullscreenLayout();
     fullscreenLayout = getDefaultFullscreenLayout();
+    notifyReset();
   }
 
   function resetWallpaperSettingsBtn() {
@@ -254,6 +262,7 @@
     resetBannerTitle();
     wave = getDefaultWave();
     bannerTitle = getDefaultBannerTitle();
+    notifyReset();
   }
 
   function chooseLayout(mode: PostListLayoutMode) {
@@ -264,6 +273,7 @@
   function resetLayout() {
     resetPostListLayout();
     layout = serverLayout();
+    notifyReset();
   }
 
   function toggleCardBorder() {
@@ -297,11 +307,13 @@
     cardFollowTheme = getDefaultCardFollowTheme();
     navbarBlur = getDefaultNavbarBlur();
     postListMasonry = getDefaultPostListMasonry();
+    notifyReset();
   }
 
   function resetSakuraBtn() {
     resetSakura();
     sakura = getDefaultSakuraEnabled();
+    notifyReset();
   }
 
   function applyOpacity() {
@@ -322,6 +334,7 @@
     wallpaperOpacity = Math.round(p.opacity * 100);
     wallpaperBlur = Math.round(p.blur);
     wallpaperCardAlpha = Math.round(p.cardAlpha * 100);
+    notifyReset();
   }
 </script>
 

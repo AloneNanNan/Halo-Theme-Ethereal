@@ -4,8 +4,15 @@ import {
   safeRemoveItem,
   safeSetItem,
 } from "../../utils/safe-storage";
+import { toast } from "../../utils/toast";
 
 (function () {
+  var t =
+    window.__etherealI18n ||
+    function (_key, fallback) {
+      return fallback;
+    };
+
   function init() {
     document.querySelectorAll(".moment-upvote-btn").forEach(function (btn) {
       if (btn.dataset.upvoteBound) return;
@@ -35,6 +42,7 @@ import {
           })
           .catch(function (e) {
             console.warn("[Upvote] 点赞失败", e && e.message);
+            toast(t("common.likeFailed", "点赞失败，请稍后再试"), "error");
             safeRemoveItem(key);
             btn.classList.remove("is-upvoted");
             if (countEl)

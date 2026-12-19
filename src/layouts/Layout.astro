@@ -42,6 +42,7 @@ const i18nInlineScript = `<script th:inline="javascript">
   window.i18nResources = {
     "search.loading": \`[(#{search.loading})]\`,
     "search.noResults": \`[(#{search.noResults})]\`,
+    "search.failed": \`[(#{search.failed})]\`,
     "search.panel": \`[(#{search.panel})]\`,
     "search.placeholder": \`[(#{search.placeholder})]\`,
     "theme.color": \`[(#{theme.color})]\`,
@@ -74,6 +75,7 @@ const i18nInlineScript = `<script th:inline="javascript">
     "display.tabEffects": \`[(#{display.tabEffects})]\`,
     "display.effectsSettings": \`[(#{display.effectsSettings})]\`,
     "display.sakura": \`[(#{display.sakura})]\`,
+    "display.resetDone": \`[(#{display.resetDone})]\`,
     "nav.language": \`[(#{nav.language})]\`,
     "nav.lightDark": \`[(#{nav.lightDark})]\`,
     "widget.music.noPlaying": \`[(#{widget.music.noPlaying})]\`,
@@ -134,6 +136,8 @@ const i18nInlineScript = `<script th:inline="javascript">
     "welcome.close": \`[(#{welcome.close})]\`,
     "common.close": \`[(#{common.close})]\`,
     "common.copy": \`[(#{common.copy})]\`,
+    "common.copyFailed": \`[(#{common.copyFailed})]\`,
+    "common.likeFailed": \`[(#{common.likeFailed})]\`,
     "fragment.layout.toToc": \`[(#{fragment.layout.toToc})]\`,
     "page.archives.count": \`[(#{page.archives.count})]\`,
     "page.archives.subtitleCount": \`[(#{page.archives.subtitleCount})]\`,
@@ -143,6 +147,7 @@ const i18nInlineScript = `<script th:inline="javascript">
     "post.previewAlt": \`[(#{post.previewAlt})]\`,
     "post.copyLink": \`[(#{post.copyLink})]\`,
     "post.saveImage": \`[(#{post.saveImage})]\`,
+    "post.saveFailed": \`[(#{post.saveFailed})]\`,
     "post.copied": \`[(#{post.copied})]\`,
     "post.scanCode": \`[(#{post.scanCode})]\`,
     "post.rewardSupport": \`[(#{post.rewardSupport})]\`,
@@ -185,6 +190,9 @@ const i18nInlineScript = `<script th:inline="javascript">
     "page.about.subscribeSubmitting": \`[(#{page.about.subscribeSubmitting})]\`,
     "page.about.subscribeSuccess": \`[(#{page.about.subscribeSuccess})]\`,
     "page.about.subscribeFail": \`[(#{page.about.subscribeFail})]\`,
+    "page.about.subscribeEmailRequired": \`[(#{page.about.subscribeEmailRequired})]\`,
+    "page.about.subscribeEmailInvalid": \`[(#{page.about.subscribeEmailInvalid})]\`,
+    "userPanel.markAllReadFailed": \`[(#{userPanel.markAllReadFailed})]\`,
   };
 </script>`;
 
@@ -811,6 +819,12 @@ const themeSettingScript = `<script type="application/json" id="theme-config" th
       defer
       is:inline
     ></script>
+    <div
+      class="ethereal-toast"
+      data-ethereal-toast
+      role="status"
+      aria-live="polite"
+    ></div>
     <Fragment set:html={"<halo:footer />"} />
   </body>
 </html>

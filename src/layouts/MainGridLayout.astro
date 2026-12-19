@@ -632,7 +632,12 @@ const {
       function doRandomFish(btn) {
         var urls = getUrls();
         if (urls.length === 0) {
-          alert(t("page.friends.noRandomPosts", "暂无朋友圈文章可随机跳转"));
+          if (typeof window.__etherealToast === "function") {
+            window.__etherealToast(
+              t("page.friends.noRandomPosts", "暂无朋友圈文章可随机跳转"),
+              "info",
+            );
+          }
           stopSwing(btn);
           return;
         }

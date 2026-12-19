@@ -4,6 +4,7 @@
 // 收款码 / 文案 / 爱发电地址由服务端经按钮 data-* 传入（空串 = 未配置）。
 import { getThemeConfig } from "./_theme-config";
 import { lockPageScroll, unlockPageScroll } from "../../utils/scroll-lock";
+import { toast } from "../../utils/toast";
 
 var t =
   window.__etherealI18n ||
@@ -34,7 +35,7 @@ var t =
     var rs = getRewardSettings();
 
     if (!wechat && !alipay && !afdian) {
-      alert(t("post.noQrConfigured", "博主暂未配置收款二维码"));
+      toast(t("post.noQrConfigured", "博主暂未配置收款二维码"), "info");
       return;
     }
 

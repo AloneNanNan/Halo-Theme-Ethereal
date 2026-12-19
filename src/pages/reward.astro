@@ -515,12 +515,6 @@ import PageHeader from "../components/control/PageHeader.astro";
             </div>
           </div>
         </div>
-        <div
-          id="reward-form-message"
-          class="link-apply-message"
-          role="status"
-          aria-live="polite"
-        ></div>
         <div class="link-apply-footer">
           <button
             type="submit"
@@ -725,8 +719,13 @@ import PageHeader from "../components/control/PageHeader.astro";
             else syncMore(nodes);
           },
           function () {
+            var failedLabel =
+              nodes.wall.dataset.labelFailed || "加载失败，点击重试";
             btn.disabled = false;
-            btn.textContent = nodes.wall.dataset.labelFailed || idleLabel(btn);
+            btn.textContent = failedLabel;
+            if (typeof window.__etherealToast === "function") {
+              window.__etherealToast(failedLabel, "error");
+            }
           },
         );
       });

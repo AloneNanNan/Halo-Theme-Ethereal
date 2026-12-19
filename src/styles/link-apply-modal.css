@@ -248,30 +248,6 @@
   display: none;
 }
 
-.link-apply-message {
-  display: none;
-  margin: 0.25rem 1.5rem 0;
-  padding: 0.625rem 0.75rem;
-  border-radius: 0.625rem;
-  font-size: 0.8125rem;
-  line-height: 1.5;
-  word-break: break-word;
-}
-
-.link-apply-message.is-visible {
-  display: block;
-}
-
-.link-apply-message.is-error {
-  color: oklch(0.55 0.18 25);
-  background: color-mix(in oklab, oklch(0.55 0.18 25) 10%, transparent);
-}
-
-.link-apply-message.is-success {
-  color: oklch(0.6 0.15 150);
-  background: color-mix(in oklab, oklch(0.6 0.15 150) 10%, transparent);
-}
-
 .link-apply-footer {
   display: flex;
   gap: 0.75rem;

@@ -1,5 +1,13 @@
 // @ts-nocheck
+import { toast } from "../../utils/toast";
+
 (function () {
+  var t =
+    window.__etherealI18n ||
+    function (_key, fallback) {
+      return fallback;
+    };
+
   function fallbackCopy(text: string): boolean {
     var ta = document.createElement("textarea");
     ta.value = text;
@@ -49,9 +57,11 @@
           copyText(url)
             .then(function () {
               flashCopied(btn);
+              toast(t("post.copied", "已复制!"), "success");
             })
             .catch(function (e) {
               console.warn("[MomentCopy] 复制失败", e);
+              toast(t("common.copyFailed", "复制失败"), "error");
             });
         });
       });

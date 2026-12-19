@@ -794,23 +794,6 @@ body.card-hover-lift-enabled .about-friend:active {
   opacity: 0.6;
   cursor: default;
 }
-.about-subscribe-msg {
-  margin: 0.5rem 0 0;
-  padding: 0.5rem 0.625rem;
-  border-radius: 0.5rem;
-  font-size: 0.8125rem;
-  line-height: 1.5;
-  word-break: break-word;
-}
-.about-subscribe-msg.is-success {
-  color: oklch(0.6 0.15 150);
-  background: color-mix(in oklab, oklch(0.6 0.15 150) 10%, transparent);
-}
-.about-subscribe-msg.is-error {
-  color: oklch(0.55 0.18 25);
-  background: color-mix(in oklab, oklch(0.55 0.18 25) 10%, transparent);
-}
-
 .about-activity-list {
   position: relative;
   margin: 0;

@@ -428,28 +428,6 @@
 }
 
 /* ===== Toast ===== */
-.wish-toast {
-  position: fixed;
-  bottom: 6rem;
-  left: 50%;
-  transform: translateX(-50%) translateY(10px);
-  background: rgba(44, 44, 44, 0.88);
-  backdrop-filter: blur(10px);
-  color: #fff;
-  padding: 8px 20px;
-  border-radius: 12px;
-  font-size: 13px;
-  z-index: 20000;
-  opacity: 0;
-  transition: all 0.35s;
-  pointer-events: none;
-  font-family: inherit;
-}
-.wish-toast.show {
-  opacity: 1;
-  transform: translateX(-50%) translateY(0);
-}
-
 /* ===== 卡片入场动画（仅淡入，transform 由 JS 控制旋转） ===== */
 @keyframes wishCardIn {
   from {

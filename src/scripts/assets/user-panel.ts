@@ -5,6 +5,7 @@
  */
 import { getThemeConfig } from "../../utils/theme-config";
 import { splitGraphemes } from "../../utils/text-graphemes";
+import { toast } from "../../utils/toast";
 
 const USER_INFO_URL = "/apis/uc.api.halo.run/v1alpha1/users/-";
 const NOTIFICATION_BASE = "/apis/api.notification.halo.run/v1alpha1/userspaces";
@@ -12,6 +13,8 @@ const PROFILE_CACHE_KEY = "ethereal_user_profile";
 const PROFILE_CACHE_TTL = 10 * 60 * 1000;
 const UNREAD_CACHE_KEY = "ethereal_user_unread";
 const MESSAGE_PREVIEW_SIZE = 10;
+const t =
+  window.__etherealI18n ?? ((_key: string, fallback: string) => fallback);
 
 interface UserProfile {
   name: string;
@@ -429,7 +432,10 @@ if (panelEl && triggerEl && !window.__userPanelBound) {
         .querySelectorAll<HTMLElement>("[data-unread-dot]")
         .forEach((dot) => dot.remove());
     } catch {
-      showTip("error");
+      toast(
+        t("userPanel.markAllReadFailed", "全部已读失败，请稍后再试"),
+        "error",
+      );
       markAllEl.disabled = false;
     }
   });

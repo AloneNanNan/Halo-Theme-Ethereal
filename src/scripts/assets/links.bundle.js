@@ -7,6 +7,7 @@ import {
   resetPageScrollLock,
   unlockPageScroll,
 } from "../../utils/scroll-lock";
+import { toast } from "../../utils/toast";
 
 (function () {
   function render() {
@@ -129,6 +130,12 @@ import {
 })();
 
 (function () {
+  var t =
+    window.__etherealI18n ||
+    function (_key, fallback) {
+      return fallback;
+    };
+
   function init() {
     var buttons = document.querySelectorAll(".copy-btn");
     buttons.forEach(function (btn) {
@@ -170,10 +177,14 @@ import {
 
           navigator.clipboard
             .writeText(text)
-            .then(restore)
+            .then(function () {
+              restore();
+              toast(t("post.copied", "已复制!"), "success");
+            })
             .catch(function () {
               console.warn("[Copy] Clipboard write failed");
               restore();
+              toast(t("common.copyFailed", "复制失败"), "error");
             });
         }
       });
@@ -233,23 +244,6 @@ import {
     }
   }
 
-  function clearMessage() {
-    var msg = document.getElementById("link-apply-message");
-    if (msg) {
-      msg.textContent = "";
-      msg.className = "link-apply-message";
-    }
-  }
-
-  function showMessage(text, type) {
-    var msg = document.getElementById("link-apply-message");
-    if (!msg) return;
-    msg.textContent = text;
-    msg.className =
-      "link-apply-message is-visible" +
-      (type === "success" ? " is-success" : " is-error");
-  }
-
   function refreshCaptcha() {
     var now = Date.now();
     if (now < state.captchaCooldownUntil) return;
@@ -258,7 +252,7 @@ import {
     fetch(API_BASE + "/captcha", { method: "POST", credentials: "omit" })
       .then(function (res) {
         if (res.status === 429) {
-          showMessage("操作太频繁，稍后再试");
+          toast("操作太频繁，稍后再试", "error");
           throw new Error("captcha-rate-limited");
         }
         if (!res.ok) throw new Error("captcha unavailable");
@@ -283,7 +277,7 @@ import {
         var img = document.getElementById("link-apply-captcha-img");
         if (img) img.removeAttribute("src");
         if (!err || err.message !== "captcha-rate-limited") {
-          showMessage("验证码加载失败，请稍后重试");
+          toast("验证码加载失败，请稍后重试", "error");
         }
       });
   }
@@ -296,7 +290,6 @@ import {
     modal.classList.add("is-open");
     modal.setAttribute("aria-hidden", "false");
     lockPageScroll();
-    clearMessage();
     if (!state.captchaLoaded) refreshCaptcha();
     var input = modal.querySelector('input[name="displayName"]');
     if (input) {
@@ -334,22 +327,21 @@ import {
   function submitApplication() {
     var form = document.getElementById("link-apply-form");
     if (!form || state.submitting) return;
-    clearMessage();
 
     var url = form.elements.url.value.trim();
     var displayName = form.elements.displayName.value.trim();
     var captchaCode = form.elements.captchaCode.value.trim();
 
     if (!url || !displayName) {
-      showMessage("请填写必填项（网站地址、网站名称）");
+      toast("请填写必填项（网站地址、网站名称）", "error");
       return;
     }
     if (!captchaCode) {
-      showMessage("请输入验证码");
+      toast("请输入验证码", "error");
       return;
     }
     if (!state.challengeId) {
-      showMessage("验证码加载失败，请点击验证码重试");
+      toast("验证码加载失败，请点击验证码重试", "error");
       return;
     }
 
@@ -382,7 +374,7 @@ import {
     })
       .then(function (res) {
         if (res.status === 201) {
-          showMessage("申请已提交，请等待审核", "success");
+          toast("申请已提交，请等待审核", "success");
           form.reset();
           return;
         }
@@ -394,14 +386,14 @@ import {
               ERROR_MESSAGES[key] ||
               (problem.detail ? String(problem.detail) : "") ||
               DEFAULT_ERROR;
-            showMessage(text);
+            toast(text, "error");
           })
           .catch(function () {
-            showMessage(DEFAULT_ERROR);
+            toast(DEFAULT_ERROR, "error");
           });
       })
       .catch(function () {
-        showMessage(DEFAULT_ERROR);
+        toast(DEFAULT_ERROR, "error");
       })
       .finally(function () {
         setSubmitting(false);
@@ -530,7 +522,7 @@ import {
   function doRandomVisit(btn) {
     var urls = collectUrls(btn);
     if (urls.length === 0) {
-      alert(t("page.links.noRandomLinks", "暂无可随机访问的友链"));
+      toast(t("page.links.noRandomLinks", "暂无可随机访问的友链"), "info");
       stopSpin(btn);
       return;
     }

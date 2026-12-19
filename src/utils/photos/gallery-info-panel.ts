@@ -4,6 +4,7 @@ import {
   t,
   type PhotoGalleryItemData,
 } from "./gallery-data";
+import { toast } from "../toast";
 
 function createActionLink({
   className = "",
@@ -67,7 +68,11 @@ function createShareAction({
         void navigator.share({ title, url: shareUrl });
         return;
       }
-      void navigator.clipboard?.writeText(shareUrl);
+      const write = navigator.clipboard?.writeText(shareUrl);
+      if (!write) return;
+      write
+        .then(() => toast(t("post.copied", "已复制!"), "success"))
+        .catch(() => toast(t("common.copyFailed", "复制失败"), "error"));
     },
   });
 }

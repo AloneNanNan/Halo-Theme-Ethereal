@@ -1,4 +1,6 @@
 // @ts-nocheck
+import { toast } from "../../utils/toast";
+
 (function () {
   function splitLines(raw) {
     if (!raw) return [];
@@ -88,7 +90,6 @@
 
     var input = form.querySelector("input[type='email']");
     var button = form.querySelector("button[type='submit']");
-    var msg = form.querySelector(".about-subscribe-msg");
     if (!input || !button) return;
     var label = button.querySelector(".about-subscribe-submit-label");
     var defaultLabel = label ? label.textContent : button.textContent;
@@ -98,26 +99,30 @@
       else button.textContent = text;
     }
 
-    function showMsg(text, isSuccess) {
-      if (!msg) return;
-      msg.hidden = false;
-      msg.textContent = text;
-      msg.classList.toggle("is-success", !!isSuccess);
-      msg.classList.toggle("is-error", !isSuccess);
-    }
-
     function fail() {
-      showMsg(t("page.about.subscribeFail", "订阅失败，请稍后再试"), false);
+      toast(t("page.about.subscribeFail", "订阅失败，请稍后再试"), "error");
     }
-
-    input.addEventListener("input", function () {
-      if (msg && !msg.hidden) msg.hidden = true;
-    });
 
     form.addEventListener("submit", function (e) {
       e.preventDefault();
+      if (button.disabled) return;
       var email = input.value.trim();
-      if (!email || button.disabled) return;
+      if (!email) {
+        toast(
+          t("page.about.subscribeEmailRequired", "请输入邮箱地址"),
+          "error",
+        );
+        input.focus();
+        return;
+      }
+      if (input.checkValidity && !input.checkValidity()) {
+        toast(
+          t("page.about.subscribeEmailInvalid", "请输入正确的邮箱地址"),
+          "error",
+        );
+        input.focus();
+        return;
+      }
 
       button.disabled = true;
       setLabel(t("page.about.subscribeSubmitting", "提交中…"));
@@ -129,9 +134,9 @@
       })
         .then(function (res) {
           if (res.ok) {
-            showMsg(
+            toast(
               t("page.about.subscribeSuccess", "提交成功，收到邮件请确认订阅"),
-              true,
+              "success",
             );
             input.value = "";
             return;
@@ -141,7 +146,7 @@
             .then(function (data) {
               var detail =
                 data && typeof data.detail === "string" ? data.detail : "";
-              if (detail) showMsg(detail, false);
+              if (detail) toast(detail, "error");
               else fail();
             })
             .catch(fail);

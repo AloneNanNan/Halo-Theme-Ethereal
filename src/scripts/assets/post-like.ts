@@ -5,6 +5,10 @@ import {
   safeRemoveItem,
   safeSetItem,
 } from "../../utils/safe-storage";
+import { toast } from "../../utils/toast";
+
+const t =
+  window.__etherealI18n ?? ((_key: string, fallback: string) => fallback);
 
 (function () {
   var btn = document.getElementById("post-like-btn");
@@ -69,6 +73,7 @@ import {
       })
       .catch(function (e) {
         console.warn("[Like] 点赞失败", e && e.message);
+        toast(t("common.likeFailed", "点赞失败，请稍后再试"), "error");
         safeRemoveItem(key);
         safeRemoveItem(key + "-count");
         likeBtn.classList.remove("liked");

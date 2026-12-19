@@ -2,6 +2,7 @@
   import { onMount } from "svelte";
   import type { Hit, SearchResult } from "../types/searchResult";
   import { t } from "../utils/i18n";
+  import { toast } from "../utils/toast";
 
   let keywordDesktop = $state("");
   let keywordMobile = $state("");
@@ -95,6 +96,7 @@
       }
       console.error("Search error:", error);
       if (currentSearchId !== searchId) return;
+      toast(t("search.failed", "搜索失败，请稍后再试"), "error");
       result = [];
       setPanelVisibility(false, isDesktop);
     } finally {

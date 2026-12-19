@@ -1,5 +1,6 @@
 // @ts-nocheck
 import { splitGraphemes } from "../../utils/text-graphemes";
+import { toast } from "../../utils/toast";
 
 var t =
   window.__etherealI18n ||
@@ -354,6 +355,7 @@ var t =
         document.body.removeChild(link);
       } catch (e) {
         console.error("保存失败:", e);
+        toast(t("post.saveFailed", "图片保存失败，请稍后再试"), "error");
       }
     });
 
@@ -361,26 +363,38 @@ var t =
       try {
         var url = getCurrentUrl();
         if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(url).then(function () {
-            copyBtn.innerHTML =
-              '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span>' +
-              t("post.copied", "已复制!") +
-              "</span>";
-            setTimeout(function () {
+          navigator.clipboard
+            .writeText(url)
+            .then(function () {
+              toast(t("post.copied", "已复制!"), "success");
               copyBtn.innerHTML =
-                '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg><span>' +
-                t("post.copyLink", "复制链接") +
+                '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span>' +
+                t("post.copied", "已复制!") +
                 "</span>";
-            }, 2000);
-          });
+              setTimeout(function () {
+                copyBtn.innerHTML =
+                  '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg><span>' +
+                  t("post.copyLink", "复制链接") +
+                  "</span>";
+              }, 2000);
+            })
+            .catch(function (e) {
+              console.error("复制失败:", e);
+              toast(t("common.copyFailed", "复制失败"), "error");
+            });
         } else {
           var ta = document.createElement("textarea");
           ta.value = url;
           ta.style.cssText = "position:fixed;opacity:0";
           document.body.appendChild(ta);
           ta.select();
-          document.execCommand("copy");
+          var ok = document.execCommand("copy");
           document.body.removeChild(ta);
+          if (!ok) {
+            toast(t("common.copyFailed", "复制失败"), "error");
+            return;
+          }
+          toast(t("post.copied", "已复制!"), "success");
           copyBtn.innerHTML =
             '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span>' +
             t("post.copied", "已复制!") +
@@ -394,6 +408,7 @@ var t =
         }
       } catch (e) {
         console.error("复制失败:", e);
+        toast(t("common.copyFailed", "复制失败"), "error");
       }
     });
 

@@ -2,6 +2,7 @@ import { getThemeConfig } from "./theme-config";
 import type { ExternalLink } from "../types/config";
 import { lockPageScroll, unlockPageScroll } from "./scroll-lock";
 import { splitGraphemes } from "./text-graphemes";
+import { toast } from "./toast";
 
 const t =
   window.__etherealI18n ?? ((_key: string, fallback: string) => fallback);
@@ -273,16 +274,17 @@ function bindStaticListeners(modal: HTMLElement) {
     const label = copyBtn.querySelector(
       "span:last-child",
     ) as HTMLElement | null;
-    if (icon) icon.className = "icon-[material-symbols--check-rounded]";
-    if (label) {
-      label.style.cssText = "";
-      label.textContent = t("external_link.copied", "已复制");
-    }
-    copyBtn.style.color = "var(--primary)";
     copyBtn.disabled = true;
     navigator.clipboard
       .writeText(text)
       .then(() => {
+        if (icon) icon.className = "icon-[material-symbols--check-rounded]";
+        if (label) {
+          label.style.cssText = "";
+          label.textContent = t("external_link.copied", "已复制");
+        }
+        copyBtn.style.color = "var(--primary)";
+        toast(t("external_link.copied", "已复制"), "success");
         setTimeout(() => {
           if (icon)
             icon.className =
@@ -294,14 +296,8 @@ function bindStaticListeners(modal: HTMLElement) {
       })
       .catch(() => {
         console.warn("[ExternalLink] Clipboard write failed");
-        setTimeout(() => {
-          if (icon)
-            icon.className =
-              "icon-[material-symbols--content-copy-outline-rounded]";
-          if (label) label.textContent = t("common.copy", "复制");
-          copyBtn.style.color = "";
-          copyBtn.disabled = false;
-        }, 2000);
+        toast(t("common.copyFailed", "复制失败"), "error");
+        copyBtn.disabled = false;
       });
   });
 
