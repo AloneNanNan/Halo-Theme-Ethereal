@@ -42,26 +42,20 @@ Ethereal 是一款基于 Astro 构建的 **Halo CMS 主题**：先用 Astro 写�
 
 ## 3. 注释规范
 
-注释密度高是本项目有意为之（坑位警告、同步点、反直觉因果都要写清），但表达必须收敛——**只描述「当前代码为什么是这样」，不写日期、不写过程叙事**。
+默认不写注释：能少则少，能不写就不写；只保留必要的「为什么」，不写「做什么」。
 
-**不写的**：
+**保留项**：
 
-- **日期 / 阶段标注**：「（2026-10）」「（I27 引入）」这类一律删——版本信息 git 历史里有，注释只留结论。
-- **过程叙事**：「曾经写在页头区上…已移出」「一度误判…」这类发现问题 → 修复的故事不写；教训有防错价值时压成一句警示。
-- **重复表述**：同一信息多处出现时只留一处（靠近定义处 / 更权威的那处）。
-- **展开的举例清单**：能压成一行就压成一行；读代码就懂的解释不写。
+- `@ts-check` / `@ts-nocheck` 等 TS 指令，以及 `@ts-check` 依赖的 JSDoc 类型；
+- Thymeleaf 功能性内联表达式（`/*[[...]]*/` 等），删除会破坏服务端渲染；
+- 防错警示（勿 / 禁止 / 必须 等），一句话说清后果；
+- 非显而易见的数值依据与结构契约。
 
-**必须保留的**：同步点与成对断点的提示；防错警告（「勿再删除」「勿改回 X」并说明后果）；反直觉因果（「不能用 A，因为会 B」）；数值依据与结构契约（换算关系、阈值来源、ASCII 结构图）。
+**不写**：日期 / 阶段标注、过程叙事、重复表述、README 式说明与读代码就懂的解释。
 
-**格式**：一律中文；引用变量 / 选择器直接写标识符、延用「」引号，不用 Markdown `**`；长注释块（>6 行）须有明确理由（结构契约 / 多步约定），否则压到 3 行以内；改代码时顺手修正被改处的过时注释。
+**格式**：中文；变量与选择器直接写标识符，引用用「」；不用 Markdown `**`；过时注释随手修正。
 
-**文档分工（新增信息写哪里）**：
-
-- 局部坑（只关乎本文件 / 本段值）→ 写代码处；
-- 跨文件契约与同步点 → 写本文「架构契约」，代码处留一行警示；
-- 流程类（产物、发布、CI）→ 只写本文与 CONTRIBUTING。
-
-同一事实只在一处展开、另一处一行指针；发现两边都展开的地方，按此收敛。
+**文档分工**：跨文件契约、同步点与常见坑写本文第 6/7 节；流程类写本文与 CONTRIBUTING；代码处最多留一句警示或指针。
 
 ## 4. 提交规范
 
@@ -137,9 +131,7 @@ Ethereal 是一款基于 Astro 构建的 **Halo CMS 主题**：先用 Astro 写�
 
 ### 6.1 构建产物与脚本管线
 
-`templates/`（`astro build`）、`dist/`（`pnpm package`）、`public/assets/*.js`（脚本编译产物）都是构建生成，勿手改。
-
-**经典脚本资产管线**（`astro.config.mjs` 的 `buildAssets` integration）：
+`templates/`（`astro build`）、`dist/`（`pnpm package`）、`public/assets/*.js`（脚本编译产物）均为产物，勿手改。
 
 ```
 src/scripts/assets/*.ts →(esbuild IIFE, build:start)→ public/assets/*.js
@@ -147,174 +139,163 @@ src/scripts/vendor/*.js →(原样拷贝, build:start)→ public/assets/*.js
 →(astro 拷贝 public/)→ templates/assets/*.js →(esbuild 压缩, build:done)→ 产物
 ```
 
-- `src/scripts/assets/` 是全部经典脚本源码（legacy 脚本带 `// @ts-nocheck`，统一 `.ts` 后缀以兼容 nodemon watch）；`public/assets/` 是纯产物目录。
-- `public/assets/*.js` 已从 git 移除跟踪，新克隆首次构建前没有属正常；不要 `git add` 回来。
-- `_` 前缀文件（如 `_theme-config.ts`）是被 import 的共享模块，不是独立入口，esbuild 会内联进各入口。
-- 产物带 `/*__ETHEMEAL_MINIFIED__*/` 标记；build:done 只压缩白名单内 public 产物，不碰 Astro/Vite 的 hashed module 文件。
-- nodemon 的 ext 不含 js 是有意的（防「编译 → 重建」死循环），不要给 `nodemon.json` 加 js。
-
-**内联脚本压缩**（`minifyInlineScripts` integration → `scripts/minify-inline-scripts.mjs`）：`is:inline` 脚本不经打包、注释与缩进原样下发，故 build:done 就地压缩产物 HTML 的 `<script>` 正文。只压「无 `th:*` / `data-th-*` 属性（`th:inline="none"` 除外）且块内无 `/*[[…]]*/`、`[(#{…})]`」的块——带 `th:if` 的脚本可能夹带内联表达式，压缩会删注释并改写表达式，服务端渲染直接抛异常。跳过不是缺陷，勿为「压得更多」放宽判定。
-
-**README-Halo 转换**：`scripts/convert-readme.mjs` 把 README.md 转为降级版 README-Halo.md（应用市场不支持 `<picture>` 徽章，替换为内部首个浅色 `<img>`）。产物已 gitignore / prettierignore，勿手改不提交；由 `pnpm readme:halo` / `pnpm format` 链尾 / 提交涉及 README 时的 pre-commit 触发，三者产物一致。仅用于发布时手工粘贴到 halo.run 后台详情页；商店版本说明走 `release.md`。
+- `src/scripts/assets/` 是经典脚本源码（legacy 带 `// @ts-nocheck`，统一 `.ts` 后缀兼容 nodemon）；`_` 前缀文件是被 import 的共享模块，不是独立入口。
+- `public/assets/*.js` 纯产物、不入库；新克隆首次构建前不存在属正常，勿 `git add`。
+- 产物带 `/*__ETHEMEAL_MINIFIED__*/` 标记；build:done 只压白名单内 public 产物，不碰 Astro/Vite hashed module；`nodemon.json` 不要加 js（防编译 → 重建死循环）。
+- 内联脚本压缩只处理无 `th:*` / `data-th-*`（`th:inline="none"` 除外）且块内无 `/*[[…]]*/`、`[(#{…})]` 的 `<script>`；带 Thymeleaf 解析的脚本压缩后会抛异常，勿放宽判定。
+- `README-Halo.md` 由 `pnpm readme:halo` / `pnpm format` / pre-commit 从 README.md 生成，已 gitignore / prettierignore，勿手改；商店说明走 `release.md`。
 
 ### 6.2 Swup 与换页时序
 
-**非主题页豁免**：插件自带前台页不交给 Swup 接管——接管会让 SwupHeadPlugin 先摘掉整套主题 CSS（导航栏 / 侧栏 / 页脚当场无样式），随后 `replaceContent` 容器不匹配报错并整页刷新。守卫在 `app.ts` 的 `page:load`：目标页缺任一容器即 `visit.abort()` 交还浏览器原生跳转；新增主题页面无需改动。
+**非主题页豁免**：插件前台页不归 Swup 接管（接管会先摘主题 CSS、容器不匹配报错并整页刷新）。`app.ts` 的 `page:load` 在目标页缺任一容器时 `visit.abort()` 交还浏览器原生跳转；新增主题页无需改。
 
-**容器清单**：`#swup-container` / `#toc-container` / `#toc-popup` / `#sidebar-toc` / `#right-sidebar-toc`（`astro.config.mjs`）。两侧栏本身不是容器（换页不替换，小组件脚本不重跑）。**新增容器时元素必须在每个主题页都渲染**——不能给容器本身加 `th:if`，页面差异只能写在容器内部（先例：无目录页面渲染空 `#toc-container` / 空目录槽位）。
+**容器清单**：`#swup-container` / `#toc-container` / `#toc-popup` / `#sidebar-toc` / `#right-sidebar-toc`（`astro.config.mjs`）。两侧栏本身不是容器（换页不替换、脚本不重跑）。**容器必须在每个主题页渲染**，不能给容器加 `th:if`，页面差异写在容器内部。
 
 **两处勿改错**：
 
-- 交还浏览器前必须先 `history.back()` 撤销 Swup 刚 pushState 的占位条目、再 `location.assign`，否则回退只回退地址、不恢复文档（Chrome 实测）；别改回 `location.replace`。
-- `visit.abort()` 会跳过 Swup 成功流程末尾的状态复位，必须手动补 `navigating = false` 并清掉 `onVisitEnd`，否则该文档后续前进 / 后退会被静默丢弃。
+- 交还浏览器前必须先 `history.back()` 再 `location.assign`，否则回退只还原地址不恢复文档；别改回 `location.replace`。
+- `visit.abort()` 跳过 Swup 状态复位，必须手动补 `navigating = false` 并清 `onVisitEnd`，否则后续历史导航会被静默丢弃。
 
-**换页动画时序（首页 ↔ 非首页：内容区随 is-home 位移）**：横幅 30vh / 全屏 100vh↔35vh，由 `body.is-home` + `enable-banner` 驱动（纯色 / 全屏透明无 `enable-banner`，不涉及）。全屏模式额外挂 `html.home-switch`（`animation:out:start` 判定、`animation:in:end` 移除；同时是标题显隐守卫与锁步回顶判据——改这个类前先搜全部读取方）。四条强耦合约定：
+**首页 ↔ 非首页换页时序**：横幅 30vh / 全屏 100vh↔35vh 由 `body.is-home` + `enable-banner` 驱动；全屏额外挂 `html.home-switch`（`animation:out:start` 判定、`animation:in:end` 移除，改前先搜全部读取方）。四条约定：
 
-- **回顶与位移锁步**：一般换页用原生平滑；首页↔非首页必须用 `scroll-manager.ts` 的 `lockstepScrollToTop()`（rAF 插值，与位移同曲线、同时长 `--dur-banner`），否则内容（含常驻侧栏）会先下后上地往复。
-- **横幅模式的 is-home 不提前切换**：位移统一在 page:view 起跑（新内容以旧定位换入再整体滑动），避免波浪越过内容顶边的 1px 缝隙。
-- **标题等落位后再显现（全屏）**：显示由 `revealBannerTitleOnSwitchEnd()`（`animation:in:end` 触发）统一放行；四处守卫（`syncBannerOverlay`、`banner-responsive.ts`、`fullscreen-hero.ts`、`#banner-overlay` 的 `:not(.banner-text-hidden)` 规则）不得各自提前放行。
-- **非顶部换页临时显示 `#page-height-extend`（300vh 撑高）**：按「有位移 + is-home 会变 + scrollY > 0」显示；收起必须等回顶（`hidePageHeightExtendWhenAtTop`），提前收起会因文档高度骤降被钳制、产生抖动。
+- 回顶用 `scroll-manager.ts` 的 `lockstepScrollToTop()`，与位移同曲线同时长 `--dur-banner`。
+- 横幅模式 `is-home` 统一在 `page:view` 切换（新内容旧定位换入再整体滑动），避免波浪露 1px 缝。
+- 全屏标题由 `revealBannerTitleOnSwitchEnd()` 在 `animation:in:end` 放行；四处守卫（`syncBannerOverlay`、`banner-responsive.ts`、`fullscreen-hero.ts`、`:not(.banner-text-hidden)` 规则）不得提前显示。
+- 非顶部换页临时显示 `#page-height-extend`（300vh）；收起必须等回顶（`hidePageHeightExtendWhenAtTop`），提前收起会钳制抖动。
 
 ### 6.3 侧边栏小组件
 
-**数据模型**（`settings.yaml` 的 `sidebar` 分组）：`widgets` / `rightWidgets` / `mobileWidgets` 是条目数组，每项只有 `{ value, sticky?, name?, html? }`（`mobileWidgets` 没有 `sticky`）；`value` 取值见 `WidgetSwitch.astro` 的 `th:case`。`profile` / `announcement` 也是普通条目，可自由排序、可勾吸顶。各小组件详细配置**外提为 `sidebar.<组>` 独立分组**（清单见 `settings.yaml`），组件只读 `theme.config?.sidebar?.<组>?.<字段>`，不再从条目里读；同类型可重复添加、共用同一份配置。站点统计「统计项」为多选数组，数组顺序即展示顺序。
+**数据模型**（`settings.yaml` 的 `sidebar`）：`widgets` / `rightWidgets` / `mobileWidgets` 每项为 `{ value, sticky?, name?, html? }`（`mobileWidgets` 无 `sticky`），`value` 见 `WidgetSwitch.astro` 的 `th:case`；`profile` / `announcement` 也是普通条目。各组件详细配置在 `sidebar.<组>` 独立分组，组件只读 `theme.config?.sidebar?.<组>?.<字段>`，同类型可复用同一份配置；站点统计多选数组顺序即展示顺序。
 
-**站点日历**（`Calendar.astro`）：`postFinder.listAll()` 在渲染期把公开文章写成 `data-*` 行，客户端一次性读入、无 fetch；代价随文章数线性增长（每篇约 100–200 字节），且侧栏不在 Swup 容器内，整段会话拿到的是首次加载的快照。**可见性必须写 `post.spec.visible?.name() == 'PUBLIC'`**：`spec.visible` 是枚举 `VisibleEnum`，SpEL 的 `==` 不做枚举与字符串强转，写 `visible == 'PUBLIC'` 恒 false（数据源全空），写 `!= 'PRIVATE'` 恒 true（内部 / 私有文章混入）。客户端拼进 `innerHTML` 的标题 / 链接必须自行转义（`getAttribute` 会把服务端转义解码还原）。
+**日历**：`postFinder.listAll()` 渲染期写成 `data-*` 行、客户端一次性读取；可见性必须写 `post.spec.visible?.name() == 'PUBLIC'`（枚举与字符串比较不做强转，`== 'PUBLIC'` 恒 false、`!= 'PRIVATE'` 恒 true）；注入 `innerHTML` 的标题 / 链接必须转义。
 
-**移动端列表**：留空 = 沿用左右栏条目与顺序；非空 = 只显示本列表（`MobileSideBar.astro`，无吸顶、不吃「只留前 2 个」限额）。条目放 `<template>` 由 `is:inline` 脚本克隆挂载（桌面端不为「只在移动端用」的小部件白跑请求），挂载成功才给 `<html>` 加 `has-mobile-sidebar`（禁用 JS 时照旧显示两栏）——细节见组件顶部注释。
+**移动端列表**：留空沿用左右栏条目；非空只显示本列表（无吸顶、不吃「前 2 个」限额）。条目放 `<template>`，由紧贴的 `is:inline` 脚本克隆挂载；成功后给 `<html>` 加 `has-mobile-sidebar`（禁用 JS 时仍显示两栏）。
 
-**吸顶前缀规则**：条目勾选「吸顶」才可能吸顶；未勾选条目**只有在它前面所有条目都未勾选时**才真的不吸顶。判定写作「前缀中未勾选吸顶的条目数 == 当前下标」：
+**吸顶前缀规则**：未勾选吸顶的条目只有在它前面所有条目都未勾选时才不吸顶：
 
 ```
 widget.sticky == false and widgets.subList(0, widgetStat.index).?[#this.sticky == false].size() == widgetStat.index
 ```
 
-约束：切片用 List 自身的 `subList(from, to)`（`#lists.subList` 不存在）；选择器 `.?[]` 内只引用 `#this`，不能引用 Thymeleaf 上下文变量（SpringEL 7 抛 EL1008E）；判定写在 `th:each` 同元素的 `th:if` 上（`th:each` 优先级更高）。`sticky` 默认 `true`，不吸顶必须显式写 `sticky: false`，且只能出现在列表前缀。
+切片用 `subList`（`#lists.subList` 不存在）；`?[]` 内只引用 `#this`（SpringEL 7 引用上下文变量会抛 EL1008E）；判定写在同元素 `th:if`（`th:each` 优先级更高）；`sticky` 默认 `true`，不吸顶显式写 `false`，且只能是列表前缀。
 
-**默认列表**（只对新安装 / 重置该字段生效）：左栏 `profile`(不吸顶) → `announcement`(不吸顶) → `categories` → `tag`；右栏 `hitokoto` → `site-stats`；移动端留空。
+**默认列表**：左栏 `profile`(不吸顶) → `announcement`(不吸顶) → `categories` → `tag`；右栏 `hitokoto` → `site-stats`；移动端留空。
 
-**渲染结构**：`SideBar.astro` / `RightSideBar.astro` 把列表切成「不吸顶区 + 吸顶区」，两区与 `MobileSideBar` 模板都经 `th:replace="~{::widgetSwitch(${widget})}"` 引用 `WidgetSwitch.astro` 里**只定义一份**的 `th:switch`——新增 / 调整小组件分派只改它，任何引用处都不要内联第二份（曾因 5 处内联把每页模板从 344 KB 撑到 654 KB）。片段两个硬约束：外层 `<div th:if="false">` 守卫负责「定义处不渲染」，**不能写进片段根元素**（副本会连条件一起复制、渲染结果为空）；片段根元素自带 `class="contents"`（`th:replace` 是整体替换，不保留引用点 div 的属性）。
+**渲染**：`SideBar.astro` / `RightSideBar.astro` 分为「不吸顶区 + 吸顶区」，与 `MobileSideBar` 都 `th:replace="~{::widgetSwitch(${widget})}"` 引用 `WidgetSwitch.astro` 唯一的 `th:switch`，勿内联第二份。片段外层 `<div th:if="false">` 负责定义处不渲染，不能写进片段根元素；片段根元素自带 `class="contents"`。
 
-**TOC 归属**：`post.toc.position`（`left` / 缺省 `right`）决定三栏布局下目录挂在哪个侧栏；两栏布局不受影响（继续用 `#toc-container` 悬浮目录）。两侧栏各有一个恒存在的槽位容器 `#sidebar-toc` / `#right-sidebar-toc`，内部由服务端按页条件渲染（文章页 + `enable_toc` + 位置在本栏 + 非两栏），不需要客户端 refresh / 显隐代码。卡片本体 `SidebarTOC.astro` 左右栏共用（**勿复制第二份**）；「文章页只留前 2 个吸顶组件」「吸顶块限高」「吸顶组件不参与收缩」三条全部由 `Layout.astro` 的 CSS 承担、门控是 `:has(#sidebar-toc > *)`。卡片与内层滚动区都必须 `flex-auto`（不能改成 `flex-1`），`min-h` 6rem 兜底、空目录时撤掉——原因见 `SidebarTOC.astro` 顶部注释。
+**TOC 归属**：`post.toc.position`（`left` / 默认 `right`）决定三栏布局目录挂哪侧；两栏继续用 `#toc-container`。两侧栏各留恒存在的 `#sidebar-toc` / `#right-sidebar-toc` 槽位，内部按页条件渲染（文章页 + `enable_toc` + 位置在本栏 + 非两栏），无客户端 refresh。卡片 `SidebarTOC.astro` 左右共用（勿复制第二份）；前 2 个吸顶限制 / 限高 / 不参与收缩由 `Layout.astro` 的 CSS 与 `:has(#sidebar-toc > *)` 承担；卡片与内层滚动区必须 `flex-auto`（不能改 `flex-1`），`min-h` 6rem 兜底、空目录时撤掉。
 
-**两栏「右栏模式」**（`pageLayout.rightSidebarMode`，仅两栏布局出现）：侧栏与正文交换列位置，改动面四处必须同步——`Layout.astro` 的 `<body>` 类 `layout-two-column-right`（**必须挂 body**：`#main-grid` 与 `#toc-container` 是兄弟节点，只有 body 级类能同时命中）；`#main-grid` 列模板 `1fr 17.5rem`；`#main-column` 与 `#sidebar` 的 `grid-column-start` 互换；`#toc-wrapper` 的 `right: auto; left: calc(-1 * var(--toc-width))`。四处都用 `!important` 覆盖 Tailwind 任意值类（同属性两条任意值类的胜负取决于产物生成顺序，不可靠）。
+**两栏右栏模式**（`pageLayout.rightSidebarMode`）：四处必须同步——`Layout.astro` 的 `body.layout-two-column-right`（必须挂 body）、`#main-grid` 列模板 `1fr 17.5rem`、`#main-column` / `#sidebar` 的 `grid-column-start` 互换、`#toc-wrapper` 的 `right:auto; left:calc(-1 * var(--toc-width))`；四处都用 `!important` 覆盖 Tailwind 任意值类。
 
 **其余约定**：
 
-- 右栏 aside 断点：`<768px` 作为第三项可见、`768–1279px` 隐藏、`≥1280px` 三栏可见 / 两栏隐藏。
-- 右栏不吸顶区间距只写 `mb-4 xl:mb-0`（xl 起 aside 自身 `flex + gap-4`，再加 margin 会双倍）。
-- 多实例组件内部钩子用 `data-*` 不用 `id`（`data-toc-indicator` / `data-toc-empty`，查询一律走实例作用域）。
-- 小组件空卡守卫（勾选项全落空时整卡不渲染）必须放在 `th:with` 的**外层**元素上（同元素 `th:if` 先于 `th:with` 执行）。
-- `#sidebar-sticky` / `#right-sidebar-sticky` 两个 id 被 `Layout.astro` 与 `global.css` 引用，勿改名。
+- 右栏 aside：`<768px` 第三项可见、`768–1279px` 隐藏、`≥1280px` 三栏可见 / 两栏隐藏；不吸顶区间距只写 `mb-4 xl:mb-0`（xl 起 aside 自带 `flex gap-4`）。
+- 多实例内部钩子用 `data-*` 不用 `id`；`#sidebar-sticky` / `#right-sidebar-sticky` 被 `Layout.astro` 与 `global.css` 引用，勿改名。
+- 小组件空卡守卫（全落空不渲染）放在 `th:with` 外层元素（同元素 `th:if` 先于 `th:with`）。
 
 ### 6.4 主题设置（settings.yaml → theme.config）
 
-`settings.yaml` 里每个 `group` 对应后台一个设置页分组，每个 `name` 会出现在前端的 `theme.config?.<group>?.<name>`。**改动设置项需要同步修改三处**：`settings.yaml` 表单项、`src/types/config.ts` 的 interface、读取它的 `.astro` 模板。
+`settings.yaml` 的 `group` 对应后台设置页分组，`name` 对应 `theme.config?.<group>?.<name>`。**改动设置项需同步三处**：`settings.yaml` 表单项、`src/types/config.ts` interface、读取它的 `.astro` 模板。
 
-- **分组键即数据键**：Halo 按顶层分组名整包存储设置（ConfigMap 每分组一个键、值为该分组 JSON），改 `group` 名会使该分组已存设置回落默认，必须同步所有读取处；`$formkit: group` 的嵌套 `name` 也进入数据路径（如 `theme.config?.misc?.seo?.enable_metadata`）。
+- **分组键即数据键**：Halo 按顶层分组名整包存储（每分组一个 ConfigMap 键）；改 `group` 名会让已存设置回落默认，必须同步所有读取处；`$formkit: group` 的嵌套 `name` 也进入数据路径（如 `theme.config?.misc?.seo?.enable_metadata`）。
 - **读默认值用安全导航**，如 `theme.config?.layout?.postList?.descriptionLines == 0`。
-- **`help` 文案要短**：一句话说清「这个设置做什么 / 取值怎么选」，不写长篇大论、不解释实现原理、不用「本选项将…」式公文腔；互斥 / 取值等必要信息用短句补齐。正面例：`经典：单栏居中的细线页脚；卡片：整块卡片式页脚`。
+- **`help` 文案要短**：一句话说清「做什么 / 取值怎么选」，不解释原理、不用「本选项将…」；示例：`经典：单栏居中的细线页脚；卡片：整块卡片式页脚`。
 
 ### 6.5 访客样式面板与展示层开关
 
-- **面板结构**：后台开关在 `layout.mobileMenu.visitorStyle` 子组，缺省视为开启；开关为**标签页级**（外观 / 壁纸 / 特效），仅在总开关 `enable` 开启时显示；Tab 栏由 `DisplaySettings.svelte` 的 `visibleTabs` 驱动（≥2 个显示 Tab 栏、=1 个直接渲染该分区）。`Navbar.astro` 显示设置按钮的 `th:if` 与 `ConfigCarrier.astro` 的 `th:data-visitor-*` 一一对应——**新增 / 删除标签页开关两处必须同步**（Thymeleaf 无法从 data 属性推导）。
-- **localStorage 键清单（改键名需三处同步）**：`postListLayout`、`cardBorder`、`cardFollowTheme`、`navbarBlur`、`postListMasonry`、`wallpaperOpacity`、`wallpaperBlur`、`wallpaperCardAlpha`、`bannerDisplay`、`bannerWave`、`bannerTitle`、`sakuraEnabled`。开关关闭时对应键会被忽略并清理（与 `fixed` 固定色调、`__eecs` 语义一致）。**`cardHoverLift` 已退役**（卡片悬浮恒用后台默认），首帧脚本仅清理其残留键。
-- **默认值链路**：后台 `theme.config` → `ConfigCarrier.astro` 的 `th:data-*` 属性 → `setting-utils.ts` 读取；重置默认值也从 ConfigCarrier 读，勿依赖 body 内联变量（被 JS 覆盖后原值丢失）。
-- **Banner 展示体系**：banner 相关容器恒渲染（已去 `th:if`），显隐与定位全由 `html[data-banner-display]` 门控（`components.css`）；`applyBannerDisplay` 同时切 `body.enable-banner` 并按模式重算 `--banner-height-extend` px（全屏 65vh / 横幅 30vh，数值来自 `constants.ts`）；波浪开关用 `body.wave-disabled`。
-- **高度换算基准**：`cssVhViewportHeight()`（与 CSS 100vh 同基准，**不能**用 `window.innerHeight`——动态地址栏浏览器会露缝）；写入统一走 `writeBannerHeightExtend()`（含写守卫）。同步点：`variables.css` 默认值、`Layout.astro` 两处内联脚本（探针手写拷贝）、`banner-sync.ts`。
-- **模式切换过渡**：窗口类 `html.banner-mode-transitioning` 由 `applyBannerDisplay` 临时挂、结束移除；`components.css` 内分四组（窗口过渡 / 层化清单 / 移动端瞬时化 / 媒体层桌面专属）。三个同步点：窗口内**新增带过渡的元素**要加进瞬时化清单；层化容器内**新增 fixed 元素**要移出；两处 **768px 断点**联动。细节见 `components.css` 对应注释块；**勿凭直觉改动**（撤掉移动端层化会回归切换卡顿）。
-- **导航栏显隐**：固定 / 非固定两种模式在桌面端（≥1024px）都是 fixed，区别只在 `navbar-hidden` 是否生效（固定模式强制 `translate:none` 永不隐藏）；**别把非固定模式退回 sticky**（sticky 粘附范围只有 `#top-row`，滚出后上滑回不来）。方向判定有 8px 死区（`SCROLL_DIRECTION_DEADZONE_PX`），状态统一在 `scrollFunction` 末尾落定（含移动端 / 固定 / 无导航栏的清理），隐藏态同步加 `inert`。隐藏时给 body 加 `dynamic-navbar-hidden`，`Layout.astro` 用它把 `--navbar-sticky-offset` 归零，侧栏吸顶 top 与目录 max-height 统一引用。
-- **脚本顺序**：`visitor-post-layout.js`（同步、首帧换布局类）必须在 `post-list-layout.js`（defer、瀑布流）之前，后者暴露 `window.__postListRelayout` 供换类后重排。
-- **脚本门控**：文章页三件套 `post-like / post-share / post-reward` 按 `actionBar.*` 子开关 `th:if` 门控（`post-reward` 还要 `rewardFinder != null`，插件停用即不渲染）；`qrcode.bundle.js` 由 `post-share.js` 首次生成海报时经 `data-qr-src` 注入；`friends.bundle.js` 按列表非空门控、`links.bundle.js` 恒加载（外部门控已改脚本内守卫）；樱花特效门控见 `Layout.astro` 尾部（默认值走 `data-sakura-default`，参数在 `_sakura-config.ts`、绘制核心 `_sakura-core.ts` 共享）。
-- **`window.__themeConfig` 缓存契约**：`#theme-config` 的 JSON 只 parse 一次——首个消费方写入 `window.__themeConfig`、其余复用，不得各自 `JSON.parse`。该键同时被 app 主 bundle（`utils/theme-config.ts`）与经典脚本（`scripts/assets/_theme-config.ts`）读写，**必须挂在 window 上**：退回模块级缓存会让两边各存一份，前端写回（`setThemeConfig`）只改得到写入方那份。
-- **面板文案 i18n**：`display.*` 键需同时维护 `i18n/*.properties` 与 `Layout.astro` 的 `i18nInlineScript` 两处。
-- **插件配色契约**：`html` 根节点的 `data-color-scheme`（auto/light/dark）+ `color-scheme-*` 类供插件前台组件跟随主题明暗；同步点：`Layout.astro` / `pages/layout.astro` 的 html 标签与启动脚本、`setting-utils.applyThemeToDocument`（改一处必须同步其余）。
+- **面板结构**：后台开关在 `layout.mobileMenu.visitorStyle`（缺省开启），按标签页（外观 / 壁纸 / 特效）显示，总开关 `enable` 关闭时不显示；Tab 由 `DisplaySettings.svelte` 的 `visibleTabs` 驱动（≥2 显示 Tab 栏、=1 直接渲染该分区）。`Navbar.astro` 按钮 `th:if` 与 `ConfigCarrier.astro` 的 `th:data-visitor-*` 一一对应，增删标签页开关两处必须同步。
+- **localStorage 键**（改键名需三处同步）：`postListLayout`、`cardBorder`、`cardFollowTheme`、`navbarBlur`、`postListMasonry`、`wallpaperOpacity`、`wallpaperBlur`、`wallpaperCardAlpha`、`bannerDisplay`、`bannerWave`、`bannerTitle`、`sakuraEnabled`；对应开关关闭时清键。`cardHoverLift` 已退役，仅清理残留键。
+- **默认值链路**：`theme.config` → `ConfigCarrier.astro` 的 `th:data-*` → `setting-utils.ts` 读取；重置默认值也从 ConfigCarrier 读，勿依赖 body 内联变量。
+- **Banner 展示**：容器恒渲染，显隐由 `html[data-banner-display]` 门控；`applyBannerDisplay` 切 `body.enable-banner` 并重算 `--banner-height-extend`（全屏 65vh / 横幅 30vh，来自 `constants.ts`）；波浪用 `body.wave-disabled`。
+- **高度基准**：`cssVhViewportHeight()` 必须传（同 CSS 100vh，**不能**用 `window.innerHeight`，动态地址栏会露缝）；写入统一走 `writeBannerHeightExtend()`。同步点：`variables.css` 默认值、`Layout.astro` 两处内联脚本、`banner-sync.ts`。
+- **模式切换过渡**：`html.banner-mode-transitioning` 由 `applyBannerDisplay` 临时挂、结束移除；`components.css` 分四组（窗口过渡 / 层化清单 / 移动端瞬时化 / 媒体层桌面专属）。三个同步点：窗口内新增带过渡元素加入瞬时化清单、层化容器内新增 fixed 元素移出、两处 768px 断点联动；**勿凭直觉改动**（撤移动端层化会回归切换卡顿）。
+- **导航栏显隐**：桌面端（≥1024px）固定 / 非固定模式都是 fixed，区别只在 `navbar-hidden` 是否生效（固定模式强制 `translate:none`）；**别把非固定模式退回 sticky**（sticky 滚出 `#top-row` 后回不来）。方向判定 8px 死区（`SCROLL_DIRECTION_DEADZONE_PX`），状态在 `scrollFunction` 末尾统一落定并同步 `inert`；隐藏时 body 加 `dynamic-navbar-hidden`，`Layout.astro` 据此把 `--navbar-sticky-offset` 归零。
+- **脚本顺序**：`visitor-post-layout.js`（同步、首帧换布局类）必须在 `post-list-layout.js`（defer、瀑布流）之前，后者通过 `window.__postListRelayout` 供换类后重排。
+- **脚本门控**：文章页 `post-like / post-share / post-reward` 按 `actionBar.*` 子开关 `th:if`（`post-reward` 还需 `rewardFinder != null`）；`qrcode.bundle.js` 由 `post-share.js` 首次生成海报时经 `data-qr-src` 注入；`friends.bundle.js` 按列表非空门控、`links.bundle.js` 恒加载；樱花门控见 `Layout.astro` 尾部（默认值 `data-sakura-default`，参数在 `_sakura-config.ts`、绘制核心 `_sakura-core.ts`）。
+- **`window.__themeConfig`**：`#theme-config` 只 parse 一次，挂 `window.__themeConfig` 供 app 主 bundle（`utils/theme-config.ts`）与经典脚本（`scripts/assets/_theme-config.ts`）共用，不得各自 parse；必须挂 window（模块级缓存会与写入方分裂）。
+- **i18n / 配色**：`display.*` 键需同步 `i18n/*.properties` 与 `Layout.astro` 的 `i18nInlineScript`；`html` 的 `data-color-scheme` + `color-scheme-*` 同步点为 `Layout.astro` / `pages/layout.astro` 与 `setting-utils.applyThemeToDocument`。
 
 ### 6.6 组件表达式 prop 约定
 
-`src/components/control/` 下的 `FilterTab.astro` / `FilterTabs.astro` / `PageHeader.astro` 把 Thymeleaf 表达式当**字符串 prop** 传，务必遵守（否则只在 Halo 渲染期才暴露错误）：
+`src/components/control/` 下的 `FilterTab.astro` / `FilterTabs.astro` / `PageHeader.astro` 把 Thymeleaf 表达式当**字符串 prop** 传，遵守以下规则（否则只在 Halo 渲染期报错）：
 
-- `activeExpr` / `allActiveExpr` 传**裸布尔表达式**（无 `${}`，如 `#lists.contains(param.group, group.spec.displayName)`），组件会注入 `th:classappend` 的三元追加激活类；其余表达式 prop 传**完整表达式**（含 `${}` 或 `#{}`）。
+- `activeExpr` / `allActiveExpr` 传**裸布尔表达式**（无 `${}`，如 `#lists.contains(param.group, group.spec.displayName)`），组件自动注入 `th:classappend` 三元激活类；其余表达式 prop 传**完整表达式**（含 `${}` 或 `#{}`）。
 - 动态 tab 列表用 `<div class="contents" th:each=...>` 包裹（组件标签上的 `th:each` 不会转发到根元素）。
-- `iconClass` 只传 `icon-[...]` 名字面量：默认既作眉题行内图标又作右下角水印；需要区分时用 `eyebrowIconClass` 单独覆盖眉题图标（同样只传字面量）。图标名必须留在页面源码（内容扫描才能生成图标规则），勿用 `icon-[${name}]` 动态拼接。
-- **沉默 footgun**：把字面量误当表达式传（或漏写 `${}`）时 `astro build` 不报错，只在 Halo 服务端渲染时抛 Thymeleaf 解析异常。
-- `WidgetSwitch.astro` 不吃表达式 prop：片段内固定用参数 `widget`（引用处传 `${widget}`），自定义 HTML 条目取 `${widget.html}`。
+- `iconClass` 只传 `icon-[...]` 字面量：默认兼作眉题图标与右下角水印；需要区分时用 `eyebrowIconClass` 覆盖眉题图标（同样只传字面量）。图标名必须留在源码供内容扫描，勿用 `icon-[${name}]` 动态拼接。
+- 把字面量误当表达式传（或漏写 `${}`）时 `astro build` 不报错，只在 Halo 服务端渲染抛 Thymeleaf 解析异常。
+- `WidgetSwitch.astro` 不吃表达式 prop：片段内固定用 `widget`（引用处传 `${widget}`），自定义 HTML 条目取 `${widget.html}`。
 
 ### 6.7 Halo / Thymeleaf 特有约定
 
 - **静态资源**用 `${import.meta.env.BASE_URL}/assets/...` 或 `@{/assets/...}` 引用，构建后带 `/themes/Ethereal` 前缀。
-- **分类自定义图标**：`annotation-setting.yaml` 为 `Category` 定义元数据 `icon`（iconify，`format: svg` + `value-only: true`，值为字符串）；`categories.astro` 用 `#annotations.get(对象, 'icon')` 取值，交由 `CategoryIcon.astro` 按 `<svg` / `data:` / `http` 分派，无有效值时渲染默认 slot 图标。改字段名或输出格式须同步 YAML、组件与页面里的读取处。
-- **响应式图片**统一用 Halo 官方 `thumbnail.gen(uri, size)`（档位 s/m/l/xl = 400/800/1200/1600，见 `src/utils/responsive-image.ts`），不要在模板里自己拼图片 URL 参数；外部图床的图片由 Halo 重定向回原图。
-- **`<halo:footer />` 页脚注入挂载点**：位于 `src/layouts/Layout.astro` 的 `</body>` 前（`<Fragment set:html={...} />` 字符串注入）。后台「代码注入 → 页脚」与页脚类插件（`TemplateFooterProcessor`）的输出都依赖它，**勿删除、勿移入 Swup 容器**（容器外才能换页不重建、注入内容跨页常驻）；全站只此一份，别在 `MainGridLayout` 等处重复添加。head 注入无需模板标签（Halo 直接处理 `<head>` 元素）。
-- **favicon 由 Halo 注入**（系统设置里配置）：主题布局不输出 `<link rel="icon">`，否则与注入重复（未配置时主题侧只会渲染出空 href 的无用标签）。
-- **description 的最终归属**：Halo 注入的描述排在主题之后，渲染末尾同名 `name`-meta 只保留最后一条（`theme-color` / `robots` 除外）→ **文章 / 独立页最终 = 页面「摘要」**（未填摘要会输出空标签；主题手写值会被顶掉，要改描述就填「摘要」）；分类 / 标签 = 站长配置优先，未配置时展示主题描述；首页 = 系统 SEO 描述，未配置时回退主题 bio（两者并存，主题在 `index.astro` 经 `descriptionShowIfExpr` 让位）。
+- **分类自定义图标**：`annotation-setting.yaml` 为 `Category` 定义元数据 `icon`（iconify，`format: svg` + `value-only: true`，值为字符串）；`categories.astro` 用 `#annotations.get(对象, 'icon')` 取值，交由 `CategoryIcon.astro` 按 `data:` / `http` 前缀与 SVG 内容（`/svg>`）分派，无有效值时渲染默认 slot 图标。改字段名或输出格式须同步 YAML、组件与页面读取处。
+- **响应式图片**统一用 `thumbnail.gen(uri, size)`（档位 s/m/l/xl = 400/800/1200/1600，见 `responsive-image.ts`），不要在模板里拼 URL 参数；外部图床由 Halo 重定向回原图。
+- **`<halo:footer />` 页脚注入挂载点**：位于 `Layout.astro` 的 `</body>` 前（`<Fragment set:html={...} />` 注入）。后台「代码注入 → 页脚」与页脚插件输出都依赖它，**勿删、勿移入 Swup 容器**（容器外才能跨页常驻）；全站只此一份，别在 `MainGridLayout` 重复添加。head 注入由 Halo 直接处理 `<head>`。
+- **favicon 由 Halo 注入**：主题不输出 `<link rel="icon">`，避免重复输出空 href。
+- **description 归属**：Halo 注入的同名 meta 排在主题之后，末尾只保留最后一条（`theme-color` / `robots` 除外）→ 文章 / 独立页最终用页面「摘要」（未填会输出空标签）；分类 / 标签站长配置优先，未配置用主题描述；首页用系统 SEO 描述，未配置回退 bio（主题在 `index.astro` 经 `descriptionShowIfExpr` 让位）。
 
 ### 6.8 卡片悬浮语言
 
-- **卡片底色**：需要悬浮反馈的卡片统一走 `--btn-card-bg-hover`——`.btn-card` 自带，`.card-base` 卡片补 `hover:bg-(--btn-card-bg-hover)`；深色取值只比 `--card-bg` 亮一档（见 `variables.css` 注释），保持「浅浅的」、不泛主题色。
-- **主色淡底只用于小型卡片 / 条目**（如关于页的 `.about-proj` / `.about-friend`）；大卡片（时间轴、打赏收款码）不加悬浮底色，也不叠主色。别再给卡片加 `group-hover` 渐变遮罩——会与统一底色叠加成双层效果。
-- 上浮 + 主题色阴影由 `.card-hover-lift` 与后台「卡片悬浮效果」开关统一控制，不要各自另写。
-- **过渡时长统一**：唯一取值是 `--card-hover-duration`（`variables.css`，300ms）。`.card-hover-lift` 在 `components.css` 的非分层段统一兜底（原因见该处注释）；关于页卡、页脚友链、状态弹窗、打赏模态框直接引用该变量，勿写死 `0.3s`。
+- **卡片底色**：需要悬浮反馈的卡片统一走 `--btn-card-bg-hover`（`.btn-card` 自带；`.card-base` 补 `hover:bg-(--btn-card-bg-hover)`）；深色只比 `--card-bg` 亮一档，保持浅色、不泛主题色。
+- **主色淡底只用于小型卡片 / 条目**（如 `.about-proj` / `.about-friend`）；大卡片（时间轴、打赏收款码）不加悬浮底色，也不叠主色；别再叠 `group-hover` 渐变遮罩。
+- 上浮 + 主题色阴影统一由 `.card-hover-lift` 与后台「卡片悬浮效果」开关控制。
+- **过渡时长统一**：唯一取值 `--card-hover-duration`（`variables.css`，300ms）；`.card-hover-lift` 在 `components.css` 非分层段兜底（非分层才能压过 `.card-base` / `.btn-card` 的 150ms）；关于页卡、页脚友链、状态弹窗、打赏模态框直接引用该变量，勿写死 `0.3s`。
 
 ### 6.9 移动端菜单的 `#` 占位项
 
-`href` 填 `#` 的菜单项只作分组标题、不承担跳转。三处依赖该约定：`navbar.ts` 手风琴样式下该行兼作子菜单展开器、`NavMenuPanel.astro` 抽屉样式下不渲染该父项、`navbar.ts` 抽屉高亮跳过占位链接——改约定（如再支持 `javascript:;`）须三处同步。
+`href` 填 `#` 的菜单项只作分组标题、不跳转。三处依赖该约定：`navbar.ts` 手风琴样式下该行兼作子菜单展开器、`NavMenuPanel.astro` 抽屉样式下不渲染该父项、`navbar.ts` 抽屉高亮跳过占位链接——改约定须三处同步。
 
 ### 6.10 导航栏账户面板
 
-- **两套 DOM 只渲染其一**：`UserPanel.astro` 用 `sec:authorize` 输出匿名 / 已登录面板，SSR 不请求用户数据；未登录态的注册入口由 `site.allowRegistration`（后台「用户设置 → 开放注册」）决定，链接为 `/signup`。整体显隐由 `layout.mobileMenu.enable_user_panel` 在 `Navbar.astro` 门控，关闭时入口与脚本都不输出；缺省视为开启。
-- **首屏预热 + 打开面板刷新**：整页加载先拉一次资料与未读数（头像 / 未读红点不等面板打开），打开面板再刷新消息列表。导航栏角标只是一枚红点、不显示条数；未读布尔值缓存在 sessionStorage（`ethereal_user_unread`，资料缓存 `ethereal_user_profile`），刷新先用缓存渲染、以接口结果为准，退出登录清空两份缓存。
-- **接口**：`GET /apis/uc.api.halo.run/v1alpha1/users/-` 返回 `{ user: { metadata.name, spec.displayName, spec.avatar }, roles }`（用户名不在顶层）；通知 `GET /apis/api.notification.halo.run/v1alpha1/userspaces/{username}/notifications?page=0&size=10`；未读数同路径加 `fieldSelector=spec.unread=true` 取 `total`；全部已读用 `PUT …/notifications/-/mark-specified-as-read` + `{ names }`（2.27 角色无 `mark-all-as-read` 权限，会 403）。列表下方常显「查看全部消息」（`/uc/notifications`），消息条目复用同一链接。
-- **退出登录必须是 `POST /logout` 表单**（`th:action` 由 Spring Security 方言补 CSRF），不能改成 `<a href="/logout">`。
-- **时段问候**：`[data-user-greet-sub]` 上的 `th:data-greet-*` 五段文案由服务端按语言下发，`user-panel.ts` 按访客本地小时挑一条写进副行，每次打开面板重算；区间 05–11 早 / 11–14 中 / 14–18 下午 / 18–23 晚，**23–05 深夜跨午夜单独判断**（写成连续区间会漏掉 0–4 点）。改文案只改 i18n，别在脚本里写死。
-- **桌面双栏 / 手机单列共用一份 DOM**：`.user-panel-rail` 在 <640px 变 `display:contents`，身份 / 导航 / 退出被提升为 `.user-panel-body` 的直接子项，用 `order` 重排成「身份行 → 消息 → 三宫格导航 → 页脚退出」。注意 `display:contents` 只去掉盒子、不去掉继承：左栏的 `text-align: center` 仍会传给拆出来的子元素，移动端块已用 `text-align: start` 复位——改布局时别只改桌面那套。
-- **手机（<640px）是底部抽屉**（`user-panel.css` 末尾移动端块）：`.user-panel` 改 `fixed` 贴视口底 + 把手，关闭态下滑收起的 `translate` 覆盖要写在媒体查询里。fixed 成立的前提是导航栏祖先没有 transform——<1024px 的 `navbar-hidden` 被 `translate: none !important` 顶掉；桌面端导航栏整条移出视口，别把抽屉规则扩到桌面。开合由面板脚本切 `body.user-panel-open`，样式侧据此收起 `.floating-controls`（它 `z-index: 999`，在导航栏层之上会压住抽屉）。
-- **左右留白只在手机抽屉上统一**：面板自带 `padding: 0 1rem`，<640px 清掉未读条 / 查看全部 / 空态 / 提示 / 骨架屏的水平 margin 与列表的负 margin 偏移，让各盒子左边缘落在同一条线上；元素自身的内部 padding 保留。否则会出现多条左对齐线、整体显得挤。桌面双栏保留各自的水平内边距。
-- **抽屉内只有消息列表滚动**：`.user-panel-member` 在 <640px 是 flex 列，列表是唯一可收缩项、自己滚（`max-height: none` 解掉桌面那条约 3 条的上限，`min-height: 6rem` 只兜底不让它在极矮屏塌成 0），其余行 `flex: none`——10 条消息才不会把三格导航与退出挤出抽屉。列表为空时撤掉 `min-height`，避免留空壳。
-- **状态区是一枚胶囊**：所有登录用户都可点，点击复用 `profile-status.ts` 的 `openStatusModal`（经 `window.__etherealStatusApi` 桥接，插件页没有 app.ts 时整块隐藏）；没有主题配置权限的账号由模态框自己弹「暂无权限」。状态变化由该文件的 `ethereal:status-changed` 事件广播给胶囊。胶囊读状态走 `getThemeConfig()`，而写回在 app 主 bundle、读取在经典脚本——两边共用 `window.__themeConfig`（见 6.5），退回模块级缓存会让胶囊停在 SSR 的旧状态。
-- 脚本随组件加载（不依赖 app.ts 主 bundle）；导航栏在 Swup 容器外，换页靠 `page:load` 收起面板，勿把面板移进 `#swup-container`。
+- **DOM 与显隐**：`UserPanel.astro` 用 `sec:authorize` 只渲染匿名 / 已登录其中之一，SSR 不请求用户数据；注册入口由 `site.allowRegistration` 决定（`/signup`）。整体显隐由 `layout.mobileMenu.enable_user_panel` 在 `Navbar.astro` 门控，关闭时不输出入口与脚本；缺省开启。
+- **加载与缓存**：整页加载先拉资料与未读数，打开面板再刷新消息；导航栏角标只显示红点。未读与资料缓存在 sessionStorage（`ethereal_user_unread` / `ethereal_user_profile`），先渲染缓存、以接口为准，退出登录清空。
+- **接口**：`GET /apis/uc.api.halo.run/v1alpha1/users/-` 返回 `{ user: { metadata.name, spec.displayName, spec.avatar }, roles }`；通知 `GET /apis/api.notification.halo.run/v1alpha1/userspaces/{username}/notifications?page=0&size=10`；未读数同路径加 `fieldSelector=spec.unread=true` 取 `total`；全部已读 `PUT …/notifications/-/mark-specified-as-read` + `{ names }`（无 `mark-all-as-read` 权限，会 403）。消息列表下常显「查看全部消息」（`/uc/notifications`）。
+- **退出与问候**：退出必须是 `POST /logout` 表单（`th:action` 由 Spring Security 方言补 CSRF），不能改 `<a href="/logout">`。`[data-user-greet-sub]` 的 `th:data-greet-*` 五段文案由服务端按语言下发，`user-panel.ts` 按本地小时选择并每次打开重算；23–05 深夜跨午夜单独判断，文案只改 i18n。
+- **移动端布局**：`<640px` 时 `.user-panel-rail` 用 `display:contents` 拆成 `.user-panel-body` 直接子项并 `order` 重排（左栏 `text-align:center` 会继承，块内需 `text-align:start` 复位）；`.user-panel` 改 fixed 底部抽屉 + 把手，关闭态 `translate` 覆盖写在媒体查询里（fixed 前提：导航栏祖先无 transform；勿把抽屉规则扩到桌面）。`body.user-panel-open` 开合，样式侧收起 `.floating-controls`（z-index 999 会压住抽屉）。左右留白只在 <640px 统一（清水平 margin 偏移、保留内部 padding）；`.user-panel-member` 在 <640px 为 flex 列，消息列表是唯一可滚动项（`max-height:none`、`min-height:6rem` 兜底、空列表撤掉），其余行 `flex:none`。
+- **状态胶囊**：登录用户可点，点击走 `profile-status.ts` 的 `openStatusModal`（经 `window.__etherealStatusApi` 桥接，无 app.ts 的插件页整块隐藏）；无主题配置权限由模态框提示。状态变化由 `ethereal:status-changed` 事件广播；读写统一 `window.__themeConfig`（见 6.5），避免胶囊停在 SSR 旧状态。
+- **挂载位置**：脚本随组件加载（不依赖 app.ts）；导航栏在 Swup 容器外，换页靠 `page:load` 收起；勿把面板移进 `#swup-container`。
 
 ## 7. 常见坑（务必注意）
 
 **构建与产物**
 
-- **Halo 模板缓存**：改完 `templates/` 后 Halo 不会自动重载，必须到后台「主题 → 重载主题」（或重新上传主题包）。服务端渲染中途抛错表现为**浏览器一直转圈（响应流截断）而非报错页**：用 curl 抓页面看是否以 `</html>` 结尾，并到日志搜 `TemplateProcessingException`；直接 `>` 截断 `halo.log` 会因写入偏移错位产生空字节，要用 `strings` 读取。
-- **验收 / 发布一律用 CI 产物**（`pnpm install --frozen-lockfile` + `pnpm build`）：本机构建包可能因依赖漂移而「看着正常」，不能当发布依据。
-- **`icon-[...]` 图标遮罩的 `-webkit-` 前缀会被构建链裁掉**：Chromium < 120（老微信内置内核等）只认 `-webkit-mask-*`，产物缺声明时图标被裁掉右下角。`scripts/ensure-icon-mask-prefix.mjs`（挂 `astro:build:done`）会兜底补齐并在日志报告「补回 N 条 / 齐全」。**发版前复核**（在临时解包目录跑）：`unzip -q dist/<包>.zip -d /tmp/check && node scripts/ensure-icon-mask-prefix.mjs /tmp/check/templates`——输出「已兜底补回」= 该包原本是坏的，别发；再确认拼接无事故：`grep -oh '.\{0,1\}-webkit-mask-size' /tmp/check/templates/assets/*.css | sort | uniq -c`，每行前导字符必须是 `;`。
+- **Halo 模板缓存**：改完 `templates/` 必须后台「重载主题」。服务端渲染中途抛错表现为响应流截断（浏览器一直转圈）：curl 抓页面确认是否以 `</html>` 结尾，并搜日志 `TemplateProcessingException`（读 `halo.log` 用 `strings`，直接 `>` 截断会因写入偏移产生空字节）。
+- **验收 / 发布用 CI 产物**（`pnpm install --frozen-lockfile` + `pnpm build`），本机构建校验不能当发布依据。
+- **`icon-[...]` 遮罩 `-webkit-` 前缀**：构建链可能裁掉，`scripts/ensure-icon-mask-prefix.mjs` 会在 build:done 兜底并报告。发版前临时解包复核：`unzip -q dist/<包>.zip -d /tmp/check && node scripts/ensure-icon-mask-prefix.mjs /tmp/check/templates`，输出补回即原包有问题；再确认 `grep -oh '.\{0,1\}-webkit-mask-size' /tmp/check/templates/assets/*.css | sort | uniq -c` 每行前导字符必须是 `;`。
 
 **Thymeleaf / SpEL**
 
-- **同元素属性优先级：`th:if` 先于自身 `th:with` 执行**。依赖本元素 `th:with` 变量的条件不能放在同元素的 `th:if` 里（未定义时按 null 比较 → 恒 false，元素静默消失）；解法是外层包一个 `th:with` + `th:remove="tag"` 的元素先算变量。变量出了定义它的元素作用域即失效，跨块使用要么放公共祖先、要么重新计算。
-- **`th:case` 与 `th:if` 不要写在同一元素上**（优先级同为 300，行为不可靠）；需要「命中 case 且满足额外条件」时外层用 `<div th:case="...">` 壳、内层再写 `th:if`。
-- **`th:each` / `th:switch` 不要直接加在 flex 容器上**：容器会被复制 N 份、行间 `gap-*` 失效；把迭代 / 分派放进容器内部的 `<div class="contents">` 包装层。
-- **`th:style` 会整条替换 `style` 属性**，要追加得用 `th:styleappend`（Astro 的 `<style define:vars>` 注入的 CSS 变量会被 `th:style` 静默丢掉）。
-- **工具方法与类型坑**：`#strings.toInteger` / `#numbers.createInteger` / `#lists.subList` 都不存在——转数字用 `#conversions.convert(x, 'java.lang.Integer')`，切片用 List 自身 `subList`；`param.xxx` 是 `String[]`（取值用 `[0]` 并先判空）；FormKit number 字段存出来可能是字符串，做算术前先转类型。
+- **同元素 `th:if` 先于 `th:with`**：条件不能依赖同元素 `th:with` 变量（未定义按 null 恒 false 静默消失）；用外层 `th:with` + `th:remove="tag"` 先算，变量出了定义元素即失效，跨块需放公共祖先或重算。
+- **`th:case` 与 `th:if` 不同元素**：同优先级 300 行为不可靠；需额外条件时用 `<div th:case="...">` 壳内再放 `th:if`。
+- **`th:each` / `th:switch` 不要加在 flex 容器上**：容器会复制 N 份导致 gap 失效；迭代 / 分派放进容器内的 `<div class="contents">` 包装层。
+- **`th:style` 整条替换 `style`**：追加用 `th:styleappend`（会静默丢掉 `<style define:vars>` 注入的 CSS 变量）。
+- **SpEL 工具坑**：`#strings.toInteger` / `#numbers.createInteger` / `#lists.subList` 不存在；数字用 `#conversions.convert(x, 'java.lang.Integer')`，切片用 List `subList`；`param.xxx` 是 `String[]`（用 `[0]` 并先判空）；FormKit number 可能是字符串，算术前先转类型。
 
 **Astro / Svelte / Tailwind / CSS**
 
-- **带 `src={...}` 或属性声明的 `<script>` 会被当 `is:inline` 处理**，无法使用 TS / 包导入；需要包导入的脚本务必显式加 `is:inline` 或改为模块脚本。
-- **组件 `<script>` 与 `<Icon>` 是同一种「只看首次使用处」的坑**：同一组件的脚本全页只输出一次、落在第一个实例处；首个实例若由 Thymeleaf 运行时决定渲不渲染（如侧栏目录卡片可配在左栏或右栏），被 `th:if` 移除时脚本一并丢失，另一栏的自定义元素永远不会 upgrade（表现为目录卡片整体空白）。解法：自定义元素注册放全局无条件的 `src/scripts/app.ts`；`astro-icon` 的 sprite 同理——这类位置改用 span + `icon-[...]`，确需 `<Icon>` 时加 `is:inline`，且新图标必须先加进 `astro.config.mjs` 的 `icon({ include })` 白名单。
-- **Tailwind 任意值里 `calc(.../2)` 的 `/` 会被解析成修饰符**而无法生成；需要除法时改用等价固定单位（如 `top-2`），或把完整 `calc()` 写进 `is:global` 的 `<style>` 块。
-- **布局 / 断点覆盖**：网格 vs 列表、移动端 vs 桌面端的样式差异集中在 `PostList.astro` 的 `is:global` `<style>` 块，改卡片样式前先看那里有没有对应覆盖。
+- **带 `src={...}` 或属性声明的 `<script>` 当 `is:inline` 处理**，无法用 TS / 包导入；需要包导入显式 `is:inline` 或改模块脚本。
+- **组件 `<script>` / `<Icon>` 只看首次使用处**：同一组件脚本全页只输出在首个实例；首个实例被 `th:if` 移除时脚本丢失，其他实例自定义元素不会 upgrade（目录卡片空白）。自定义元素注册放全局 `app.ts`；这类位置改用 span + `icon-[...]`，确需 `<Icon>` 加 `is:inline`，新图标先加入 `astro.config.mjs` 的 `icon({ include })` 白名单。
+- **Tailwind 任意值 `calc(.../2)` 的 `/` 会被当修饰符**导致不生成；改用固定单位或把完整 `calc()` 写进 `is:global` `<style>`。
+- **布局 / 断点覆盖**：网格 vs 列表、移动 vs 桌面样式差异集中在 `PostList.astro` 的 `is:global` `<style>`，改卡片前先看。
 
 **Swup / 脚本**
 
-- **defer 经典脚本绑 Swup 钩子必须用 `swup:enable` 兜底**：swup 实例在 `load` 之后经 `requestIdleCallback` + 动态 import 才创建，defer 脚本执行时 `window.swup` 必然为 undefined，直接写 `window.swup?.hooks?.on(...)` 会**静默丢失**。范式：`if (window.swup?.hooks) bind(); else document.addEventListener("swup:enable", bind);`。另：Swup v3 的 `swup:contentReplaced` 在 v4 已改为 `swup:{hook}` 动态分发（如 `swup:content:replace`），写它永远不会触发；各脚本换页重绑定统一靠 SwupScriptsPlugin 重执行。
-- **小组件脚本必须按实例取元素**：`document.getElementById("固定id")` 永远命中文档里**第一个**实例，同一个小部件配两处时第二份就是空壳（钩子命名约定见 6.3）。既有做法：`document.currentScript.parentElement` 取本实例容器（注意别撞脚本里的局部变量名）、每实例随机 id（`MusicPlayer` / `PopularPosts`）、`querySelectorAll` 一次性处理所有实例（`Announcement`）。页面级配置节点（`#theme-config`）继续用全局取值。
+- **defer 经典脚本绑 Swup 钩子用 `swup:enable` 兜底**：swup 在 load 后异步创建，defer 执行时 `window.swup` 为 undefined，直接绑定会静默丢失；范式 `if (window.swup?.hooks) bind(); else document.addEventListener("swup:enable", bind);`。Swup v4 用 `swup:{hook}` 动态分发（v3 `swup:contentReplaced` 不再触发）；换页重绑靠 SwupScriptsPlugin 重执行。
+- **小组件脚本按实例取元素**：`getElementById` 永远命中第一个实例；用 `document.currentScript.parentElement`（避开局部变量名）、每实例随机 id 或 `querySelectorAll` 遍历。页面级配置节点（`#theme-config`）才用全局取值。
 
 **Halo FormKit / settings.yaml**
 
-- **条件字段的 `key` / `preserve`**：互斥 `if` 条件的同类型字段必须加唯一 `key`（否则 Vue 复用组件实例导致值丢失）；条件字段默认 `preserve: false`，字段卸载时值会从父数据移除，需要保留就显式加 `preserve: true`；开了 `preserve` 后不同条目的同名字段会互相覆盖，同名字段必须靠字段名区分（现状：`widget_html_*` / `right_widget_html_*` / `mobile_widget_html_*`）。
-- **外提分组的配置字段一律不写无条件必填校验**（`validation: required`）：「有没有用这个小组件」不由字段是否存在表达，加了 `required` 会造成「没启用也保存不了设置」；必填语义由「模板侧优雅降级 + help 文案」承担。
-- **`select` 多选（`multiple: true`）是有序选项集合**：提交 `value` 数组、顺序 = 勾选顺序；支持 `maxCount` 与选项 `description`。⚠️ 实测（Halo 2.26）多选下拉**不支持拖动排序**，`sortable: true` 也不生效——help 文案别写成「可拖动排序」，调顺序只能取消后按目标顺序重勾。
-- **`array` 的 `itemLabels.label` 只认 `$value.<字段名>` 字面前缀**（Halo 用 `label.split("$value.")[1]` 取路径），写 `||`、拼接、三元都会解析成空 → 条目列表全空白；不写 `itemLabels` 时默认列出条目所有字段。
+- **条件字段 `key` / `preserve`**：互斥 `if` 同类型字段必须唯一 `key`（否则 Vue 复用实例丢值）；条件字段默认 `preserve:false` 卸载即删值，需要保留显式 `preserve:true`；开 preserve 后不同条目的同名字段会互相覆盖，必须靠字段名区分（现状 `widget_html_*` / `right_widget_html_*` / `mobile_widget_html_*`）。
+- **外提分组字段不写无条件 required**：没启用也保存不了；必填语义由模板降级 + help 承担。
+- **`select` 多选**：`value` 数组顺序 = 勾选顺序，支持 `maxCount` / 选项 `description`；多选下拉不支持拖动排序（`sortable:true` 无效），help 勿写「可拖动排序」。
+- **`array` 的 `itemLabels.label` 只认 `$value.<字段名>` 字面前缀**（Halo 用 `split("$value.")[1]`），写表达式解析为空导致条目列表空白；不写则列出全部字段。
 
 **滚动锁与弹层**
 
-- **弹层锁滚动要锁 `<html>`，绝不能锁 `<body>`**：主题的自定义滚动条（OverlayScrollbars）会把 `<html>` 变成滚动视口（`html` 出现 `data-overlayscrollbars-viewport`，`overflow-y` 不再是 `visible`），此时 `body` 的 overflow 不再传播到视口——给 body 设 `overflow:hidden` 会让 body 自成滚动容器（内部 `scrollTop` 恒 0），背景页瞬间回顶。统一走 `src/utils/scroll-lock.ts` 的 `lockPageScroll` / `unlockPageScroll`（类名 `html.modal-scroll-locked`，CSS 在 `components.css` 末尾），换页复位用 `resetPageScrollLock()`。新增弹层别再手写 `document.body.style.overflow`。该坑只在 OS 真正接管 `<html>` 的环境复现（本地 macOS headless 下 `cancel.nativeScrollbarsOverlaid` 会取消 OS，看不出问题），要在真实站点上滚动后开弹层验证 `window.scrollY` 是否归零。
+- **弹层锁滚动只锁 `<html>`，绝不要锁 `<body>`**：自定义滚动条（OverlayScrollbars）把 `<html>` 变成滚动视口，锁 body 会让 body 自成滚动容器且背景瞬间回顶。统一用 `src/utils/scroll-lock.ts` 的 `lockPageScroll` / `unlockPageScroll`（类名 `html.modal-scroll-locked`，CSS 在 `components.css` 末尾），换页复位用 `resetPageScrollLock()`；勿手写 `document.body.style.overflow`。该坑只在 OS 真正接管 `<html>` 的环境复现（本地 macOS headless 会取消 OS 看不出），需在真实站点滚动后开弹层验证 `window.scrollY` 是否归零。
 
 **i18n 与外部资源**
 
-- **i18n 词条里的字面花括号必须转义**：需要字面 `{location}` 这类占位（非 `{0}` 数字参数）时写成 `'{'location'}'`，否则 MessageFormat 解析抛错、全站白屏。
-- **全局 i18n 助手**：`t()` 读取 `window.i18nResources` 的客户端助手由 `Layout.astro` 统一注入（`window.__etherealI18n` 等），内联脚本复用即可，不要各自复制实现。
-- **外链 CDN 封面防盗链**：跨域 `<img>` 加载失败显示坏图、但新窗口能打开，多半是 CDN 检查 `Referer`；给 `<img>` 加 `referrerpolicy="no-referrer"`（见 `src/pages/bangumis.astro`）。
+- **i18n 字面花括号必须转义**：字面 `{location}` 写成 `'{'location'}'`，否则 MessageFormat 抛错全站白屏。
+- **全局 i18n 助手**：`Layout.astro` 统一注入 `window.__etherealI18n` 等，内联脚本复用，勿各自复制。
+- **外链 CDN 封面防盗链**：跨域 `<img>` 失败但新窗口能开，加 `referrerpolicy="no-referrer"`（见 `bangumis.astro`）。
