@@ -12,7 +12,7 @@
 </p>
 
 <p align="center">
-  <a href="https://www.halo.run/"><picture><source media="(prefers-color-scheme: dark)"srcset="https://shieldcn.dev/badge/Halo-%E2%89%A5%202.25-0a84f7.svg?font=space-grotesk&amp;logo=ri%3APiPackageDuotone&amp;mode=dark" /><img alt="Halo Version"src="https://shieldcn.dev/badge/Halo-%E2%89%A5%202.25-0a84f7.svg?mode=light&amp;font=space-grotesk&amp;logo=ri%3APiPackageDuotone" /></picture></a>
+  <a href="https://www.halo.run/"><picture><source media="(prefers-color-scheme: dark)"srcset="https://shieldcn.dev/badge/Halo-%E2%89%A5%202.28-0a84f7.svg?font=space-grotesk&amp;logo=ri%3APiPackageDuotone&amp;mode=dark" /><img alt="Halo Version"src="https://shieldcn.dev/badge/Halo-%E2%89%A5%202.28-0a84f7.svg?mode=light&amp;font=space-grotesk&amp;logo=ri%3APiPackageDuotone" /></picture></a>
   <a href="https://github.com/AloneNanNan/halo-theme-ethereal"><picture><source media="(prefers-color-scheme: dark)"srcset="https://shieldcn.dev/github/stars/AloneNanNan/halo-theme-ethereal.svg?variant=secondary&amp;theme=violet&amp;font=space-grotesk&amp;mode=dark" /><img alt="GitHub Stars"src="https://shieldcn.dev/github/stars/AloneNanNan/halo-theme-ethereal.svg?variant=secondary&amp;theme=violet&amp;label=Stars&amp;mode=light&amp;font=space-grotesk" /></picture></a>
   <a href="https://github.com/AloneNanNan/halo-theme-ethereal/releases"><picture><source media="(prefers-color-scheme: dark)"srcset="https://shieldcn.dev/github/downloads/AloneNanNan/halo-theme-ethereal.svg?variant=secondary&amp;theme=cyan&amp;font=space-grotesk&amp;label=GitHub+Downloads&amp;mode=dark" /><img alt="GitHub Downloads"src="https://shieldcn.dev/github/downloads/AloneNanNan/halo-theme-ethereal.svg?variant=secondary&amp;theme=cyan&amp;mode=light&amp;font=space-grotesk&amp;label=GitHub+Downloads" /></picture></a>
   <a href="https://www.halo.run/store/apps/app-zqvrlonl"><picture><source media="(prefers-color-scheme: dark)"srcset="https://shieldcn.dev/badge/dynamic/json.svg?url=https%3A%2F%2Fwww.halo.run%2Fapis%2Fapi.store.halo.run%2Fv1alpha1%2Fapplications%2Fapp-zqvrlonl&amp;query=%24.application.status.downloadCount&amp;label=Store+Downloads&amp;theme=blue&amp;variant=secondary&amp;font=space-grotesk&amp;logo=ri%3APiDownloadBold&amp;mode=dark" /><img alt="Store Downloads"src="https://shieldcn.dev/badge/dynamic/json.svg?url=https%3A%2F%2Fwww.halo.run%2Fapis%2Fapi.store.halo.run%2Fv1alpha1%2Fapplications%2Fapp-zqvrlonl&amp;query=%24.application.status.downloadCount&amp;label=Store+Downloads&amp;theme=blue&amp;variant=secondary&amp;font=space-grotesk&amp;logo=ri%3APiDownloadBold&amp;mode=light" /></picture></a>
@@ -77,7 +77,7 @@
 
 ### 系统要求
 
-- **Halo** >= 2.25.0
+- **Halo** >= 2.28.0
 
 ### 在线安装（推荐）
 
@@ -106,11 +106,12 @@
 - **视觉质感**：磨砂玻璃导航、卡片边框阴影 / 跟随主题色 / 悬浮反馈
 - **动效**：樱花特效、Swup 无刷新换页、页面与卡片入场动画
 - **访客样式面板**：按「外观 / 壁纸 / 特效」组织，实时切换主题色相、列表 / 网格、卡片样式、壁纸与特效参数，开放范围由后台控制
+- **操作反馈**：全站统一使用底部 toast 通知，覆盖复制、点赞、表单提交等操作的成功与失败提示
 - **个性化**：Hue 主题色、多语言、自定义字体与站点 Logo、个人在线状态
 
 ### 性能与媒体
 
-- **图片加速**：Banner 与卡片封面按屏幕分档加载 Halo 缩略图，无需额外配置（外部图床由 Halo 回退原图）
+- **图片加载**：Banner 与卡片封面按屏幕分档加载 Halo 缩略图，全站图片加载前显示主题色微光占位，加载完成或失败后自动移除
 - **分享与赞赏**：文章页生成分享海报与赞赏入口，赞赏支持爱发电等外部赞助通道
 
 ### 侧边栏小组件
@@ -183,7 +184,7 @@ Ethereal 与以下 Halo 插件深度集成，建议搭配使用以获得完整�
 | ------------ | ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
 | 天气         | [腾讯位置服务](https://lbs.qq.com)               | 需用户自行申请 WebService API Key（[免费注册](https://lbs.qq.com/dev/console/application/mine)），用于 IP 定位和天气数据查询 |
 | 音乐播放器   | [Meting](https://github.com/metowolf/Meting-API) | 默认使用 Meting 公共 API 获取网易云、QQ、酷狗等平台的歌单歌曲数据，支持在设置中替换为自建 API                                |
-| 一言         | [一言开发者中心](https://developer.hitokoto.cn)  | 随机获取一句名言短句，无需 API Key；支持自定义 API 地址、5 秒超时和本地兜底文案                                              |
+| 一言         | [一言开发者中心](https://developer.hitokoto.cn)  | 随机获取一句名言短句，无需 API Key；支持自定义 API 地址、10 秒超时和本地兜底文案                                             |
 | 入场欢迎卡片 | [腾讯位置服务](https://lbs.qq.com)               | 复用天气小组件的 WebService API Key 进行 IP 定位，无需单独配置；默认关闭，需在「布局设置 → 欢迎弹窗」开启                    |
 
 > 以上服务均为可选功能，不影响主题核心的博客浏览体验。天气、音乐、一言、入场欢迎卡片需在侧边栏 / 布局设置中手动添加或开启后才会发起网络请求。
@@ -332,16 +333,16 @@ pnpm format
 
 ### 技术栈
 
-| 技术                                                                                                                                                                  | 用途                                |
-| --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
-| [![TypeScript](https://shieldcn.dev/badge/Language-TypeScript-3178C6.svg?logo=typescript&variant=branded&size=sm&font=space-grotesk)](https://www.typescriptlang.org) | 类型安全                            |
-| [![Astro](https://shieldcn.dev/badge/Framework-Astro-BC52EE.svg?logo=astro&variant=branded&size=sm&font=space-grotesk)](https://astro.build)                          | 静态页面生成与路由                  |
-| [![Svelte 5](https://shieldcn.dev/badge/Framework-Svelte-FF3E00.svg?logo=svelte&variant=branded&size=sm&font=space-grotesk)](https://svelte.dev)                      | 交互组件（Search、LightDarkSwitch） |
-| [![Tailwind CSS 4](https://shieldcn.dev/badge/Stack-Tailwind_CSS-06B6D4.svg?logo=tailwindcss&variant=branded&size=sm&font=space-grotesk)](https://tailwindcss.com)    | 实用优先的样式框架                  |
-| [![esbuild](https://shieldcn.dev/badge/Stack-esbuild-FFCF00.svg?logo=esbuild&variant=branded&size=sm&font=space-grotesk)](https://esbuild.github.io)                  | Web 构建工具                        |
-| [![Prettier](https://shieldcn.dev/badge/Stack-Prettier-F7B93E.svg?logo=prettier&variant=branded&size=sm&font=space-grotesk)](https://prettier.io)                     | 代码格式化工具                      |
-| [![Swup](https://shieldcn.dev/badge/Stack-Swup-2d2e82.svg?variant=secondary&font=space-grotesk&logo=npm)](https://swup.js.org)                                        | 页面过渡动画                        |
-| [![Iconify](https://shieldcn.dev/badge/Design-iconify-026c9c.svg?variant=secondary&font=space-grotesk&logo=iconify)](https://iconify.design)                          | 图标系统                            |
+| 技术                                                                                                                                                                  | 用途                                             |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
+| [![TypeScript](https://shieldcn.dev/badge/Language-TypeScript-3178C6.svg?logo=typescript&variant=branded&size=sm&font=space-grotesk)](https://www.typescriptlang.org) | 类型安全                                         |
+| [![Astro](https://shieldcn.dev/badge/Framework-Astro-BC52EE.svg?logo=astro&variant=branded&size=sm&font=space-grotesk)](https://astro.build)                          | 静态页面生成与路由                               |
+| [![Svelte 5](https://shieldcn.dev/badge/Framework-Svelte-FF3E00.svg?logo=svelte&variant=branded&size=sm&font=space-grotesk)](https://svelte.dev)                      | 交互组件（搜索、访客样式面板、深浅色与语言切换） |
+| [![Tailwind CSS 4](https://shieldcn.dev/badge/Stack-Tailwind_CSS-06B6D4.svg?logo=tailwindcss&variant=branded&size=sm&font=space-grotesk)](https://tailwindcss.com)    | 实用优先的样式框架                               |
+| [![esbuild](https://shieldcn.dev/badge/Stack-esbuild-FFCF00.svg?logo=esbuild&variant=branded&size=sm&font=space-grotesk)](https://esbuild.github.io)                  | Web 构建工具                                     |
+| [![Prettier](https://shieldcn.dev/badge/Stack-Prettier-F7B93E.svg?logo=prettier&variant=branded&size=sm&font=space-grotesk)](https://prettier.io)                     | 代码格式化工具                                   |
+| [![Swup](https://shieldcn.dev/badge/Stack-Swup-2d2e82.svg?variant=secondary&font=space-grotesk&logo=npm)](https://swup.js.org)                                        | 页面过渡动画                                     |
+| [![Iconify](https://shieldcn.dev/badge/Design-iconify-026c9c.svg?variant=secondary&font=space-grotesk&logo=iconify)](https://iconify.design)                          | 图标系统                                         |
 
 ---
 
