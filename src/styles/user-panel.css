@@ -569,10 +569,11 @@
   box-shadow: 0 0 0 2px color-mix(in oklab, var(--primary) 20%, transparent);
 }
 
+/* 图标靠 iconify 遮罩与 background-color 填充：不能写 background:none，否则遮罩会被清透明 */
 .user-panel-trigger .user-panel-avatar-fallback {
-  width: auto;
-  height: auto;
-  background: none;
+  width: 1em;
+  height: 1em;
+  background-color: currentColor;
 }
 
 .user-panel-trigger .user-panel-avatar-fallback.is-initial {

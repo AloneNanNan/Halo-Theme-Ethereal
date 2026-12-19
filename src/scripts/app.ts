@@ -15,6 +15,7 @@ import "../styles/profile-status.css";
 import "../styles/user-panel.css";
 import "../styles/music-player.css";
 import "../styles/toast.css";
+import "../styles/image-loading.css";
 import "../utils/toast";
 
 import "overlayscrollbars/styles/overlayscrollbars.css";

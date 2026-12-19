@@ -1,0 +1,78 @@
+/* 全站图片主色微光占位：占位画在 img 自身背景图上，图片解码后自然遮盖；加载完成由
+   image-loading.js 加 .img-loaded 移除。排除图标 / 页脚 / 灯箱 / 二维码等。
+   菜单栏的网站 Logo 与账户面板头像参与占位，自定义菜单图标由下方规则排除。 */
+:root {
+  --img-placeholder-animation: img-placeholder-shimmer 1.7s ease-in-out infinite;
+}
+
+img:where(
+  :not(
+    [src^="data:"],
+    [src$=".svg"],
+    [src*=".svg?"],
+    [class*="icon"],
+    .music-cover,
+    .item-cover
+  )
+) {
+  background-image:
+    linear-gradient(
+      100deg,
+      transparent 15%,
+      color-mix(in oklab, var(--primary) 32%, transparent) 50%,
+      transparent 85%
+    ),
+    linear-gradient(
+      color-mix(in oklab, var(--primary) 10%, var(--btn-regular-bg)),
+      color-mix(in oklab, var(--primary) 10%, var(--btn-regular-bg))
+    );
+  background-size:
+    220% 100%,
+    100% 100%;
+  background-repeat: no-repeat, no-repeat;
+  background-position:
+    160% 0,
+    0 0;
+  animation: var(--img-placeholder-animation);
+}
+
+/* 只清理占位写入的属性，保留图片自身的背景色兜底 */
+img.img-loaded {
+  background-image: none;
+  animation: none;
+}
+
+footer img,
+.nav-menu-icon img,
+.navbar-icon img,
+.reward-qr-box img,
+.cat-icon-box img,
+.cat-child-ic img,
+.cat-grand-ic img,
+.ext-avatar img,
+.hbf-logo,
+img.tk-owo-emotion,
+.OwO-items-image img,
+.pswp__img {
+  background-image: none;
+  animation: none;
+}
+
+@keyframes img-placeholder-shimmer {
+  from {
+    background-position:
+      160% 0,
+      0 0;
+  }
+  to {
+    background-position:
+      -60% 0,
+      0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --img-placeholder-animation: none;
+  }
+}

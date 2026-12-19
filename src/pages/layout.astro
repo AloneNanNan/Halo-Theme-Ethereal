@@ -23,9 +23,10 @@ import "../styles/markdown.css";
 import "../styles/transition.css";
 import "../styles/speed.css";
 import "../styles/scrollbar.css";
-// 插件页也渲染导航栏（含账户面板与访客样式面板），面板与 toast 样式必须一起引入
+// 插件页也渲染导航栏（含账户面板与访客样式面板），面板、toast 与图片占位样式必须一起引入
 import "../styles/user-panel.css";
 import "../styles/toast.css";
+import "../styles/image-loading.css";
 
 const themeSettingScript = `<script type="application/json" id="theme-config" th:inline="javascript">
        /*[[\${theme.config}]]*/
@@ -175,5 +176,10 @@ const contentSlot = `<th:block th:replace="\${content}" />`;
     </div>
 
     <Fragment set:html={"<halo:footer />"} />
+    <script
+      src={`${import.meta.env.BASE_URL.replace(/\/+$/, "")}/assets/image-loading.js?v=${ASSET_VERSION}`}
+      defer
+      is:inline
+    ></script>
   </body>
 </html>

@@ -262,6 +262,12 @@ widget.sticky == false and widgets.subList(0, widgetStat.index).?[#this.sticky =
 - **层级**：`toast.css` 的 `z-index`（100001）必须高于 `external-link-modal`（100000）与 `link-apply-modal`（9999），否则模态框内的提示会被遮住。
 - **文案与边界**：脚本用到的文案走 `window.__etherealI18n`，需同步三份 `i18n/*.properties` 与 `Layout.astro` 的 `i18nInlineScript`（`pages/layout.astro` 无 i18n 注入时走中文 fallback）；提交类模态框成功后不自动关闭；背景加载失败（一言 / 天气 / 音乐 / 热门文章）维持内联展示不弹 toast；页面私有 toast 已统一移除，新增提示一律走全局 toast。
 
+### 6.12 全局图片加载占位
+
+- 占位样式在 `src/styles/image-loading.css`，状态脚本是经典脚本 `src/scripts/assets/image-loading.ts`（产物 `image-loading.js`）。样式需同时引入 `src/scripts/app.ts` 与 `src/pages/layout.astro`，脚本需同时输出在 `Layout.astro` 与 `pages/layout.astro`，插件页也要生效，勿只改一处。
+- 占位画在 `img` 自身背景；加载完成 / 失败加 `.img-loaded` 移除。捕获阶段监听覆盖后续插入的图片，Swup `content:replace` 后重新扫描。
+- 菜单栏的网站 Logo 与账户面板头像纳入占位；自定义菜单图标、页脚、二维码、灯箱、播放器封面等不适用占位的图片必须加入 CSS 排除名单。透明 PNG 或依赖自身背景的图片尤其要排除。
+
 ## 7. 常见坑（务必注意）
 
 **构建与产物**
