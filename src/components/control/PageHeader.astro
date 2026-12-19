@@ -6,7 +6,7 @@
 // - titleExpr / filteredExpr / filteredClearExpr 传完整表达式（含 ${} 或 #{}）；
 //   titleExpr 缺省时 h1 改由默认 slot 渲染。
 // - descriptionExpr 供术语页简介（分类描述 / 作者简介），只认 `${...}`，为空整行不渲染。
-// - iconClass 只传 icon-[...] 名字面量（尾缀扫描生成图标规则，勿运行时拼接）。
+// - iconClass / eyebrowIconClass 只传 icon-[...] 字面量（尾缀扫描生成规则）；iconClass 兼作水印与眉题默认图标。
 // - filteredExpr 缺省则清除钮不渲染（wishes 为客户端筛选、无 URL 参数）。
 // - 右侧按钮 / 徽章放 slot="right"；stats 的 valueExpr 传数值、labelExpr 传词条，
 //   可选 key 渲染成 .stat[data-stat] 供筛选脚本改写数值，无数字可展示的页面不传。
@@ -27,6 +27,8 @@ interface Props {
   descriptionExpr?: string;
   description?: string;
   iconClass: string;
+  /** 眉题图标，缺省同 iconClass */
+  eyebrowIconClass?: string;
   /** 英文大写眉题：静态设计词（如 ARCHIVES / MOMENTS），不走 i18n */
   eyebrow?: string;
   filteredExpr?: string;
@@ -42,6 +44,7 @@ const {
   descriptionExpr,
   description = "",
   iconClass,
+  eyebrowIconClass = iconClass,
   eyebrow,
   filteredExpr,
   filteredClearExpr,
@@ -59,7 +62,7 @@ const hasRight = Astro.slots.has("right");
   <div class="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
     <div class="min-w-0">
       <div class="inline-flex items-center gap-1.5 text-[0.72rem] font-extrabold tracking-[0.12em] text-(--primary)">
-        <span class={`${iconClass} text-[0.9rem]`}></span>
+        <span class={`${eyebrowIconClass} text-[0.9rem]`}></span>
         <span>{eyebrow}</span>
       </div>
       <!-- 标题行：只留大标题（「已筛选」清除钮在右侧统计区，见组件头文档） -->

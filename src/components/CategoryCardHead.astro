@@ -1,0 +1,40 @@
+---
+// 调用方需先在卡片上 th:with 声明 categoryIcon
+import CategoryIcon from "./CategoryIcon.astro";
+
+interface Props {
+  rootVar: string;
+}
+
+const { rootVar } = Astro.props;
+
+const nameExpr = `\${${rootVar}.spec.displayName}`;
+const descExpr = `\${${rootVar}.spec.description}`;
+const descIfExpr = `\${not #strings.isEmpty(${rootVar}.spec.description)}`;
+const countExpr = `\${${rootVar}.postCount ?: 0}`;
+---
+
+<CategoryIcon iconVar="categoryIcon" wrapperClass="cat-icon-box">
+  <span
+    th:if="${not hasCustomIcon}"
+    class="icon-[material-symbols--folder-outline-rounded]"
+  ></span>
+</CategoryIcon>
+<span class="cat-card-main">
+  <span class="cat-card-name" th:text={nameExpr}>
+    分类
+  </span>
+  <span class="cat-card-desc" th:if={descIfExpr} th:text={descExpr}>
+    分类描述
+  </span>
+</span>
+<span
+  class="shrink-0 whitespace-nowrap rounded-lg bg-(--btn-regular-bg) px-2.5 py-1 text-xs font-bold text-(--btn-content) tabular-nums"
+  th:text={countExpr}
+>
+  0
+</span>
+<span
+  class="cat-card-arrow icon-[material-symbols--arrow-forward-rounded]"
+  aria-hidden="true"
+></span>

@@ -236,13 +236,14 @@ widget.sticky == false and widgets.subList(0, widgetStat.index).?[#this.sticky =
 
 - `activeExpr` / `allActiveExpr` 传**裸布尔表达式**（无 `${}`，如 `#lists.contains(param.group, group.spec.displayName)`），组件会注入 `th:classappend` 的三元追加激活类；其余表达式 prop 传**完整表达式**（含 `${}` 或 `#{}`）。
 - 动态 tab 列表用 `<div class="contents" th:each=...>` 包裹（组件标签上的 `th:each` 不会转发到根元素）。
-- `iconClass` 只传 `icon-[...]` 名字面量：同一份名字既作眉题行内图标又作右下角水印；图标名必须留在页面源码（内容扫描才能生成图标规则），勿用 `icon-[${name}]` 动态拼接。
+- `iconClass` 只传 `icon-[...]` 名字面量：默认既作眉题行内图标又作右下角水印；需要区分时用 `eyebrowIconClass` 单独覆盖眉题图标（同样只传字面量）。图标名必须留在页面源码（内容扫描才能生成图标规则），勿用 `icon-[${name}]` 动态拼接。
 - **沉默 footgun**：把字面量误当表达式传（或漏写 `${}`）时 `astro build` 不报错，只在 Halo 服务端渲染时抛 Thymeleaf 解析异常。
 - `WidgetSwitch.astro` 不吃表达式 prop：片段内固定用参数 `widget`（引用处传 `${widget}`），自定义 HTML 条目取 `${widget.html}`。
 
 ### 6.7 Halo / Thymeleaf 特有约定
 
 - **静态资源**用 `${import.meta.env.BASE_URL}/assets/...` 或 `@{/assets/...}` 引用，构建后带 `/themes/Ethereal` 前缀。
+- **分类自定义图标**：`annotation-setting.yaml` 为 `Category` 定义元数据 `icon`（iconify，`format: svg` + `value-only: true`，值为字符串）；`categories.astro` 用 `#annotations.get(对象, 'icon')` 取值，交由 `CategoryIcon.astro` 按 `<svg` / `data:` / `http` 分派，无有效值时渲染默认 slot 图标。改字段名或输出格式须同步 YAML、组件与页面里的读取处。
 - **响应式图片**统一用 Halo 官方 `thumbnail.gen(uri, size)`（档位 s/m/l/xl = 400/800/1200/1600，见 `src/utils/responsive-image.ts`），不要在模板里自己拼图片 URL 参数；外部图床的图片由 Halo 重定向回原图。
 - **`<halo:footer />` 页脚注入挂载点**：位于 `src/layouts/Layout.astro` 的 `</body>` 前（`<Fragment set:html={...} />` 字符串注入）。后台「代码注入 → 页脚」与页脚类插件（`TemplateFooterProcessor`）的输出都依赖它，**勿删除、勿移入 Swup 容器**（容器外才能换页不重建、注入内容跨页常驻）；全站只此一份，别在 `MainGridLayout` 等处重复添加。head 注入无需模板标签（Halo 直接处理 `<head>` 元素）。
 - **favicon 由 Halo 注入**（系统设置里配置）：主题布局不输出 `<link rel="icon">`，否则与注入重复（未配置时主题侧只会渲染出空 href 的无用标签）。

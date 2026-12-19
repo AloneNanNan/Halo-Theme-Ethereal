@@ -1,0 +1,299 @@
+.category-tree {
+  --cat-t90: color-mix(in srgb, var(--deep-text) 90%, transparent);
+  --cat-t60: color-mix(in srgb, var(--deep-text) 62%, transparent);
+  --cat-t50: color-mix(in srgb, var(--deep-text) 56%, transparent);
+  margin-bottom: 1rem;
+}
+
+/* 两列从 ≥1024px 起：md 侧栏加入后主列仅约 440px，双列会把卡片压到 212px */
+.cat-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  align-items: stretch;
+}
+@media (min-width: 1024px) {
+  .cat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* 描边沿用 btn-card-outline（避开卡片边框开关覆盖），悬浮只加深描边 */
+.cat-card:hover {
+  border-color: color-mix(in oklab, var(--primary) 26%, transparent);
+}
+.cat-group:has(.cat-head:active) {
+  scale: 0.985;
+}
+
+.cat-leaf {
+  display: flex;
+  align-items: center;
+  gap: 0.95rem;
+  min-width: 0;
+  min-height: 6.25rem;
+  padding: 1.3rem 1.35rem;
+  color: inherit;
+  text-decoration: none;
+}
+
+.cat-group {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+.cat-head {
+  display: flex;
+  align-items: center;
+  gap: 0.95rem;
+  min-width: 0;
+  padding: 1.3rem 1.35rem 1.1rem;
+  color: inherit;
+  text-decoration: none;
+}
+
+.cat-icon-box {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 0.8rem;
+  background: color-mix(in oklab, var(--primary) 10%, transparent);
+  color: var(--primary);
+  font-size: 1.3rem;
+  transition: background 0.2s ease;
+}
+.cat-icon-box svg,
+.cat-icon-box img {
+  width: 1em;
+  height: 1em;
+  object-fit: contain;
+}
+.cat-card-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+.cat-card-name {
+  color: var(--cat-t90);
+  font-size: 1.05rem;
+  line-height: 1.35;
+  font-weight: 800;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: color 0.18s ease;
+}
+.cat-head .cat-card-name {
+  font-size: 1.1rem;
+}
+.cat-card-desc {
+  color: var(--cat-t50);
+  font-size: 0.82rem;
+  line-height: 1.55;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cat-card-arrow {
+  flex: none;
+  font-size: 1rem;
+  color: var(--primary);
+  opacity: 0;
+  transform: translateX(-0.25rem);
+  transition:
+    opacity 0.18s ease,
+    transform 0.18s ease;
+}
+.cat-leaf:hover .cat-card-name,
+.cat-head:hover .cat-card-name {
+  color: var(--primary);
+}
+.cat-leaf:hover .cat-card-arrow,
+.cat-head:hover .cat-card-arrow {
+  opacity: 1;
+  transform: none;
+}
+.cat-leaf:hover .cat-icon-box,
+.cat-head:hover .cat-icon-box {
+  background: color-mix(in oklab, var(--primary) 16%, transparent);
+}
+
+.cat-body {
+  margin: 0 1.35rem;
+  padding: 0.95rem 0 1.15rem;
+  border-top: 1px solid var(--line-divider);
+}
+.cat-children {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.7rem;
+}
+@media (min-width: 768px) {
+  .cat-children {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1024px) {
+  .cat-children {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.cat-child {
+  min-width: 0;
+  border-radius: 0.8rem;
+  background: color-mix(in oklab, var(--primary) 4%, transparent);
+  border: 1px solid color-mix(in oklab, var(--primary) 12%, transparent);
+  transition:
+    background 0.18s ease,
+    border-color 0.18s ease,
+    scale 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.cat-child:hover {
+  background: color-mix(in oklab, var(--primary) 8%, transparent);
+  border-color: color-mix(in oklab, var(--primary) 30%, transparent);
+}
+.cat-child:has(.cat-child-top:active) {
+  scale: 0.97;
+}
+.cat-child-top {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  padding: 0.7rem 0.8rem;
+  color: inherit;
+  text-decoration: none;
+}
+.cat-child-ic {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  color: var(--primary);
+  opacity: 0.8;
+}
+.cat-child-ic svg,
+.cat-child-ic img {
+  width: 1em;
+  height: 1em;
+  object-fit: contain;
+}
+.cat-child-name {
+  flex: 1;
+  min-width: 0;
+  color: var(--cat-t90);
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1.4;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: color 0.16s ease;
+}
+.cat-child:hover .cat-child-name {
+  color: var(--primary);
+}
+.cat-grand {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 0.35rem;
+  margin: 0;
+  padding: 0 0.8rem 0.7rem 2.3rem;
+}
+.cat-grand-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0.1rem 0.45rem;
+  border-radius: 0.4rem;
+  background: color-mix(in oklab, var(--primary) 6%, transparent);
+  color: var(--cat-t60);
+  font-size: 0.74rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    background 0.16s ease,
+    color 0.16s ease,
+    scale 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.cat-grand-link:active {
+  scale: 0.95;
+}
+.cat-grand-ic {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.82rem;
+  color: var(--primary);
+}
+.cat-grand-ic svg,
+.cat-grand-ic img {
+  width: 1em;
+  height: 1em;
+  object-fit: contain;
+}
+.cat-grand-link:hover {
+  background: color-mix(in oklab, var(--primary) 11%, transparent);
+  color: var(--primary);
+}
+
+.cat-leaf:focus-visible,
+.cat-head:focus-visible,
+.cat-child-top:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+  border-radius: 0.75rem;
+}
+.cat-grand-link:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+@media (max-width: 767px), (hover: none) {
+  .cat-card-arrow {
+    display: none;
+  }
+}
+@media (max-width: 767px) {
+  .cat-leaf,
+  .cat-head {
+    gap: 0.75rem;
+    padding: 1.05rem 1rem;
+  }
+  .cat-leaf {
+    min-height: 5.5rem;
+  }
+  .cat-icon-box {
+    width: 2.2rem;
+    height: 2.2rem;
+    border-radius: 0.7rem;
+    font-size: 1.15rem;
+  }
+  .cat-card-name,
+  .cat-head .cat-card-name {
+    font-size: 1rem;
+  }
+  .cat-card-desc {
+    font-size: 0.78rem;
+  }
+  .cat-body {
+    margin: 0 1rem;
+    padding: 0.8rem 0 1rem;
+  }
+  .cat-child-top {
+    padding: 0.6rem 0.7rem;
+  }
+  .cat-grand {
+    padding: 0 0.7rem 0.6rem 2.2rem;
+  }
+}

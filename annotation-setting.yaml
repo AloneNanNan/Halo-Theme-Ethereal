@@ -13,3 +13,19 @@ spec:
       format: svg
       value-only: true
       help: "菜单项左侧显示的图标，留空则不显示。图标颜色与尺寸自动跟随菜单文字，无需手动设置。"
+---
+apiVersion: v1alpha1
+kind: AnnotationSetting
+metadata:
+  name: ethereal-category-icon-8m2kx
+spec:
+  targetRef:
+    group: content.halo.run
+    kind: Category
+  formSchema:
+    - $formkit: iconify
+      name: icon
+      label: 图标
+      format: svg
+      value-only: true
+      help: "分类卡片左侧显示的图标，留空使用默认文件夹图标。"

@@ -1,6 +1,10 @@
 ---
 import MainGridLayout from "../layouts/MainGridLayout.astro";
+import FilterTabs from "../components/control/FilterTabs.astro";
 import PageHeader from "../components/control/PageHeader.astro";
+import CategoryIcon from "../components/CategoryIcon.astro";
+import CategoryCardHead from "../components/CategoryCardHead.astro";
+import "../styles/categories.css";
 ---
 
 <MainGridLayout
@@ -8,62 +12,156 @@ import PageHeader from "../components/control/PageHeader.astro";
   description="#{page.categories.description(${site.title})}"
 >
   <Fragment slot="head">
-    <!-- 归档页 canonical（开关见「杂项设置 → SEO 设置」）；og 标签由 Layout.astro 统一输出 -->
     <link
       rel="canonical"
       th:href="@{${site.url + site.routes.categoriesUri}}"
       th:if="${theme.config?.misc?.seo?.enable_metadata != false}"
     />
   </Fragment>
-  <!-- 页面 <title> 由 Layout.astro 统一输出，此处不再重复定义 -->
-  <!-- 头部卡：新版页头（modern，含图标水印）+ 内容卡分离 -->
-  <div class="card-base page-head-card onload-animation mb-4">
-    <PageHeader
-      containerClass=""
-      titleExpr="#{page.categories.title}"
-      title="分类"
-      iconClass="icon-[material-symbols--folder-open-outline-rounded]"
-      eyebrow="CATEGORIES"
-      stats={[
-        {
-          valueExpr: "${#lists.size(categories)}",
-          value: "0",
-          labelExpr: "#{common.stat.categories}",
-          label: "分类",
-        },
-      ]}
-    />
+
+  <div
+    class="category-tree"
+    th:with="
+      categoryTree=${categoryFinder.listAsTree()},
+      totalCategories=${#lists.size(categoryFinder.listAll())},
+      rootCategories=${#lists.size(categoryTree)},
+      viewTop=${#lists.contains(param.view, 'top')},
+      hasHierarchy=${not #lists.isEmpty(categoryTree) and not #lists.isEmpty(categoryTree.?[children != null and children.size() != 0])}"
+  >
+    <div class="card-base page-head-card onload-animation mb-4">
+      <PageHeader
+        containerClass=""
+        titleExpr="#{page.categories.title}"
+        title="分类"
+        iconClass="icon-[material-symbols--folder-open-outline-rounded]"
+        eyebrowIconClass="icon-[material-symbols--folder-outline-rounded]"
+        eyebrow="CATEGORIES"
+        stats={[
+          {
+            valueExpr: "${totalCategories}",
+            value: "0",
+            labelExpr: "#{common.stat.categories}",
+            label: "分类",
+          },
+          {
+            valueExpr: "${rootCategories}",
+            value: "0",
+            labelExpr: "#{page.categories.rootCategories}",
+            label: "一级分类",
+          },
+        ]}
+      />
+
+      <div class="px-6 pb-5 md:px-9" th:if="${hasHierarchy}">
+        <div class="seg-scroll">
+          <div class="seg" data-filter-seg>
+            <span class="seg-thumb" aria-hidden="true"></span>
+            <FilterTabs
+              segmented
+              allHrefExpr="@{${site.routes.categoriesUri}}"
+              allActiveExpr="!viewTop"
+              allLabelExpr="#{page.categories.viewWithChildren}"
+              allLabel="含子分类"
+              items={[
+                {
+                  hrefExpr: "@{${site.routes.categoriesUri}(view='top')}",
+                  activeExpr: "viewTop",
+                  labelExpr: "#{page.categories.viewTopLevel}",
+                  label: "仅一级分类",
+                },
+              ]}
+            />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="cat-grid" th:if="${not #lists.isEmpty(categoryTree)}">
+      <div class="contents" th:each="root, rootStat : ${categoryTree}">
+        <a
+          th:if="${viewTop or root.children == null or #lists.isEmpty(root.children)}"
+          th:with="categoryIcon=${#annotations.get(root, 'icon')}"
+          th:href="@{${root.status.permalink}}"
+          th:style="|animation-delay: min(calc(var(--content-delay) + ${rootStat.index} * var(--dur-entry-step)), var(--dur-entry-max, 400ms))|"
+          class="card-base card-hover-lift btn-card-outline cat-card cat-leaf onload-animation active:scale-95 hover:bg-(--btn-card-bg-hover) active:bg-(--btn-card-bg-active)"
+        >
+          <CategoryCardHead rootVar="root" />
+        </a>
+
+        <article
+          th:unless="${viewTop or root.children == null or #lists.isEmpty(root.children)}"
+          th:with="categoryIcon=${#annotations.get(root, 'icon')}"
+          th:style="|animation-delay: min(calc(var(--content-delay) + ${rootStat.index} * var(--dur-entry-step)), var(--dur-entry-max, 400ms))|"
+          class="card-base card-hover-lift btn-card-outline cat-card cat-group onload-animation"
+        >
+          <a class="cat-head" th:href="@{${root.status.permalink}}">
+            <CategoryCardHead rootVar="root" />
+          </a>
+          <div class="cat-body">
+            <ul class="cat-children">
+              <li class="cat-child" th:each="child : ${root.children}">
+                <a
+                  class="cat-child-top"
+                  th:with="childIcon=${#annotations.get(child, 'icon')}"
+                  th:href="@{${child.status.permalink}}"
+                >
+                  <CategoryIcon iconVar="childIcon" wrapperClass="cat-child-ic">
+                    <span
+                      th:if="${not hasCustomIcon and child.children != null and not #lists.isEmpty(child.children)}"
+                      class="icon-[material-symbols--folder-outline-rounded]"
+                    ></span>
+                    <span
+                      th:if="${not hasCustomIcon and (child.children == null or #lists.isEmpty(child.children))}"
+                      class="icon-[material-symbols--description-outline-rounded]"
+                    ></span>
+                  </CategoryIcon>
+                  <span
+                    class="cat-child-name"
+                    th:text="${child.spec.displayName}"
+                  >
+                    子分类
+                  </span>
+                </a>
+                <ul
+                  class="cat-grand"
+                  th:if="${child.children != null and not #lists.isEmpty(child.children)}"
+                >
+                  <li th:each="grand : ${child.children}">
+                    <a
+                      class="cat-grand-link"
+                      th:with="grandIcon=${#annotations.get(grand, 'icon')}"
+                      th:href="@{${grand.status.permalink}}"
+                    >
+                      <CategoryIcon
+                        iconVar="grandIcon"
+                        wrapperClass="cat-grand-ic"
+                        whenValid
+                      />
+                      <span th:text="${grand.spec.displayName}">孙分类</span>
+                    </a>
+                  </li>
+                </ul>
+              </li>
+            </ul>
+          </div>
+        </article>
+      </div>
+    </div>
+
+    <section
+      th:if="${#lists.isEmpty(categoryTree)}"
+      class="card-base onload-animation mb-4 px-6 py-16 text-center text-50"
+    >
+      <span class="icon-[material-symbols--inbox-outline-rounded] text-4xl text-30"></span>
+      <p class="mt-4 text-sm" th:text="#{page.categories.empty}">
+        暂无分类
+      </p>
+    </section>
   </div>
 
-  <!-- 内容卡：分类网格 -->
-  <section class="card-base onload-animation mb-4 px-6 py-6 md:px-9">
-    <div class="grid gap-3 sm:grid-cols-2">
-      <a
-        th:each="category, stat : ${categories}"
-        th:href="@{${category.status.permalink}}"
-        th:style="|animation-delay: min(calc(var(--content-delay) + ${stat.index} * var(--dur-entry-step)), var(--dur-entry-max, 400ms))|"
-        class="btn-card btn-card-outline group min-h-24 justify-between! rounded-2xl px-5 py-4 text-left active:scale-95 onload-animation card-hover-lift"
-      >
-        <div>
-          <div
-            class="text-xl font-bold text-90 transition group-hover:text-(--primary)"
-            th:text="${category.spec.displayName}"
-          >
-            Category
-          </div>
-          <div
-            class="mt-1 text-sm text-50"
-            th:if="${not #strings.isEmpty(category.spec.description)}"
-            th:text="${category.spec.description}"
-          ></div>
-        </div>
-        <span
-          class="rounded-lg bg-(--btn-regular-bg) px-2 py-1 text-sm font-bold text-(--btn-content)"
-          th:text="${category.postCount ?: 0}"
-        >
-          0
-        </span>
-      </a>
-    </div>
-  </section>
+  <script
+    src={`${import.meta.env.BASE_URL.replace(/\/+$/, "")}/assets/filter-seg.js?v=${ASSET_VERSION}`}
+    defer
+    is:inline
+  ></script>
 </MainGridLayout>
