@@ -1,8 +1,11 @@
-blank_issues_enabled: true
+blank_issues_enabled: false
 contact_links:
-  - name: 💬 主题交流群（QQ）
+  - name: 主题文档
+    url: https://docs.nanzhiy.cn/ethereal/index.html
+    about: 主题安装、配置与功能说明
+  - name: 主题交流群（QQ）
     url: https://qm.qq.com/q/onMpJjYvgQ
-    about: 使用过程中的疑问可以在交流群中讨论
-  - name: 🧩 Halo 应用市场
+    about: 使用过程中的疑问可以在群内讨论
+  - name: Halo 应用市场
     url: https://www.halo.run/store/apps/app-zqvrlonl
-    about: 前往应用市场安装 / 更新主题
+    about: 前往应用市场安装或更新主题

@@ -6,23 +6,32 @@ body:
   - type: markdown
     attributes:
       value: |
-        ### ⚠️ 提交前请确认
+        ### 提交前请确认
         - 请先在 [Issues](../../issues?q=is%3Aissue) 中搜索，避免重复建议
-        - 请务必说明**使用场景**，有助于判断该功能是否值得实现
+        - 请说明使用场景，有助于判断该功能是否值得实现
+        - 配置与使用说明可查阅 [主题文档](https://docs.nanzhiy.cn/ethereal/index.html)
+
+  - type: checkboxes
+    attributes:
+      label: 自查清单
+      options:
+        - label: 我已搜索 Issues，未找到相同或类似问题
+    validations:
+      required: true
 
   - type: textarea
     id: description
     attributes:
-      label: 💡 功能描述
+      label: 功能描述
       description: 用简洁的语言描述你希望新增的功能
-      placeholder: 例如：希望文章页支持显示「最近更新」时间……
+      placeholder: 例如：希望文章页支持显示最近更新时间……
     validations:
       required: true
 
   - type: textarea
     id: scenario
     attributes:
-      label: 🎯 使用场景
+      label: 使用场景
       description: 该功能解决什么场景下的什么需求？为什么需要它？
       placeholder: 例如：我的博客会持续修订旧文章，读者需要知道文章是否更新过……
     validations:
@@ -31,11 +40,11 @@ body:
   - type: textarea
     id: reference
     attributes:
-      label: 🔗 参考实现（可选）
+      label: 参考实现（可选）
       description: 其他主题或站点中的类似功能，附上链接或截图有助于理解
 
   - type: textarea
     id: extra
     attributes:
-      label: 📎 补充说明（可选）
+      label: 补充说明（可选）
       description: 例如：期望的交互细节、是否可与现有功能（动画、插件等）配合
