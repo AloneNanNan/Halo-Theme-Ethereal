@@ -93,6 +93,7 @@ import ImageWrapper from "../misc/ImageWrapper.astro";
         th:each="social : ${theme.config?.sidebar?.profile?.social_media ?: {}}"
         th:href="${social.url}"
         th:title="${social.name ?: social.text}"
+        th:aria-label="${social.name ?: social.text}"
         target="_blank"
         rel="noopener noreferrer"
         class="social-btn-lift btn-regular size-10 rounded-lg duration-200 active:scale-90"
