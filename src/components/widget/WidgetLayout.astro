@@ -1,6 +1,7 @@
 ---
 interface Props {
-  id: string;
+  /** 仅折叠按钮或外部定位需要 id，避免片段复用时输出重复 id。 */
+  id?: string;
   name?: string;
   nameKey?: string;
   nameExpression?: string;
