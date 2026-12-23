@@ -141,6 +141,21 @@ function showBanner() {
 function syncBannerOverlay() {
   const overlay = document.getElementById("banner-overlay");
   if (!overlay) return;
+  // 横幅位于 Swup 容器外，首页分页也复用索引模板，不能按根路径判断标题层级。
+  const title = overlay.querySelector("#banner-title");
+  if (title) {
+    const heading = title.querySelector("h1");
+    const useHeading =
+      document.getElementById("content-wrapper")?.dataset.bannerHeading ===
+      "true";
+    if (useHeading && !heading) {
+      const next = document.createElement("h1");
+      next.textContent = title.textContent;
+      title.replaceChildren(next);
+    } else if (!useHeading && heading) {
+      heading.replaceWith(...heading.childNodes);
+    }
+  }
   if (overlay.style.display === "none") {
     overlay.style.display = "";
   }
