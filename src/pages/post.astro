@@ -290,7 +290,7 @@ const basePath = import.meta.env.BASE_URL.replace(/\/+$/, "");
   >
     <a
       th:if="${postCursor.hasPrevious()}"
-      class="w-full overflow-hidden font-bold active:scale-95"
+      class="w-full overflow-hidden font-bold active:scale-95 md:min-w-0 md:flex-1"
       th:href="@{${postCursor.previous.status.permalink}}"
       th:title="${postCursor.previous.spec.title}"
     >
@@ -304,13 +304,15 @@ const basePath = import.meta.env.BASE_URL.replace(/\/+$/, "");
     </a>
     <div
       th:unless="${postCursor.hasPrevious()}"
-      class="btn-card h-15 w-full rounded-2xl px-4 text-30"
+      class="w-full overflow-hidden md:min-w-0 md:flex-1"
     >
-      <span th:text="#{common.noOlderPost}">没有更早的文章</span>
+      <div class="btn-card h-15 w-full rounded-2xl px-4 text-30">
+        <span th:text="#{common.noOlderPost}">没有更早的文章</span>
+      </div>
     </div>
     <a
       th:if="${postCursor.hasNext()}"
-      class="w-full overflow-hidden font-bold active:scale-95"
+      class="w-full overflow-hidden font-bold active:scale-95 md:min-w-0 md:flex-1"
       th:href="@{${postCursor.next.status.permalink}}"
       th:title="${postCursor.next.spec.title}"
     >
@@ -324,9 +326,11 @@ const basePath = import.meta.env.BASE_URL.replace(/\/+$/, "");
     </a>
     <div
       th:unless="${postCursor.hasNext()}"
-      class="btn-card h-15 w-full rounded-2xl px-4 text-30"
+      class="w-full overflow-hidden md:min-w-0 md:flex-1"
     >
-      <span th:text="#{common.noNewerPost}">没有更新的文章</span>
+      <div class="btn-card h-15 w-full rounded-2xl px-4 text-30">
+        <span th:text="#{common.noNewerPost}">没有更新的文章</span>
+      </div>
     </div>
   </nav>
 
