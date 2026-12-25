@@ -1782,6 +1782,23 @@ spec:
                   label: 显示「打赏页面」按钮
                   value: false
                   help: "在打赏弹窗底部显示跳转到打赏页面（插件提供的 /reward）的按钮"
+        - $formkit: group
+          name: recommend
+          label: 文章推荐
+          value:
+            related: false
+            random: false
+          children:
+            - $formkit: switch
+              name: related
+              label: 相关文章
+              value: false
+              help: "按共同标签推荐其他文章；无匹配时显示空卡片"
+            - $formkit: switch
+              name: random
+              label: 随机文章
+              value: false
+              help: "随机展示其他文章；每次访问结果不同"
     - group: extendPages
       label: 扩展页面
       formSchema:

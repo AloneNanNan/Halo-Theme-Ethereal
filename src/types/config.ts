@@ -482,6 +482,12 @@ export interface Post {
   toc: Toc;
   summary?: PostSummary;
   actionBar?: PostActionBar;
+  recommend?: PostRecommend;
+}
+
+export interface PostRecommend {
+  related?: boolean;
+  random?: boolean;
 }
 
 export interface PostActionBar {

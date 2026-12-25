@@ -1,5 +1,6 @@
 ---
 import PostMeta from "../components/PostMeta.astro";
+import RecommendCard from "../components/RecommendCard.astro";
 import MainGridLayout from "../layouts/MainGridLayout.astro";
 import {
   postCoverSrcExpr,
@@ -7,6 +8,47 @@ import {
 } from "../utils/responsive-image";
 
 const basePath = import.meta.env.BASE_URL.replace(/\/+$/, "");
+
+const RELATED_LIMIT = 4;
+const RELATED_TAG_LIMIT = 8;
+const RELATED_QUERY_SIZE = RELATED_LIMIT + 2;
+const RANDOM_FETCH_SIZE = RELATED_LIMIT + 2;
+const EMPTY_LIST_EXPR = "T(java.util.List).of()";
+
+// Thymeleaf ACL 禁止 T(java.util.Collections)，空列表只能用 T(java.util.List).of()
+const relatedStreams = Array.from(
+  { length: RELATED_TAG_LIMIT },
+  (_, index) => `relItems${index + 1}.stream()`,
+).reduce((acc, item) => `T(java.util.stream.Stream).concat(${acc}, ${item})`);
+
+const postListAssignments = (
+  prefix: string,
+  source: string,
+  listName: string,
+) => [
+  `${prefix}Valid = \${${source}.?[status.hideFromList != true and spec.visible != null and spec.visible.name() == 'PUBLIC' and spec.publish == true]}`,
+  `${prefix}CurrentIdx = \${${prefix}Valid.![metadata.name].indexOf(post.metadata.name)}`,
+  `${prefix}NoCurrent = \${${prefix}CurrentIdx lt 0 ? ${prefix}Valid : T(java.util.stream.Stream).concat(${prefix}Valid.subList(0, ${prefix}CurrentIdx).stream(), ${prefix}Valid.subList(${prefix}CurrentIdx + 1, ${prefix}Valid.size()).stream()).toList()}`,
+  `${listName} = \${${prefix}NoCurrent.size() gt ${RELATED_LIMIT} ? ${prefix}NoCurrent.subList(0, ${RELATED_LIMIT}) : ${prefix}NoCurrent}`,
+];
+
+const recommendAssignments = [
+  `relatedEnabled = \${theme.config?.post?.recommend?.related == true}`,
+  `randomEnabled = \${theme.config?.post?.recommend?.random == true}`,
+  `tagList = \${post.tags != null ? post.tags : ${EMPTY_LIST_EXPR}}`,
+  ...Array.from(
+    { length: RELATED_TAG_LIMIT },
+    (_, index) =>
+      `relItems${index + 1} = \${relatedEnabled and #lists.size(tagList) gt ${index} ? postFinder.list({page: 1, size: ${RELATED_QUERY_SIZE}, tagName: tagList[${index}].metadata.name}).items : ${EMPTY_LIST_EXPR}}`,
+  ),
+  // distinct 依赖 ListedPostVo 的 @Data equals，同一文章跨标签查询的 VO 字段一致
+  `relAll = \${${relatedStreams}.distinct().toList()}`,
+  ...postListAssignments("rel", "relAll", "relatedPosts"),
+  `randAll = \${randomEnabled ? postFinder.random(${RANDOM_FETCH_SIZE}) : ${EMPTY_LIST_EXPR}}`,
+  ...postListAssignments("rand", "randAll", "randomPosts"),
+];
+
+const recommendWith = recommendAssignments.join(",\n");
 ---
 
 <MainGridLayout
@@ -333,6 +375,36 @@ const basePath = import.meta.env.BASE_URL.replace(/\/+$/, "");
       </div>
     </div>
   </nav>
+
+  <!-- 相关文章最多合并 8 个标签的查询结果，去重后取 4 条；相关与随机均多取 2 条抵消当前文章与隐藏文章过滤 -->
+  <div
+    th:if="${theme.config?.post?.recommend?.related == true or theme.config?.post?.recommend?.random == true}"
+    th:with={recommendWith}
+  >
+    <div
+      th:classappend="${relatedEnabled and randomEnabled ? 'md:grid-cols-2' : ''}"
+      class="mb-4 grid grid-cols-1 gap-4"
+    >
+      <RecommendCard
+        showIfExpr="${relatedEnabled}"
+        twoColsExpr="relatedEnabled and not randomEnabled"
+        itemsVar="relatedPosts"
+        titleKey="post.relatedTitle"
+        badgeKey="post.relatedBadge"
+        emptyKey="post.relatedEmpty"
+        iconClass="icon-[material-symbols--signpost]"
+      />
+      <RecommendCard
+        showIfExpr="${randomEnabled}"
+        twoColsExpr="randomEnabled and not relatedEnabled"
+        itemsVar="randomPosts"
+        titleKey="post.randomTitle"
+        badgeKey="post.randomBadge"
+        emptyKey="post.randomEmpty"
+        iconClass="icon-[material-symbols--auto-awesome]"
+      />
+    </div>
+  </div>
 
   <div
     class="card-base relative z-10 w-full px-6 pb-4 pt-6 md:px-9"
