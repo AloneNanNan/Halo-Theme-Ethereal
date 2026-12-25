@@ -9,22 +9,16 @@ interface Props {
 const className = Astro.props.class;
 const style = Astro.props.style;
 const MAX_POSTS = 5;
-// instanceId 只在构建期生成一次：能区分不同的小组件，但区分不了同一小组件的多份副本
-// （侧栏经 WidgetSwitch 片段复用，左/右栏与移动端各一份，id 完全相同）。
-// 故脚本必须按实例作用域查找元素、按实例分组 abort（见下方脚本），不能用 getElementById。
-const instanceId = `popular-posts-${Math.random().toString(36).slice(2, 9)}`;
-const listId = `${instanceId}-list`;
 ---
 
 <div class="contents">
   <WidgetLayout
     name="热门文章"
     nameKey="widget.popularPosts.title"
-    id={instanceId}
     class={className}
     style={style}
   >
-    <div id={listId} class="flex flex-col gap-1">
+    <div data-popular-posts-list class="flex flex-col gap-1">
       <div class="flex items-center justify-center py-4 text-sm text-neutral-400">
         <span class="icon-[material-symbols--hourglass-top] mr-2 animate-spin text-base"></span>
         <span th:text="#{widget.popularPosts.loading}">加载中...</span>
@@ -33,18 +27,12 @@ const listId = `${instanceId}-list`;
   </WidgetLayout>
 </div>
 
-<script is:inline define:vars={{ MAX_POSTS, instanceId }}>
+<script is:inline define:vars={{ MAX_POSTS }}>
   (function () {
-    var widgetRoot =
-      (document.currentScript && document.currentScript.parentElement) ||
-      document;
-    var container = widgetRoot.querySelector('[id="' + instanceId + '-list"]');
+    // WidgetSwitch 会在多栏复用同一份模板，脚本只查找紧邻的组件实例。
+    var widgetRoot = document.currentScript?.previousElementSibling;
+    var container = widgetRoot?.querySelector("[data-popular-posts-list]");
     if (!container) return;
-    var sameIdLists = document.querySelectorAll(
-      '[id="' + instanceId + '-list"]',
-    );
-    var abortKey =
-      instanceId + ":" + Array.prototype.indexOf.call(sameIdLists, container);
 
     var t =
       window.__etherealI18n ||
@@ -162,18 +150,15 @@ const listId = `${instanceId}-list`;
     }
 
     function loadPopularPosts() {
+      container.__popularPostsAbort?.abort();
       var cached = getCached();
       if (cached) {
         renderList(cached);
         return;
       }
 
-      if (!window.__popularPostsAbort) window.__popularPostsAbort = {};
-      if (window.__popularPostsAbort[abortKey]) {
-        window.__popularPostsAbort[abortKey].abort();
-      }
       var controller = new AbortController();
-      window.__popularPostsAbort[abortKey] = controller;
+      container.__popularPostsAbort = controller;
       var signal = controller.signal;
 
       fetchPosts(
