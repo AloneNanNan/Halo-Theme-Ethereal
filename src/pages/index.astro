@@ -4,7 +4,7 @@ import MainGridLayout from "../layouts/MainGridLayout.astro";
 ---
 
 <MainGridLayout
-  title="${site.title}"
+  title="${#strings.isEmpty(site.subtitle) ? site.title : site.title + ' - ' + site.subtitle}"
   isHomePage={true}
   description="${theme.config?.sidebar?.profile?.bio}"
   descriptionShowIfExpr="!#strings.isEmpty(theme.config?.sidebar?.profile?.bio) and #strings.isEmpty(site.seo?.description)"
