@@ -10,7 +10,7 @@ import MainGridLayout from "../layouts/MainGridLayout.astro";
   descriptionShowIfExpr="!#strings.isEmpty(theme.config?.sidebar?.profile?.bio) and #strings.isEmpty(site.seo?.description)"
 >
   <h1
-    th:if="${not ((theme.config?.style?.bannerText == null or theme.config?.style?.bannerText?.enable == null or theme.config?.style?.bannerText?.enable) and theme.config?.style?.bannerText?.title != null)}"
+    th:if="${not bannerHasMedia or theme.config?.style?.bannerText?.enable == false or #strings.isEmpty(theme.config?.style?.bannerText?.title)}"
     class="sr-only"
     th:text="${site.title}"
   >

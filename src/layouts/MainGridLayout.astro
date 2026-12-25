@@ -259,13 +259,17 @@ const {
       class="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center px-4 text-center"
       style={isHomePage ? "" : "display:none"}
     >
-      <h1
+      <div
         id="banner-title"
-        th:if="${theme.config?.style?.bannerText?.title != null}"
+        th:if="${!#strings.isEmpty(theme.config?.style?.bannerText?.title)}"
         class="font-bold text-white"
         th:style="'--banner-title-size: ' + (${theme.config?.style?.bannerText?.titleFontSize ?: '3.5rem'}) + '; text-shadow: 0 2px 15px rgba(0,0,0,0.5)'"
-        th:text="${theme.config?.style?.bannerText?.title}"
-      ></h1>
+      >
+        <h1
+          th:remove={isHomePage ? "${bannerHasMedia ? 'none' : 'tag'}" : "tag"}
+          th:text="${theme.config?.style?.bannerText?.title}"
+        ></h1>
+      </div>
       <div
         id="banner-subtitle-wrapper"
         th:if="${theme.config?.style?.bannerText?.subtitles != null}"
@@ -436,7 +440,13 @@ const {
             <CategoryBar />
           </div>
           <main id="swup-container" class="transition-swup-fade min-w-0">
-            <div id="content-wrapper" class="onload-animation">
+            <div
+              id="content-wrapper"
+              th:data-banner-heading={
+                isHomePage ? "${bannerHasMedia}" : undefined
+              }
+              class="onload-animation"
+            >
               <slot />
               <div class="footer onload-animation col-span-2 hidden lg:block">
                 <Footer />
