@@ -3,6 +3,12 @@
   if (window.__etherealBannerMediaBound) return;
   window.__etherealBannerMediaBound = true;
 
+  var i18n =
+    window.__etherealI18n ||
+    function (_key, fallback) {
+      return fallback;
+    };
+
   function initVideo(video, btn) {
     if (!video) return;
     var hasBtn = !!btn;
@@ -22,7 +28,12 @@
           ? "icon-[material-symbols--play-arrow-rounded] text-[1.25rem]"
           : "icon-[material-symbols--pause-rounded] text-[1.25rem]";
       }
-      btn.setAttribute("aria-label", paused ? "继续播放" : "暂停播放");
+      btn.setAttribute(
+        "aria-label",
+        paused
+          ? i18n("banner.play", "继续播放")
+          : i18n("banner.pause", "暂停播放"),
+      );
     }
 
     function playVideo() {

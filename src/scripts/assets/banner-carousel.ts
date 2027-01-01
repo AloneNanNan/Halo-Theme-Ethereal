@@ -3,6 +3,12 @@
   if (window.__etherealBannerCarouselBound) return;
   window.__etherealBannerCarouselBound = true;
 
+  var i18n =
+    window.__etherealI18n ||
+    function (_key, fallback) {
+      return fallback;
+    };
+
   var containers = [];
   var c1 = document.getElementById("banner");
   var c2 = document.getElementById("banner-mobile");
@@ -105,7 +111,13 @@
           dot.type = "button";
           dot.className =
             "h-2 w-2 rounded-full bg-white/40 transition-colors duration-[var(--dur-banner-transition,700ms)] hover:bg-white/70";
-          dot.setAttribute("aria-label", "切换到第 " + (idx + 1) + " 张");
+          dot.setAttribute(
+            "aria-label",
+            i18n("banner.goToSlide", "切换到第 {0} 张").replace(
+              "{0}",
+              String(idx + 1),
+            ),
+          );
           dot.addEventListener("click", function () {
             stop();
             if (idx === index) {
