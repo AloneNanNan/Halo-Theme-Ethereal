@@ -195,12 +195,15 @@
     var preloaded = {};
 
     function preload() {
-      if (preloadCount <= 0) return;
+      if (preloadCount <= 0 || carousel.offsetParent === null) return;
       for (var k = 1; k <= preloadCount; k++) {
         var s = slides[(index + k) % count];
         if (!s || preloaded[s.src]) continue;
         preloaded[s.src] = true;
         var img = new Image();
+        // 必须与轮播图使用同一组候选，否则预加载的是原图，切换时还会再下载一次缩略图。
+        img.sizes = s.sizes;
+        img.srcset = s.srcset;
         img.src = s.src;
       }
     }

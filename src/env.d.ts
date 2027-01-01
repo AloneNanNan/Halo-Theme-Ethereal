@@ -33,6 +33,7 @@ declare namespace astroHTML.JSX {
     "th:utext"?: string;
     "th:src"?: string;
     "th:srcset"?: string;
+    "th:media"?: string;
     "th:with"?: string;
     "th:target"?: string;
     "th:content"?: string;
