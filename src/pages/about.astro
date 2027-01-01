@@ -11,7 +11,7 @@ import "../styles/about.css";
     <link
       rel="canonical"
       th:href="@{${site.url + singlePage.status.permalink}}"
-      th:if="${theme.config?.misc?.seo?.enable_metadata != false}"
+      th:if="${multilingualFinder == null and (theme.config?.misc?.seo?.enable_metadata != false)}"
     />
   </Fragment>
   <!-- 变量统一在本条（页面顶层）th:with 定义，下方卡片直接读：

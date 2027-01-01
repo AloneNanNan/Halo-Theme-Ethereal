@@ -12,7 +12,7 @@ import PageHeader from "../components/control/PageHeader.astro";
     <link
       rel="canonical"
       th:href="@{${site.url + singlePage.status.permalink}}"
-      th:if="${theme.config?.misc?.seo?.enable_metadata != false}"
+      th:if="${multilingualFinder == null and (theme.config?.misc?.seo?.enable_metadata != false)}"
     />
   </Fragment>
   <!-- 注：分类计数用字面量投影（category == 'literal'），勿在 items.![...] 投影内引用

@@ -51,9 +51,12 @@ import { toast } from "../../utils/toast";
         btn.dataset.copyBound = "true";
         btn.addEventListener("click", function () {
           var path = btn.getAttribute("data-copy-path") || "";
-          var url = path
-            ? new URL(path, window.location.href).href
-            : window.location.href;
+          var localized = btn.getAttribute("data-copy-url") || "";
+          var url = localized
+            ? new URL(localized, window.location.origin).href
+            : path
+              ? new URL(path, window.location.href).href
+              : window.location.href;
           copyText(url)
             .then(function () {
               flashCopied(btn);

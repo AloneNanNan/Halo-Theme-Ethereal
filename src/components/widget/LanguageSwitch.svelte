@@ -54,7 +54,7 @@
     window.__etherealSetLanguage(code);
     document.cookie =
       "ethereal_lang_chosen=1; path=/; max-age=31536000; samesite=Lax";
-    // 服务端模板文案随 locale 变化，必须整页重载重渲染。
+    // 服务端固定文案随 locale 变化，必须整页重载重渲染。
     // 延迟一拍：让 cookie 落定、避开点击事件与 Swup 换页过渡的竞态；
     // 用 replace 发起导航，避免个别浏览器对 reload() 的特殊缓存/bfcache 处理。
     setTimeout(function () {

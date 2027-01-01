@@ -37,6 +37,8 @@ declare namespace astroHTML.JSX {
     "th:target"?: string;
     "th:content"?: string;
     "th:lang"?: string;
+    "th:dir"?: string;
+    "th:hreflang"?: string;
     "th:classappend"?: string;
     "xmlns:th"?: string;
     "th:inline"?: string;
@@ -68,11 +70,15 @@ declare namespace astroHTML.JSX {
     "th:data-submenu-id"?: string;
     "th:data-empty-text"?: string;
     "th:data-theme-anim-style"?: string;
+    "th:data-multilingual"?: string;
+    "th:data-plugin-language"?: string;
     "th:data-greet-morning"?: string;
     "th:data-greet-noon"?: string;
     "th:data-greet-afternoon"?: string;
     "th:data-greet-evening"?: string;
     "th:data-greet-late"?: string;
+    "th:data-home-url"?: string;
+    "th:data-copy-url"?: string;
     "sec:authorize"?: string;
   }
 }

@@ -15,7 +15,7 @@ import "../styles/categories.css";
     <link
       rel="canonical"
       th:href="@{${site.url + site.routes.categoriesUri}}"
-      th:if="${theme.config?.misc?.seo?.enable_metadata != false}"
+      th:if="${multilingualFinder == null and (theme.config?.misc?.seo?.enable_metadata != false)}"
     />
   </Fragment>
 

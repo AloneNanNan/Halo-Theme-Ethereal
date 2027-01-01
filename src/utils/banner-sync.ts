@@ -17,18 +17,24 @@ export function bannerHomeHeight(): number {
 
 const basePath = import.meta.env.BASE_URL.replace(/\/+$/, "");
 
-function isHomePath(pathname = window.location.pathname): boolean {
-  let normalizedPath = pathname.replace(/\/+$/, "") || "/";
-  if (basePath && normalizedPath.startsWith(basePath)) {
-    normalizedPath =
-      normalizedPath.slice(basePath.length).replace(/\/+$/, "") || "/";
+function normalizePath(pathname: string): string {
+  let value =
+    pathname.replace(/\/+$/, "").replace(/\/index(?:\.html)?$/, "") || "/";
+  if (basePath && (value === basePath || value.startsWith(basePath + "/"))) {
+    value = value.slice(basePath.length).replace(/\/+$/, "") || "/";
   }
-  if (normalizedPath.endsWith("/index.html")) {
-    normalizedPath = normalizedPath.slice(0, -"/index.html".length) || "/";
-  }
-  return normalizedPath === "/" || normalizedPath === "/index";
+  return value;
 }
 
+function isHomePath(pathname = window.location.pathname): boolean {
+  const homeUrl = document.body.dataset.homeUrl;
+  const path = normalizePath(pathname);
+  if (homeUrl) {
+    const homePath = new URL(homeUrl, window.location.origin).pathname;
+    return path === normalizePath(homePath);
+  }
+  return path === "/";
+}
 function isHomeSwitching(): boolean {
   return isHomePath() !== document.body.classList.contains("is-home");
 }

@@ -204,6 +204,8 @@ const themeSettingScript = `<script type="application/json" id="theme-config" th
 <!doctype html>
 <html
   th:lang="${#locale.toLanguageTag}"
+  th:data-multilingual="${multilingualFinder != null}"
+  th:data-plugin-language="${multilingualFinder != null ? (multilingualFinder.current() == null ? #locale.toLanguageTag() : multilingualFinder.current().locale()) : ''}"
   th:data-hue="${theme.config?.style?.themeColor?.hue}"
   th:data-hue-fixed="${theme.config?.layout?.mobileMenu?.visitorStyle?.enable == false or theme.config?.layout?.mobileMenu?.visitorStyle?.appearance == false}"
   th:data-navbar-fixed="${theme.config?.layout?.mobileMenu?.navbarFixed}"
@@ -294,6 +296,7 @@ const themeSettingScript = `<script type="application/json" id="theme-config" th
     </script>
     <script th:inline="javascript" is:inline>
       (function () {
+        if (/*[[${multilingualFinder != null}]]*/ false) return;
         var defaultLang =
           /*[[${theme.config?.style?.language?.defaultLanguage}]]*/ "auto";
         if (!defaultLang || defaultLang === "auto") return;
@@ -503,6 +506,8 @@ const themeSettingScript = `<script type="application/json" id="theme-config" th
   </head>
   <body
     class:list={["relative min-h-screen transition", { "is-home": isHomePage }]}
+    th:with="homeLink=@{/}, homeResolved=${multilingualFinder == null ? homeLink : multilingualFinder.localizeUrl(homeLink)}"
+    th:data-home-url="${homeResolved}"
     th:classappend="${(bannerHasMedia ? ' enable-banner' : '') + (theme.config?.style?.styleSwitches?.navbar_blur ? ' navbar-blur-enabled' : '') + (theme.config?.style?.styleSwitches?.card_hover_lift != false ? ' card-hover-lift-enabled' : '') + (theme.config?.style?.styleSwitches?.card_border ? ' card-border-enabled' : '') + (theme.config?.style?.styleSwitches?.card_follow_theme ? ' card-follow-theme-enabled' : '') + (theme.config?.layout?.pageLayout?.layoutMode == 'two-column' and theme.config?.layout?.pageLayout?.rightSidebarMode ? ' layout-two-column-right' : '')}"
     th:style="|--bannerOffset: ${theme.config?.style?.bannerStyle?.position == 'top' ? '30vh' : (theme.config?.style?.bannerStyle?.position == 'bottom' ? '0' : '15vh')}; --transparent-wallpaper-opacity: ${theme.config?.layout?.bannerLayout?.wallpaperOpacity ?: 0.8}; --transparent-wallpaper-blur: ${theme.config?.layout?.bannerLayout?.wallpaperBlur ?: 10}px; --transparent-card-alpha: ${theme.config?.layout?.bannerLayout?.cardOpacity ?: 0.6};|"
     data-overlayscrollbars-initialize

@@ -153,10 +153,46 @@ const className = Astro.props.class;
     <div class="flex items-center">
       <Search client:only="svelte" />
       <span
-        th:if="${theme.config?.layout?.mobileMenu?.enable_change_language == null || theme.config?.layout?.mobileMenu?.enable_change_language}"
+        th:if="${theme.config?.layout?.mobileMenu?.enable_change_language != false and (multilingualFinder == null or (multilingualFinder.enabled() and multilingualFinder.current() != null and !multilingualFinder.builtInSwitcherEnabled()))}"
         th:remove="tag"
       >
-        <LanguageSwitch client:only="svelte" />
+        <span th:if="${multilingualFinder == null}" th:remove="tag">
+          <LanguageSwitch client:only="svelte" />
+        </span>
+        <nav
+          aria-label="#{nav.language}"
+          class="relative group"
+          th:if="${multilingualFinder != null}"
+          th:with="mlLangs=${multilingualFinder.languages()}"
+        >
+          <details class="relative language-switcher" data-language-switcher>
+            <summary class="btn-plain scale-animation rounded-lg h-11 w-11 active:scale-90 inline-flex items-center justify-center cursor-pointer list-none">
+              <span class="sr-only" th:text="#{nav.language}"></span>
+              <span class="icon-[material-symbols--translate-rounded] text-[1.25rem] leading-none"></span>
+            </summary>
+            <ul
+              class="float-panel absolute z-50 !top-16 -right-2 m-0 list-none p-2"
+              role="list"
+            >
+              <li
+                th:each="lang, langStat : ${mlLangs}"
+                th:classappend="${langStat.last ? '' : 'mb-0.5'}"
+              >
+                <a
+                  th:href="${lang.url}"
+                  th:hreflang="${lang.locale}"
+                  th:lang="${lang.locale}"
+                  th:dir="${lang.dir}"
+                  data-no-swup
+                  th:aria-current="${lang.current ? 'page' : null}"
+                  th:classappend="${lang.current ? ' current-theme-btn' : ''}"
+                  class="flex transition whitespace-nowrap items-center !justify-start w-full btn-plain scale-animation rounded-lg h-9 px-3 font-medium active:scale-95"
+                  th:text="${lang.nativeLabel}"
+                ></a>
+              </li>
+            </ul>
+          </details>
+        </nav>
       </span>
       <button
         th:if="${theme.config?.layout?.mobileMenu?.visitorStyle?.enable != false and ((theme.config?.layout?.mobileMenu?.visitorStyle?.appearance != false) or (theme.config?.layout?.mobileMenu?.visitorStyle?.wallpaper != false) or (theme.config?.layout?.mobileMenu?.visitorStyle?.effects != false))}"
@@ -202,7 +238,22 @@ const className = Astro.props.class;
     </span>
   </div>
 </div>
-
+<script is:inline>
+  (function () {
+    if (window.__etherealLangMenuBound) return;
+    window.__etherealLangMenuBound = true;
+    function close(e) {
+      document
+        .querySelectorAll("details.language-switcher[open]")
+        .forEach(function (menu) {
+          if (e.key === "Escape" || !menu.contains(e.target))
+            menu.removeAttribute("open");
+        });
+    }
+    document.addEventListener("click", close);
+    document.addEventListener("keydown", close);
+  })();
+</script>
 <script
   src={`${import.meta.env.BASE_URL.replace(/\/+$/, "")}/assets/navbar.js?v=${ASSET_VERSION}`}
   defer

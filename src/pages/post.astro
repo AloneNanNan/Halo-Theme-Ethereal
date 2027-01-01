@@ -61,7 +61,7 @@ const recommendWith = recommendAssignments.join(",\n");
     <link
       rel="canonical"
       th:href="@{${site.url + post.status.permalink}}"
-      th:if="${theme.config?.misc?.seo?.enable_metadata != false}"
+      th:if="${multilingualFinder == null and (theme.config?.misc?.seo?.enable_metadata != false)}"
     />
     <meta
       property="og:description"

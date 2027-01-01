@@ -6,14 +6,22 @@
     return document.getElementById(id);
   }
 
-  function isHomepage() {
-    var p = window.location.pathname;
+  function normalizePath(pathname) {
     return (
-      (p
-        .replace(/\/+$/, "")
-        .replace(/\/index\.html$/, "")
-        .replace(/\/index$/, "") || "/") === "/"
+      pathname.replace(/\/+$/, "").replace(/\/index(?:\.html)?$/, "") || "/"
     );
+  }
+
+  function isHomepage() {
+    var home = document.body && document.body.dataset.homeUrl;
+    var pathname = normalizePath(window.location.pathname);
+    if (home) {
+      return (
+        pathname ===
+        normalizePath(new URL(home, window.location.origin).pathname)
+      );
+    }
+    return pathname === "/";
   }
 
   function positionOverlay() {

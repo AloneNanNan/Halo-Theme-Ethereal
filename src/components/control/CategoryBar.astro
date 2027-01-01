@@ -175,6 +175,14 @@
     border-color: transparent;
   }
 
+  [dir="rtl"] .category-liquid {
+    display: none;
+  }
+
+  [dir="rtl"] .category-pill[data-active] {
+    background: var(--primary);
+  }
+
   .category-pill[data-active] .pill-count {
     background: rgba(255, 255, 255, 0.2);
     opacity: 0.9;
@@ -277,7 +285,12 @@
       }
     }
 
-    var homePath = pillPathname(homePill);
+    var homePath = document.body.dataset.homeUrl
+      ? new URL(
+          document.body.dataset.homeUrl,
+          location.origin,
+        ).pathname.replace(/\/+$/, "") || "/"
+      : pillPathname(homePill);
     var archivePath = pillPathname(archivePill);
     var categoriesPath = pillPathname(categoriesPill);
 
@@ -465,7 +478,10 @@
 
     function setActiveCategory(currentUrl) {
       currentUrl = currentUrl || new URL(window.location.href);
-      var path = currentUrl.pathname.replace(/\/+$/, "") || "/";
+      var path =
+        currentUrl.pathname
+          .replace(/\/+$/, "")
+          .replace(/\/index(?:\.html)?$/, "") || "/";
       var isHome = path === (homePath || "/");
       var isArchives =
         !!archivePath &&
