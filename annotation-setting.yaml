@@ -29,3 +29,19 @@ spec:
       format: svg
       value-only: true
       help: "分类卡片左侧显示的图标，留空使用默认文件夹图标。"
+---
+apiVersion: v1alpha1
+kind: AnnotationSetting
+metadata:
+  name: ethereal-linkgroup-icon-7h4q2
+spec:
+  targetRef:
+    group: core.halo.run
+    kind: LinkGroup
+  formSchema:
+    - $formkit: iconify
+      name: icon
+      label: 图标
+      format: svg
+      value-only: true
+      help: "友情链接分组标题左侧显示的图标，留空使用默认链接图标。"

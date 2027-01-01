@@ -147,6 +147,12 @@
     @apply flex h-8 w-8 shrink-0 items-center justify-center rounded-lg;
     background: color-mix(in oklab, var(--primary) 10%, transparent);
   }
+  .title-icon svg,
+  .title-icon img {
+    width: 1em;
+    height: 1em;
+    object-fit: contain;
+  }
 
   .card-icon svg {
     width: 1em;
