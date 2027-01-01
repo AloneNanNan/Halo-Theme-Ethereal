@@ -526,6 +526,7 @@ export interface PostSummary {
 
 export interface Footer {
   styleConfig?: FooterStyleConfig;
+  copyright?: FooterCopyright;
   beian: Beian;
   displayLinks: FooterDisplayLinks;
   customLinks?: FooterCustomLinks;
@@ -535,6 +536,10 @@ export interface Footer {
 export interface FooterStyleConfig {
   style?: "classic" | "card";
   divider?: FooterDividerConfig;
+}
+
+export interface FooterCopyright {
+  year?: string;
 }
 
 export interface FooterDividerConfig {

@@ -1,9 +1,9 @@
----
-const currentYear = new Date().getFullYear();
----
-
 <span>
-  &copy; {currentYear} <span th:text="${site.title}">Ethereal</span>.{" "}
+  &copy;{" "}
+  <span th:text="${#strings.isEmpty(theme.config?.footer?.copyright?.year) ? #temporals.format(#temporals.createNow(), 'yyyy') : theme.config?.footer?.copyright?.year}">
+    2026
+  </span>{" "}
+  <span th:text="${site.title}">Ethereal</span>.{" "}
   <span th:text="#{footer.rights}">All Rights Reserved.</span>
 </span>
 <span class="whitespace-nowrap">

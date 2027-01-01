@@ -2405,6 +2405,17 @@ spec:
                     - label: 星芒装饰
                       value: star
         - $formkit: group
+          name: copyright
+          label: 版权信息
+          value:
+            year: ""
+          children:
+            - $formkit: text
+              name: year
+              label: 版权年份
+              value: ""
+              help: "留空自动显示当前年份，也可填写 2026-2027、2026-present 等文本"
+        - $formkit: group
           name: beian
           label: 备案信息
           value:
