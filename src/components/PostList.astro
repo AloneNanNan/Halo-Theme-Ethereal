@@ -155,10 +155,12 @@ const { pagination = "posts" } = Astro.props;
   #post-list-container.post-grid-mode .post-card-arrow {
     top: calc(100% - 1.75rem / 2) !important;
   }
-  #post-list-container.post-grid-mode .post-meta,
-  #post-list-container.post-grid-mode .post-card-stats {
+  #post-list-container.post-grid-mode .post-meta {
     font-size: 0.8rem !important;
     gap: 0.5rem !important;
+  }
+  #post-list-container.post-grid-mode .post-card-stats {
+    gap: 0.5rem 0.75rem !important;
   }
 
   #post-list-container .post-card-excerpt {
@@ -233,10 +235,12 @@ const { pagination = "posts" } = Astro.props;
       display: none !important;
     }
 
-    #post-list-container.post-list-mode .post-meta,
-    #post-list-container.post-list-mode .post-card-stats {
+    #post-list-container.post-list-mode .post-meta {
       font-size: 0.8rem !important;
       gap: 0.5rem !important;
+    }
+    #post-list-container.post-list-mode .post-card-stats {
+      gap: 0.5rem 0.75rem !important;
     }
 
     #post-list-container.post-list-mode .post-card-excerpt {

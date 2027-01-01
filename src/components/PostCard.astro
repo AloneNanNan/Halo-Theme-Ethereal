@@ -43,20 +43,17 @@ const statIconClass =
       Excerpt
     </div>
 
-    <div class="post-card-stats mt-auto flex items-center gap-3 text-sm text-black/50 transition dark:text-white/50">
+    <div class="post-card-stats mt-auto flex flex-wrap items-center gap-x-3 gap-y-2 text-50 transition">
       <div class="inline-flex items-center gap-1.5">
         <span class={statIconClass}>
           <span class="icon-[material-symbols--calendar-today-outline-rounded] text-base leading-none"></span>
         </span>
         <span
-          class="leading-none"
+          class="text-[0.8rem] leading-none font-medium"
           th:text="${#dates.format(post.spec.publishTime, 'yyyy-MM-dd')}"
         >
           2026-01-01
         </span>
-      </div>
-      <div class="leading-none" th:if="${post.stats != null}">
-        |
       </div>
       <div
         th:if="${post.stats != null}"
@@ -65,12 +62,12 @@ const statIconClass =
         <span class={statIconClass}>
           <span class="icon-[material-symbols--visibility-outline-rounded] text-base leading-none"></span>
         </span>
-        <span class="leading-none" th:text="${post.stats.visit}">
+        <span
+          class="text-[0.8rem] leading-none font-medium"
+          th:text="${post.stats.visit}"
+        >
           0
         </span>
-      </div>
-      <div class="leading-none" th:if="${post.stats != null}">
-        |
       </div>
       <div
         th:if="${post.stats != null}"
@@ -79,15 +76,12 @@ const statIconClass =
         <span class={statIconClass}>
           <span class="icon-[mdi--comment-text-outline] text-base leading-none"></span>
         </span>
-        <span class="leading-none" th:text="${post.stats.comment}">
+        <span
+          class="text-[0.8rem] leading-none font-medium"
+          th:text="${post.stats.comment}"
+        >
           0
         </span>
-      </div>
-      <div
-        class="leading-none"
-        th:if="${post.stats != null and theme.config?.post?.actionBar?.like == true}"
-      >
-        |
       </div>
       <div
         th:if="${post.stats != null and theme.config?.post?.actionBar?.like == true}"
@@ -96,7 +90,10 @@ const statIconClass =
         <span class={statIconClass}>
           <span class="icon-[material-symbols--favorite-outline-rounded] text-base leading-none"></span>
         </span>
-        <span class="leading-none" th:text="${post.stats.upvote}">
+        <span
+          class="text-[0.8rem] leading-none font-medium"
+          th:text="${post.stats.upvote}"
+        >
           0
         </span>
       </div>
@@ -120,7 +117,7 @@ const statIconClass =
       th:alt="${post.spec.title}"
       loading="lazy"
       decoding="async"
-      class="h-full w-full object-cover"
+      class="h-full w-full object-cover transition duration-300 group-hover:scale-110"
     />
   </a>
 
