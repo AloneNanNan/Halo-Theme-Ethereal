@@ -104,71 +104,34 @@ import PortfolioCard from "../components/PortfolioCard.astro";
       </div>
     </div>
 
-    <section class="card-base onload-animation mb-4 px-6 py-6 md:px-9">
-      <div
-        th:remove="tag"
-        th:if="${#strings.isEmpty(platform) and #strings.isEmpty(type)}"
-      >
-        <div th:remove="tag" th:with="featured=${projectFinder.featured(1, 6)}">
-          <div
-            th:if="${featured != null and not featured.items.isEmpty()}"
-            class="mb-8"
-          >
-            <div class="mb-4 flex items-center gap-3">
-              <div class="title-icon" aria-hidden="true">
-                <span class="icon-[material-symbols--star-rounded] text-[1.25rem] text-(--primary)"></span>
-              </div>
-              <h2 class="text-xl font-bold text-90">
-                <span th:text="#{page.portfolio.featuredProjects}">
-                  推荐项目
-                </span>
-              </h2>
-            </div>
-            <div class="grid gap-4 grid-cols-[repeat(auto-fill,minmax(min(240px,100%),1fr))]">
-              <PortfolioCard eachExpr="project, stat : ${featured.items}" />
-            </div>
-          </div>
-        </div>
-      </div>
-
+    <div class="portfolio-grid-shell">
       <div
         th:if="${projects != null and not projects.items.isEmpty()}"
-        class="mb-4 flex items-center gap-3"
-      >
-        <div class="title-icon" aria-hidden="true">
-          <span class="icon-[material-symbols--grid-view-rounded] text-[1.25rem] text-(--primary)"></span>
-        </div>
-        <h2 class="text-xl font-bold text-90">
-          <span th:text="#{page.portfolio.allProjects}">全部项目</span>
-        </h2>
-      </div>
-      <div
-        th:if="${projects != null and not projects.items.isEmpty()}"
-        class="grid gap-4 grid-cols-[repeat(auto-fill,minmax(min(240px,100%),1fr))]"
+        class="portfolio-grid"
       >
         <PortfolioCard eachExpr="project, stat : ${projects.items}" />
       </div>
+    </div>
 
-      <div
-        th:if="${projects == null or projects.items.isEmpty()}"
-        class="py-16 text-center text-50"
-      >
-        <span class="icon-[material-symbols--folder-open-rounded] text-5xl text-30"></span>
-        <p class="mt-4 text-sm" th:text="#{page.portfolio.empty}">
-          暂无项目
-        </p>
-        <p class="mt-1 text-xs text-30">
-          <span th:text="#{page.portfolio.go}">去</span>
-          <a
-            th:href="@{/portfolio}"
-            class="text-(--primary) hover:underline"
-            th:text="#{page.portfolio.viewAll}"
-          >
-            查看全部
-          </a>
-        </p>
-      </div>
-    </section>
+    <div
+      th:if="${projects == null or projects.items.isEmpty()}"
+      class="card-base onload-animation py-16 text-center text-50"
+    >
+      <span class="icon-[material-symbols--folder-open-rounded] text-5xl text-30"></span>
+      <p class="mt-4 text-sm" th:text="#{page.portfolio.empty}">
+        暂无项目
+      </p>
+      <p class="mt-1 text-xs text-30">
+        <span th:text="#{page.portfolio.go}">去</span>
+        <a
+          th:href="@{/portfolio}"
+          class="text-(--primary) hover:underline"
+          th:text="#{page.portfolio.viewAll}"
+        >
+          查看全部
+        </a>
+      </p>
+    </div>
   </div>
 
   <script
@@ -176,4 +139,23 @@ import PortfolioCard from "../components/PortfolioCard.astro";
     defer
     is:inline
   ></script>
+
+  <style is:global>
+    .portfolio-grid-shell {
+      container-type: inline-size;
+    }
+
+    .portfolio-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1rem;
+    }
+
+    /* 560px 起才排两列：再窄每张卡片不足 272px，标题与元信息会被挤压 */
+    @container (min-width: 560px) {
+      .portfolio-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+  </style>
 </MainGridLayout>

@@ -1,15 +1,5 @@
 ---
-// 项目集列表卡片（列表页「推荐项目」与「全部项目」共用）。
-// 依赖外层 th:each 的 project / stat（stat 仅入场动画用），th:each 经 eachExpr 落在根元素上、
-// 不多出包裹层，卡片在网格里仍是网格项：
-//   <PortfolioCard eachExpr="project, stat : ${projects.items}" />
-// platformLabels / typeLabels 来自页面顶部 th:with，勿在本组件内重调 Finder。
-//
-// 尺寸口径（非整数值有意对齐，别「顺手规整」）：内边距 15/18/17px、间距统一 6px、字号
-// 16/13/11px（换回 p-5 / text-lg / text-sm 会头重脚松）；封面用 aspect-[2/1] 而非固定高；
-// 精选卡 = 主色描边 30% + 4% 主色底（用工具类，不然压掉 @layer utilities 的 hover 底色）；
-// 悬浮反馈分三层命名 group（整卡 / group/cover / group/title），卡内不挂匿名 group——
-// 否则内部 group-hover: 都退化成「悬浮整卡即触发」。
+// 依赖外层 th:each 的 project / stat（stat 仅用于入场延迟）；eachExpr 落在根元素上，卡片本身即网格项，勿加包裹层。
 interface Props {
   eachExpr: string;
 }
@@ -20,114 +10,152 @@ const { eachExpr } = Astro.props;
 <div
   th:each={eachExpr}
   th:style="|animation-delay: min(calc(var(--content-delay) + ${stat.index} * var(--dur-entry-step)), var(--dur-entry-max, 400ms))|"
-  th:classappend="${project.featured == true ? ' border-(--primary)/30 bg-(--primary)/4' : ''}"
-  class="card-base btn-card-outline flex flex-col overflow-hidden onload-animation hover:bg-(--btn-card-bg-hover) active:bg-(--btn-card-bg-active) active:scale-95 card-hover-lift"
+  class="card-base onload-animation relative flex w-full flex-col overflow-hidden card-hover-lift"
 >
   <a
-    th:if="${not #strings.isEmpty(project.cover)}"
     th:href="@{/portfolio/{slug}(slug=${project.slug})}"
-    class="group/cover relative block shrink-0 overflow-hidden"
+    th:aria-label="${project.title}"
+    class="group/cover relative mx-4 mt-4 flex aspect-[2/1] shrink-0 items-center justify-center overflow-hidden rounded-xl bg-(--btn-regular-bg) active:scale-95"
   >
+    <div
+      th:if="${not #strings.isEmpty(project.cover)}"
+      class="pointer-events-none absolute inset-0 z-10 transition group-hover/cover:bg-black/30 group-active/cover:bg-black/50"
+    ></div>
+    <div
+      th:if="${not #strings.isEmpty(project.cover)}"
+      class="pointer-events-none absolute inset-0 z-20 flex items-center justify-center"
+    >
+      <span class="icon-[material-symbols--chevron-right-rounded] scale-50 text-5xl text-white opacity-0 transition group-hover/cover:scale-100 group-hover/cover:opacity-100"></span>
+    </div>
     <img
+      th:if="${not #strings.isEmpty(project.cover)}"
       th:src="${project.cover}"
       th:alt="${project.title}"
       loading="lazy"
-      class="aspect-[2/1] w-full object-cover transition group-hover/cover:scale-105"
+      decoding="async"
+      referrerpolicy="no-referrer"
+      class="absolute inset-0 h-full w-full object-cover transition duration-300 group-hover/cover:scale-110"
     />
-    <div class="pointer-events-none absolute inset-0 z-10 transition group-hover/cover:bg-black/30 group-active/cover:bg-black/50"></div>
-    <div class="pointer-events-none absolute inset-0 z-20 flex items-center justify-center">
-      <span class="icon-[mingcute--right-fill] scale-50 text-3xl text-white opacity-0 transition group-hover/cover:scale-100 group-hover/cover:opacity-100"></span>
-    </div>
+    <span
+      th:if="${#strings.isEmpty(project.cover)}"
+      class="icon-[material-symbols--folder-open-rounded] text-5xl text-(--primary) opacity-70 transition group-hover/cover:scale-110"
+    ></span>
+    <span
+      th:if="${project.featured == true}"
+      class="absolute right-3 top-3 z-30 inline-flex items-center gap-1 rounded-full bg-(--primary) px-2.5 py-1 text-xs font-medium text-white shadow-lg"
+    >
+      <span class="icon-[material-symbols--star-rounded] text-sm leading-none"></span>
+      <span th:text="#{page.portfolio.featured}">推荐</span>
+    </span>
   </a>
-  <div class="flex grow flex-col px-[1.125rem] pt-[0.9375rem] pb-[1.0625rem]">
+
+  <div class="flex flex-1 flex-col p-4">
     <a
       th:href="@{/portfolio/{slug}(slug=${project.slug})}"
-      class="group/title flex items-center gap-1 text-base leading-[1.45] font-bold text-90 transition hover:text-(--primary)"
+      th:title="${project.title}"
+      class="group/title flex min-w-0 items-center gap-1.5 text-[1.35rem] leading-[1.75rem] font-bold text-90 transition hover:text-(--primary) active:text-(--title-active)"
     >
-      <span class="line-clamp-2" th:text="${project.title}">
+      <span class="line-clamp-1 min-w-0" th:text="${project.title}">
         Project Title
       </span>
-      <span class="icon-[mingcute--right-fill] hidden shrink-0 -translate-x-0.5 text-lg text-(--primary) opacity-0 transition group-hover/title:translate-x-0 group-hover/title:opacity-100 md:inline"></span>
+      <span class="icon-[material-symbols--chevron-right-rounded] hidden shrink-0 -translate-x-1 text-[2rem] leading-none text-(--primary) opacity-0 transition group-hover/title:translate-x-0 group-hover/title:opacity-100 md:inline"></span>
     </a>
-    <div class="mt-1.5 flex flex-wrap items-center gap-1.5">
-      <span
-        th:if="${project.featured == true}"
-        class="inline-flex items-center gap-0.5 rounded-md bg-(--primary)/10 px-1.5 py-px text-[0.6875rem] leading-[1.5] font-medium text-(--primary)"
+
+    <div
+      th:if="${not #strings.isEmpty(project.updateTime) or not #lists.isEmpty(project.techStacks)}"
+      class="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-2"
+    >
+      <div
+        th:if="${not #strings.isEmpty(project.updateTime)}"
+        class="flex items-center"
       >
-        <span class="icon-[material-symbols--star-rounded] text-[0.6875rem]"></span>
-        <span th:text="#{page.portfolio.featured}">推荐</span>
-      </span>
-      <span
-        th:if="${not #strings.isEmpty(project.platform)}"
-        class="inline-flex items-center rounded-md bg-(--btn-regular-bg) px-1.5 py-px text-[0.6875rem] leading-[1.5] font-medium text-(--btn-content)"
-        th:text="${platformLabels[project.platform] ?: project.platform}"
+        <div class="meta-icon shrink-0">
+          <span class="icon-[material-symbols--calendar-today-outline-rounded] text-xl"></span>
+        </div>
+        <span
+          class="text-sm font-medium text-50"
+          th:text="${#strings.substring(project.updateTime, 0, 10)}"
+        >
+          2026-01-01
+        </span>
+      </div>
+      <div
+        th:if="${not #lists.isEmpty(project.techStacks)}"
+        class="flex min-w-0 items-center"
       >
-        Platform
-      </span>
-      <span
-        th:if="${not #strings.isEmpty(project.type)}"
-        class="inline-flex items-center rounded-md bg-(--btn-regular-bg) px-1.5 py-px text-[0.6875rem] leading-[1.5] font-medium text-(--btn-content)"
-        th:text="${typeLabels[project.type] ?: project.type}"
-      >
-        Type
-      </span>
+        <div class="meta-icon shrink-0">
+          <span class="icon-[material-symbols--tag-rounded] text-xl"></span>
+        </div>
+        <span class="flex min-w-0 flex-wrap items-center text-sm font-medium text-50">
+          <span
+            th:each="tech, techStat : ${project.techStacks}"
+            th:if="${techStat.index < 2}"
+            class="contents"
+          >
+            <span
+              th:if="${techStat.index > 0}"
+              class="mx-1.5 text-(--meta-divider)"
+            >
+              /
+            </span>
+            <span class="whitespace-nowrap" th:text="${tech}">
+              Tech
+            </span>
+          </span>
+          <span
+            th:if="${#lists.size(project.techStacks) > 2}"
+            class="ml-1.5"
+            th:text="|+${#lists.size(project.techStacks) - 2}|"
+          >
+            +2
+          </span>
+        </span>
+      </div>
     </div>
+
     <p
       th:if="${not #strings.isEmpty(project.summary)}"
-      class="mt-1.5 line-clamp-2 text-[0.8125rem] leading-[1.55] text-50"
+      th:title="${project.summary}"
+      class="mt-2 line-clamp-2 text-sm leading-relaxed text-75"
       th:text="${project.summary}"
     >
       Summary
     </p>
+
     <div
-      th:if="${not #lists.isEmpty(project.techStacks)}"
-      class="mt-1.5 flex flex-wrap gap-1"
+      th:if="${not #strings.isEmpty(project.repoUrl) or not #strings.isEmpty(project.demoUrl) or not #strings.isEmpty(project.docsUrl)}"
+      class="mt-auto flex flex-wrap items-center gap-2 pt-4"
     >
-      <span
-        th:each="tech : ${project.techStacks}"
-        class="rounded-md bg-(--btn-regular-bg) px-1.5 py-px text-[0.6875rem] leading-[1.6] font-medium text-(--btn-content)"
-        th:text="${tech}"
+      <a
+        th:if="${not #strings.isEmpty(project.repoUrl)}"
+        th:href="${project.repoUrl}"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex items-center gap-1.5 rounded-lg bg-(--primary)/10 px-2.5 py-1 text-xs font-medium text-(--primary) transition hover:bg-(--primary)/20 active:scale-95"
       >
-        Tech
-      </span>
-    </div>
-    <!-- 底部元信息：上分隔线 + 左更新日期 + 右外链。间距分两段别合并：上方空
-         占位条 flex-1 把整条推到卡片底部（同排卡片横线等高），其 mt-3 提供横线
-         上方的最小间隙。⚠️ 不要把 mt-auto 写在横线元素上——在「同排最高的卡」上
-         会算成 0，横线贴到技术栈；横线自身 pt-2.5 是下方间距，顶不了上方。 -->
-    <div class="mt-3 flex-1" aria-hidden="true"></div>
-    <div
-      th:if="${not #strings.isEmpty(project.updateTime) or not #strings.isEmpty(project.demoUrl) or not #strings.isEmpty(project.repoUrl)}"
-      class="flex items-center justify-between gap-2 border-t border-black/10 pt-2.5 text-xs text-30 dark:border-white/10"
-    >
-      <span
-        th:if="${not #strings.isEmpty(project.updateTime)}"
-        th:text="${#strings.substring(project.updateTime, 0, 10)}"
+        <span class="icon-[material-symbols--code-blocks-outline-rounded] text-sm"></span>
+        <span th:text="#{page.portfolio.repo}">仓库</span>
+      </a>
+      <a
+        th:if="${not #strings.isEmpty(project.demoUrl)}"
+        th:href="${project.demoUrl}"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex items-center gap-1.5 rounded-lg bg-(--primary)/10 px-2.5 py-1 text-xs font-medium text-(--primary) transition hover:bg-(--primary)/20 active:scale-95"
       >
-        2026-01-01
-      </span>
-      <span class="ml-auto flex shrink-0 items-center gap-2.5">
-        <a
-          th:if="${not #strings.isEmpty(project.repoUrl)}"
-          th:href="${project.repoUrl}"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="inline-flex items-center gap-0.5 transition hover:text-(--primary)"
-        >
-          <span class="icon-[material-symbols--code-rounded] text-sm"></span>
-          <span th:text="#{page.portfolio.repo}">仓库</span>
-        </a>
-        <a
-          th:if="${not #strings.isEmpty(project.demoUrl)}"
-          th:href="${project.demoUrl}"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="inline-flex items-center gap-0.5 transition hover:text-(--primary)"
-        >
-          <span class="icon-[material-symbols--play-circle-rounded] text-sm"></span>
-          <span th:text="#{page.portfolio.demo}">演示</span>
-        </a>
-      </span>
+        <span class="icon-[material-symbols--play-circle-outline-rounded] text-sm"></span>
+        <span th:text="#{page.portfolio.demo}">演示</span>
+      </a>
+      <a
+        th:if="${not #strings.isEmpty(project.docsUrl)}"
+        th:href="${project.docsUrl}"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex items-center gap-1.5 rounded-lg bg-(--primary)/10 px-2.5 py-1 text-xs font-medium text-(--primary) transition hover:bg-(--primary)/20 active:scale-95"
+      >
+        <span class="icon-[material-symbols--description-outline-rounded] text-sm"></span>
+        <span th:text="#{page.portfolio.docs}">文档</span>
+      </a>
     </div>
   </div>
 </div>

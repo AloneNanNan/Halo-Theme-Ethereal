@@ -131,6 +131,42 @@ html.swup-visited #right-sidebar .onload-animation {
   );
 }
 
+/* 项目详情按元素错峰，节奏与文章详情（#post-container）一致 */
+#portfolio-detail-container > header > .onload-animation:nth-child(1) {
+  animation-delay: min(
+    calc(var(--content-delay) + 0ms),
+    var(--dur-entry-max, 400ms)
+  );
+}
+
+#portfolio-detail-container > header > .onload-animation:nth-child(2) {
+  animation-delay: min(
+    calc(var(--content-delay) + 50ms),
+    var(--dur-entry-max, 400ms)
+  );
+}
+
+#portfolio-detail-container > header > .onload-animation:nth-child(3) {
+  animation-delay: min(
+    calc(var(--content-delay) + 100ms),
+    var(--dur-entry-max, 400ms)
+  );
+}
+
+#portfolio-detail-container > .onload-animation:nth-child(2) {
+  animation-delay: min(
+    calc(var(--content-delay) + 175ms),
+    var(--dur-entry-max, 400ms)
+  );
+}
+
+#portfolio-detail-container > .onload-animation:nth-child(3) {
+  animation-delay: min(
+    calc(var(--content-delay) + 250ms),
+    var(--dur-entry-max, 400ms)
+  );
+}
+
 @keyframes slide-in-up {
   from {
     translate: 0 8px;
