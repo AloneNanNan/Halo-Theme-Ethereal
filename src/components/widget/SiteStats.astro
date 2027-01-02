@@ -292,13 +292,18 @@ const style = Astro.props.style;
       return chinese.length + english.length;
     }
 
+    function localDayNumber(date) {
+      // 按本地年月日计算日序，避免夏令时切换让相邻两天相差 23 或 25 小时。
+      return (
+        Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86400000
+      );
+    }
+
     function formatRelativeDate(dateStr) {
       if (!dateStr) return "--";
       var date = new Date(dateStr);
       if (isNaN(date.getTime())) return "--";
-      var now = new Date();
-      var diffMs = now.getTime() - date.getTime();
-      var diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+      var diffDays = localDayNumber(new Date()) - localDayNumber(date);
       if (diffDays === 0) return t("widget.siteStats.today", "今天");
       if (diffDays === 1) return t("widget.siteStats.yesterday", "昨天");
       if (diffDays < 30)
