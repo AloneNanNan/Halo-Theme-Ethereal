@@ -87,13 +87,9 @@
     if (!container || !isMasonryEnabled(container)) return;
     var imgs = container.querySelectorAll(".post-card-cover img");
     for (var i = 0; i < imgs.length; i++) {
-      (function (img) {
-        if (img.complete) return;
-        img.addEventListener("load", function () {
-          var c = getContainer();
-          if (c && isMasonryEnabled(c)) applyMasonry(c);
-        });
-      })(imgs[i]);
+      if (!imgs[i].complete) {
+        imgs[i].addEventListener("load", scheduleMasonry);
+      }
     }
   }
 
@@ -122,21 +118,22 @@
       });
     }
     window.__postListMasonryObserver.disconnect();
+    window.__postListMasonryObservedWidth =
+      container.getBoundingClientRect().width;
     window.__postListMasonryObserver.observe(container);
   }
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", function () {
-      init();
-      bindImageLoad();
-      var container = getContainer();
-      if (container) observeWidth(container);
-    });
-  } else {
+  function start() {
     init();
     bindImageLoad();
     var container = getContainer();
     if (container) observeWidth(container);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", start);
+  } else {
+    start();
   }
 
   window.__postListRelayout = init;
@@ -144,17 +141,21 @@
 
   if (!window.__postListLayoutResizeBound) {
     window.__postListLayoutResizeBound = true;
-    window.addEventListener("resize", function () {
-      if (typeof window.__postListScheduleMasonry === "function") {
-        window.__postListScheduleMasonry();
-      }
-    });
+    // 不支持 ResizeObserver 的浏览器才依赖窗口缩放事件
+    if (typeof ResizeObserver === "undefined") {
+      window.addEventListener("resize", function () {
+        if (typeof window.__postListScheduleMasonry === "function") {
+          window.__postListScheduleMasonry();
+        }
+      });
+    }
 
     document.addEventListener("visibilitychange", function () {
-      if (!document.hidden) {
-        var container = getContainer();
-        if (!container || !isMasonryEnabled(container)) return;
-        applyMasonry(container);
+      if (
+        !document.hidden &&
+        typeof window.__postListScheduleMasonry === "function"
+      ) {
+        window.__postListScheduleMasonry();
       }
     });
   }
