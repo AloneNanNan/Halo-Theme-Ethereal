@@ -166,7 +166,7 @@ spec:
               id: postList_defaultMode
               label: 默认布局
               value: list
-              help: "列表：单列布局，封面显示在卡片侧边；网格：多列布局，封面显示在卡片顶部；访客可在显示设置面板中覆盖"
+              help: "列表：单列布局，封面显示在卡片侧边；网格：双列布局，封面显示在卡片顶部；访客可在显示设置面板中覆盖"
               options:
                 - label: 列表
                   value: list
