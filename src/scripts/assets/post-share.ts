@@ -53,20 +53,6 @@ var t =
     return m.length > 1 ? m[m.length - 1].trim() : "Ethereal";
   }
 
-  function getPageDate() {
-    var license = document.querySelector(".license-container");
-    if (!license) return "";
-    var divs = license.querySelectorAll(".line-clamp-2");
-    return divs.length > 1 ? divs[1].textContent.trim() : "";
-  }
-
-  function getPageAuthor() {
-    var license = document.querySelector(".license-container");
-    if (!license) return "";
-    var divs = license.querySelectorAll(".line-clamp-2");
-    return divs.length > 0 ? divs[0].textContent.trim() : "";
-  }
-
   function getPageSummary() {
     var excerpt = document.getElementById("post-excerpt-data");
     return excerpt ? excerpt.getAttribute("data-text") || "" : "";
@@ -819,15 +805,15 @@ var t =
   }
 
   function renderShareImage(btn) {
-    setButtonBusy(btn);
+    if (!btn.isConnected) return;
 
     try {
       var posterData = {
         url: getCurrentUrl(),
         title: getPageTitle(),
         siteName: getSiteTitle(),
-        date: getPageDate(),
-        author: getPageAuthor(),
+        date: btn.dataset.publishDate || "",
+        author: (btn.dataset.author || "").trim(),
         summary: getPageSummary(),
         primaryRGB: parseRGB(getThemeColor()),
         coverImg: null,
@@ -845,6 +831,7 @@ var t =
       if (avatarUrl) pending++;
 
       function render() {
+        if (!btn.isConnected) return;
         try {
           var canvas = document.createElement("canvas");
           canvas.width = W;
