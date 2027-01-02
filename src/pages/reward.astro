@@ -11,7 +11,7 @@ import PageHeader from "../components/control/PageHeader.astro";
     <link
       rel="canonical"
       th:href="@{${site.url + '/reward'}}"
-      th:if="${theme.config?.misc?.seo?.enable_metadata != false}"
+      th:if="${(multilingualFinder == null or #lists.isEmpty(multilingualFinder.languages())) and (theme.config?.misc?.seo?.enable_metadata != false)}"
     />
     <style is:global>
       .reward-qr-box {

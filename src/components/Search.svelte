@@ -14,6 +14,10 @@
   let searchId = 0;
   let abortController: AbortController | null = null;
 
+  function readSearchLanguage(): string {
+    return document.documentElement.dataset.pluginLanguage || "";
+  }
+
   const escapeHtml = (value: string) =>
     value
       .replaceAll("&", "&amp;")
@@ -68,7 +72,11 @@
     isSearching = true;
 
     try {
-      const response = await fetch("/apis/api.halo.run/v1alpha1/indices/-/search", {
+      const language = readSearchLanguage();
+      const searchUrl =
+        "/apis/api.halo.run/v1alpha1/indices/-/search" +
+        (language ? "?language=" + encodeURIComponent(language) : "");
+      const response = await fetch(searchUrl, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

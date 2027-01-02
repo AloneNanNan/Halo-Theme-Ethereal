@@ -41,6 +41,8 @@ const contentSlot = `<th:block th:replace="\${content}" />`;
 <!doctype html>
 <html
   th:lang="${#locale.toLanguageTag}"
+  th:data-multilingual="${multilingualFinder != null}"
+  th:data-plugin-language="${multilingualFinder != null ? (multilingualFinder.current() == null ? #locale.toLanguageTag() : multilingualFinder.current().locale()) : ''}"
   th:data-hue="${theme.config?.style?.themeColor?.hue}"
   th:data-hue-fixed="${theme.config?.layout?.mobileMenu?.visitorStyle?.enable == false or theme.config?.layout?.mobileMenu?.visitorStyle?.appearance == false}"
   th:data-theme-anim-style="${theme.config?.layout?.mobileMenu?.enable_change_color_scheme == false ? 'none' : theme.config?.style?.colorScheme?.colorSchemeAnimation?.style}"

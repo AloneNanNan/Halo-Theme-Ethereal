@@ -25,7 +25,7 @@ const { class: className, style } = Astro.props;
       class="contents"
       th:each="post : ${postFinder.listAll()}"
       th:if="${post.spec.publish == true and post.spec.visible?.name() == 'PUBLIC' and post.status?.hideFromList != true and post.spec.publishTime != null}"
-      th:attr="data-title=${post.spec.title}, data-permalink=${post.status.permalink}, data-date=${#dates.format(post.spec.publishTime, 'yyyy-MM-dd')}"
+      th:attr="data-title=${post.spec.title}, data-permalink=${multilingualFinder == null ? post.status.permalink : multilingualFinder.localizeUrl(post.status.permalink)}, data-date=${#dates.format(post.spec.publishTime, 'yyyy-MM-dd')}"
     ></div>
   </div>
 
@@ -165,9 +165,13 @@ const { class: className, style } = Astro.props;
       "Week {1} of {0}, {2} posts",
     );
     var emptyText = t("widget.calendar.empty", "No posts yet");
+    // 源文回退会改变 html lang，界面语序仍取当前路由的插件语言。
+    var uiLanguage =
+      document.documentElement.dataset.pluginLanguage ||
+      document.documentElement.lang;
     var langTag = window.__etherealLangTag
-      ? window.__etherealLangTag(document.documentElement.lang)
-      : document.documentElement.lang;
+      ? window.__etherealLangTag(uiLanguage)
+      : uiLanguage;
     var isCJK = /^zh/i.test(langTag);
 
     var q = function (sel) {

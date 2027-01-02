@@ -12,7 +12,7 @@ import MainGridLayout from "../layouts/MainGridLayout.astro";
     <link
       rel="canonical"
       th:href="@{${site.url + category.status.permalink}}"
-      th:if="${theme.config?.misc?.seo?.enable_metadata != false}"
+      th:if="${(multilingualFinder == null or #lists.isEmpty(multilingualFinder.languages())) and (theme.config?.misc?.seo?.enable_metadata != false)}"
     />
   </Fragment>
   <div class="card-base page-head-card onload-animation mb-4">

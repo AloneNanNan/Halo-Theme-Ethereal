@@ -587,7 +587,9 @@ if (panelEl && triggerEl && !window.__userPanelBound) {
     const sameDay = date.toDateString() === new Date().toDateString();
     try {
       return new Intl.DateTimeFormat(
-        document.documentElement.lang || undefined,
+        document.documentElement.dataset.pluginLanguage ||
+          document.documentElement.lang ||
+          undefined,
         {
           ...(sameDay
             ? { hour: "2-digit", minute: "2-digit" }

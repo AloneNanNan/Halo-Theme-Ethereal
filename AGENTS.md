@@ -268,6 +268,15 @@ widget.sticky == false and widgets.subList(0, widgetStat.index).?[#this.sticky =
 - 占位画在 `img` 自身背景；加载完成 / 失败加 `.img-loaded` 移除。捕获阶段监听覆盖后续插入的图片，Swup `content:replace` 后重新扫描。
 - 菜单栏的网站 Logo 与账户面板头像纳入占位；自定义菜单图标、页脚、二维码、灯箱、播放器封面等不适用占位的图片必须加入 CSS 排除名单。透明 PNG 或依赖自身背景的图片尤其要排除。
 
+### 6.13 多语言插件（可选）
+
+- **两套语言分层**：主题 `#{...}` 对应固定界面文案；多语言插件按 URL 语言前缀管理文章、设置和其他内容的已发布译文。启用后由插件决定页面语言，不能指望改 `language` Cookie 后重载原地址；主题偏好不得覆盖插件的语言。
+- **入口选择**：未安装、停用或当前页没有插件语言数据（`languages()` 为空，含尚未配置语言）时保留主题自带切换；插件活跃时 `enabled() and current() != null` 才显示自定义入口，`builtInSwitcherEnabled()` 为真时两者互斥。自定义入口用 `languages()` 的 `url/locale/dir/current` 和 `th:hreflang`，勿把 `enabled()` 当作插件是否安装。主题和插件切换器之外，无插件请求切勿访问 Finder。
+- **模板和脚本**：`html[data-multilingual][data-plugin-language]` 是客户端识别插件语言的标记，两套页面布局需同步输出；搜索与热门文章请求带 `language`，不要依赖浏览器或 Cookie 偏好。`th:data-*` 和内联 URL 改写不会被插件自动扫描；服务端生成后客户端复用的路径需调用 `localizeUrl()`。插件已有语言配置时 `canonical` 由插件独占输出，未安装、停用或未配置语言时由主题输出，避免两边同时缺失或重复。
+- **首页与换页**：`body[data-home-url]` 是当前路由语言的首页地址（根路径或翻译前缀），`body.is-home` 是服务端页面身份；横幅、返回首页与分类导航按首页地址判定，不能硬编码 `/`。开启语言入口时，主题自带与插件两套切换器都必须位于常驻的 `data-language-switcher-slot` 内；同语言 Swup 换页整体替换容器内容，同步首页类、横幅覆盖层、返回首页按钮，404 等无入口页面也位于容器内；跨语言仍交还浏览器导航。换页与语言切换后不得复用上一页的 `is-home` 或语言入口状态。
+- **路由语言与内容语言**：详情页回退源文时，插件会把 `html[lang][dir]` 改成源文语言，`data-plugin-language`、首页地址和主题固定文案仍属当前路由语言；主题客户端格式化界面文案时取 `data-plugin-language`，不用 `html lang` 判断界面语言。
+- **换页和缓存**：热门文章、一言的本地数据必须按语言分开；站外链接、管理和用户中心链接不套语言前缀。主题如读取多语言设置，使用当前请求已投影的值，不手写翻译或后台持久化已投影配置。
+
 ## 7. 常见坑（务必注意）
 
 **构建与产物**
@@ -308,6 +317,8 @@ widget.sticky == false and widgets.subList(0, widgetStat.index).?[#this.sticky =
 - **弹层锁滚动只锁 `<html>`，绝不要锁 `<body>`**：自定义滚动条（OverlayScrollbars）把 `<html>` 变成滚动视口，锁 body 会让 body 自成滚动容器且背景瞬间回顶。统一用 `src/utils/scroll-lock.ts` 的 `lockPageScroll` / `unlockPageScroll`（类名 `html.modal-scroll-locked`，CSS 在 `components.css` 末尾），换页复位用 `resetPageScrollLock()`；勿手写 `document.body.style.overflow`。该坑只在 OS 真正接管 `<html>` 的环境复现（本地 macOS headless 会取消 OS 看不出），需在真实站点滚动后开弹层验证 `window.scrollY` 是否归零。
 
 **i18n 与外部资源**
+
+- **插件语言是路径不是主题偏好**：同源普通 `<a>` 由插件负责本地化，含 `?language=` 的公开搜索不进入共享缓存。不要假设插件切换器依赖某个主题选择器（如 `details` 或 `#language-switch`）。
 
 - **i18n 字面花括号必须转义**：字面 `{location}` 写成 `'{'location'}'`，否则 MessageFormat 抛错全站白屏。
 - **全局 i18n 助手**：`Layout.astro` 统一注入 `window.__etherealI18n` 等，内联脚本复用，勿各自复制。

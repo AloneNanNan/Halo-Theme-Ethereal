@@ -68,7 +68,9 @@ const commentCountExpr =
           class="moment-copy-btn -my-2 ml-auto flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-50 transition hover:bg-(--btn-regular-bg) hover:text-(--primary) active:scale-95"
           th:title="#{common.copy}"
           th:aria-label="#{common.copy}"
+          th:with="copyPath=@{/moments/{name}(name=${moment.metadata.name})}"
           th:data-copy-path="@{/moments/{name}(name=${moment.metadata.name})}"
+          th:data-copy-url="${multilingualFinder == null ? '' : multilingualFinder.localizeUrl(copyPath)}"
         >
           <span class="moment-copy-icon" aria-hidden="true">
             <svg

@@ -551,6 +551,26 @@ function shouldHandoffToBrowser(html: string, containers: unknown): boolean {
   return ids.some((id) => !html.includes(id));
 }
 
+function isDifferentDocumentLanguage(
+  root: HTMLElement,
+  targetRoot: HTMLElement,
+): boolean {
+  const rootPlugin = root.dataset.multilingual === "true";
+  const targetPlugin = targetRoot.dataset.multilingual === "true";
+  if (rootPlugin || targetPlugin) {
+    return (
+      rootPlugin !== targetPlugin ||
+      (targetRoot.dataset.pluginLanguage || "") !==
+        (root.dataset.pluginLanguage || "")
+    );
+  }
+  return (
+    targetRoot.getAttribute("lang") !== root.getAttribute("lang") ||
+    (targetRoot.getAttribute("dir") || "ltr") !==
+      (root.getAttribute("dir") || "ltr")
+  );
+}
+
 const SIDEBAR_TOC_SELECTOR =
   "#sidebar table-of-contents, #right-sidebar table-of-contents";
 
@@ -575,11 +595,40 @@ function setupSwup() {
       };
       const options = swup.options;
       const html = args?.page?.html;
-      if (
-        typeof html !== "string" ||
-        !shouldHandoffToBrowser(html, options?.containers)
-      ) {
-        return;
+      if (typeof html !== "string") return;
+      if (!shouldHandoffToBrowser(html, options?.containers)) {
+        const targetDoc = new DOMParser().parseFromString(html, "text/html");
+        const targetRoot = targetDoc.documentElement;
+        if (
+          !isDifferentDocumentLanguage(document.documentElement, targetRoot)
+        ) {
+          if (targetRoot.getAttribute("lang")) {
+            document.documentElement.setAttribute(
+              "lang",
+              targetRoot.getAttribute("lang")!,
+            );
+          }
+          if (targetRoot.getAttribute("dir")) {
+            document.documentElement.setAttribute(
+              "dir",
+              targetRoot.getAttribute("dir")!,
+            );
+          }
+          const nextSlot = targetDoc.querySelector(
+            "[data-language-switcher-slot]",
+          );
+          const currentSlot = document.querySelector(
+            "[data-language-switcher-slot]",
+          );
+          if (nextSlot && currentSlot) {
+            currentSlot.replaceChildren(
+              ...Array.from(nextSlot.childNodes, (node) =>
+                document.importNode(node, true),
+              ),
+            );
+          }
+          return;
+        }
       }
       const target = `${visit.to?.url ?? ""}${visit.to?.hash ?? ""}`;
       if (!target) return;

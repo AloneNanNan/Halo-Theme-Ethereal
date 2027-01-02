@@ -12,7 +12,7 @@ import MainGridLayout from "../layouts/MainGridLayout.astro";
     <link
       rel="canonical"
       th:href="@{${site.url + singlePage.status.permalink}}"
-      th:if="${theme.config?.misc?.seo?.enable_metadata != false}"
+      th:if="${(multilingualFinder == null or #lists.isEmpty(multilingualFinder.languages())) and (theme.config?.misc?.seo?.enable_metadata != false)}"
     />
   </Fragment>
   <article class="card-base relative z-10 mb-4 w-full px-6 pb-8 pt-7 md:px-9">

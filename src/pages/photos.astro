@@ -83,7 +83,8 @@ import "../styles/photos-gallery-lightbox.css";
           >
             <span
               class="photo-detail-url hidden"
-              th:text="@{${photoUrl.detail(photo)}}"
+              th:with="detailUrl=@{${photoUrl.detail(photo)}}"
+              th:text="${multilingualFinder == null ? detailUrl : multilingualFinder.localizeUrl(detailUrl)}"
             ></span>
             <span
               class="photo-full-url hidden"
@@ -97,7 +98,8 @@ import "../styles/photos-gallery-lightbox.css";
             <span
               th:if="${not #strings.isEmpty(photo.spec.groupName)}"
               class="photo-group-url hidden"
-              th:text="@{${photoUrl.list(photo.spec.groupName)}}"
+              th:with="groupUrl=@{${photoUrl.list(photo.spec.groupName)}}"
+              th:text="${multilingualFinder == null ? groupUrl : multilingualFinder.localizeUrl(groupUrl)}"
             ></span>
             <span
               class="photo-data-title hidden"

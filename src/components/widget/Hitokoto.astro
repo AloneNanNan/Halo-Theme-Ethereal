@@ -169,7 +169,11 @@ const className = Astro.props.class;
 
       var REQUEST_TIMEOUT_MS = 10000;
 
-      var CACHE_KEY = "hitokoto_cache_v2_" + encodeURIComponent(API);
+      var CACHE_KEY =
+        "hitokoto_cache_v2_" +
+        encodeURIComponent(API) +
+        "_" +
+        (document.documentElement.dataset.pluginLanguage || "");
 
       async function fetchHitokoto() {
         try {
