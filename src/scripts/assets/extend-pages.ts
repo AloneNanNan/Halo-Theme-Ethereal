@@ -41,11 +41,12 @@ import { toast } from "../../utils/toast";
 
         var rows = Array.prototype.slice.call(box.children);
         if (rows.length < 2) return;
+        function timestamp(row) {
+          var time = Date.parse(row.dataset.time);
+          return Number.isNaN(time) ? -Infinity : time;
+        }
         rows.sort(function (a, b) {
-          var ka = String(a.getAttribute("data-time") || "").slice(0, 19);
-          var kb = String(b.getAttribute("data-time") || "").slice(0, 19);
-          if (ka === kb) return 0;
-          return ka < kb ? 1 : -1;
+          return timestamp(b) - timestamp(a);
         });
         rows.forEach(function (el) {
           box.appendChild(el);
