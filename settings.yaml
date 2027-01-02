@@ -1459,7 +1459,7 @@ spec:
                 - label: 评论数
                   value: comments
                   description: 展示评论数
-            - $formkit: date
+            - $formkit: datepicker
               name: site_start_date
               label: 网站上线日期
               help: "用于计算运行天数，留空则不显示运行天数"
@@ -1870,11 +1870,11 @@ spec:
                     - $formkit: textarea
                       name: description
                       label: 描述
-                    - $formkit: date
+                    - $formkit: datepicker
                       name: startDate
                       label: 开始时间
                       help: "选择开始日期，留空可只填结束时间"
-                    - $formkit: date
+                    - $formkit: datepicker
                       name: endDate
                       label: 结束时间
                       help: "留空表示「至今」"
