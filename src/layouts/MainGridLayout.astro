@@ -107,15 +107,29 @@ const {
     class="absolute z-10 w-full overflow-hidden transition duration-[var(--dur-banner,700ms)]"
   >
     {isHomePage && (
-      <link
-        rel="preload"
-        as="image"
-        fetchpriority="high"
-        imagesizes="100vw"
-        th:if="${mode == 'single' and !isVideo and !mobileActive and !#strings.isEmpty(rawSrc)}"
-        th:href="${rawSrc}"
-        th:attr={"imagesrcset=" + bannerSrcsetExpr()}
-      />
+      <>
+        <link
+          rel="preload"
+          as="image"
+          fetchpriority="high"
+          imagesizes="100vw"
+          th:if="${bannerMode != 'disabled' and mode == 'single' and !isVideo and !#strings.isEmpty(rawSrc)}"
+          th:media="${mobileActive ? '(min-width: 768px)' : null}"
+          th:href="${rawSrc}"
+          th:attr={"imagesrcset=" + bannerSrcsetExpr()}
+        />
+        <link
+          rel="preload"
+          as="image"
+          fetchpriority="high"
+          imagesizes="100vw"
+          media="(max-width: 767.98px)"
+          th:if="${bannerMode != 'disabled' and mobileActive and mobileMode == 'single' and !mobileIsVideo}"
+          th:with={bannerMobileThWith()}
+          th:href="${rawSrc}"
+          th:attr={"imagesrcset=" + bannerSrcsetExpr()}
+        />
+      </>
     )}
     <div
       id="banner"
@@ -129,7 +143,7 @@ const {
         sizes="100vw"
         th:alt="${site.title}"
         th:style="|object-position: ${theme.config?.style?.bannerStyle?.position ?: 'center'}|"
-        th:attr="loading=${mobileActive ? 'lazy' : 'eager'},fetchpriority=${mobileActive ? 'low' : 'high'}"
+        th:attr="loading=${bannerDeferred ? 'lazy' : 'eager'},fetchpriority=${bannerDeferred ? 'low' : 'high'}"
         decoding="async"
         class="h-full w-full object-cover"
         alt=""
@@ -140,14 +154,14 @@ const {
       th:if="${mode == 'single' and isVideo}"
       class="banner-reveal relative h-full w-full overflow-hidden opacity-0 scale-105 transition duration-[var(--dur-banner,700ms)]"
     >
-      <!-- 独立来源开启时桌面视频可能被隐藏：autoplay 会覆盖 preload=none 强制
+      <!-- 独立来源开启或横幅关闭时桌面视频可能被隐藏：autoplay 会覆盖 preload=none 强制
          拉流，必须一并去掉（th:attr 值为 null 时不输出该属性），播放由
-         banner-src-switch.js 在激活时接管 -->
+         banner-src-switch.js / banner-media.js 在可见时接管 -->
       <video
         id="banner-video"
         th:src="${theme.config?.style?.bannerStyle?.src}"
         th:style="|object-position: ${theme.config?.style?.bannerStyle?.position ?: 'center'}|"
-        th:attr="autoplay=${!mobileActive ? 'autoplay' : null},preload=${mobileActive ? 'none' : 'auto'}"
+        th:attr="autoplay=${!bannerDeferred ? 'autoplay' : null},preload=${bannerDeferred ? 'none' : 'auto'}"
         class="h-full w-full object-cover"
         muted
         loop
@@ -181,7 +195,7 @@ const {
           th:alt="${site.title}"
           th:style="|object-position: ${theme.config?.style?.bannerStyle?.position ?: 'center'}|"
           th:classappend="${imgStat.index == 0 ? 'active' : ''}"
-          th:attr="loading=${mobileActive ? 'lazy' : (imgStat.index == 0 ? 'eager' : 'lazy')},fetchpriority=${mobileActive ? 'low' : (imgStat.index == 0 ? 'high' : 'low')}"
+          th:attr="loading=${bannerDeferred or imgStat.index != 0 ? 'lazy' : 'eager'},fetchpriority=${bannerDeferred or imgStat.index != 0 ? 'low' : 'high'}"
           decoding="async"
           class="banner-slide absolute inset-0 h-full w-full object-cover"
         />

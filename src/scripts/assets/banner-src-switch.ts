@@ -70,6 +70,8 @@
   }
 
   function apply() {
+    // 横幅关闭时容器不可见，提升加载优先级会白白下载；重新打开后由懒加载与 banner-media 接管。
+    if (document.documentElement.dataset.bannerDisplay === "disabled") return;
     var active = activeContainer();
     upgradeFirstImg(active);
     if (active === desktop) {

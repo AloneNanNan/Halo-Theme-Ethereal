@@ -88,7 +88,9 @@ export function bannerThWith(): string {
   return (
     bannerMediaVars(src, "theme.config?.style?.bannerStyle?.mode ?: 'single'") +
     ", " +
-    bannerMobileVars()
+    bannerMobileVars() +
+    // 关闭展示时横幅容器仍会渲染（访客可在样式面板重新打开），只能靠懒加载避免下载。
+    ", bannerDeferred=${mobileActive or bannerMode == 'disabled'}"
   );
 }
 
