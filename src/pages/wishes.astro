@@ -11,7 +11,7 @@ import PageHeader from "../components/control/PageHeader.astro";
     <link
       rel="canonical"
       th:href="@{${site.url + singlePage.status.permalink}}"
-      th:if="${multilingualFinder == null and (singlePage != null and theme.config?.misc?.seo?.enable_metadata != false)}"
+      th:if="${(multilingualFinder == null or #lists.isEmpty(multilingualFinder.languages())) and (singlePage != null and theme.config?.misc?.seo?.enable_metadata != false)}"
     />
     <link
       rel="stylesheet"

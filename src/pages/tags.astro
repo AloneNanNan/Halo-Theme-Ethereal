@@ -11,7 +11,7 @@ import PageHeader from "../components/control/PageHeader.astro";
     <link
       rel="canonical"
       th:href="@{${site.url + site.routes.tagsUri}}"
-      th:if="${multilingualFinder == null and (theme.config?.misc?.seo?.enable_metadata != false)}"
+      th:if="${(multilingualFinder == null or #lists.isEmpty(multilingualFinder.languages())) and (theme.config?.misc?.seo?.enable_metadata != false)}"
     />
   </Fragment>
   <div class="card-base page-head-card onload-animation mb-4">

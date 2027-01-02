@@ -614,14 +614,18 @@ function setupSwup() {
             targetRoot.getAttribute("dir")!,
           );
         }
-        const nextSwitcher = targetDoc.querySelector(
-          "[data-language-switcher]",
+        const nextSlot = targetDoc.querySelector(
+          "[data-language-switcher-slot]",
         );
-        const currentSwitcher = document.querySelector(
-          "[data-language-switcher]",
+        const currentSlot = document.querySelector(
+          "[data-language-switcher-slot]",
         );
-        if (nextSwitcher && currentSwitcher) {
-          currentSwitcher.replaceWith(document.importNode(nextSwitcher, true));
+        if (nextSlot && currentSlot) {
+          currentSlot.replaceChildren(
+            ...Array.from(nextSlot.childNodes, (node) =>
+              document.importNode(node, true),
+            ),
+          );
         }
         return;
       }

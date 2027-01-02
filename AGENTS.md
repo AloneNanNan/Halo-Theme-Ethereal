@@ -271,9 +271,9 @@ widget.sticky == false and widgets.subList(0, widgetStat.index).?[#this.sticky =
 ### 6.13 多语言插件（可选）
 
 - **两套语言分层**：主题 `#{...}` 对应固定界面文案；多语言插件按 URL 语言前缀管理文章、设置和其他内容的已发布译文。启用后由插件决定页面语言，不能指望改 `language` Cookie 后重载原地址；主题偏好不得覆盖插件的语言。
-- **入口选择**：未安装或停用时保留主题自带切换；插件活跃时 `enabled() and current() != null` 才显示自定义入口，`builtInSwitcherEnabled()` 为真时两者互斥。自定义入口用 `languages()` 的 `url/locale/dir/current` 和 `th:hreflang`，勿把 `enabled()` 当作插件是否安装。主题和插件切换器之外，无插件请求切勿访问 Finder。
-- **模板和脚本**：`html[data-multilingual][data-plugin-language]` 是客户端识别插件语言的标记，两套页面布局需同步输出；搜索与热门文章请求带 `language`，不要依赖浏览器或 Cookie 偏好。`th:data-*` 和内联 URL 改写不会被插件自动扫描；服务端生成后客户端复用的路径需调用 `localizeUrl()`。`canonical` 由插件在活跃时独占，`html` 的 `dir` 与 `<html lang>` 由插件按语言设置，主题不覆盖。
-- **首页与换页**：`body[data-home-url]` 是当前语言的首页地址（根路径或翻译前缀），`body.is-home` 是服务端页面身份；横幅、返回首页与分类导航按首页地址判定，不能硬编码 `/`。同语言 Swup 换页同步首页类、横幅覆盖层、返回首页按钮与 `data-language-switcher`；跨语言仍交还浏览器导航。换页与语言切换后不得复用上一页的 `is-home` 或语言入口状态。
+- **入口选择**：未安装、停用或当前页没有插件语言数据（`languages()` 为空，含尚未配置语言）时保留主题自带切换；插件活跃时 `enabled() and current() != null` 才显示自定义入口，`builtInSwitcherEnabled()` 为真时两者互斥。自定义入口用 `languages()` 的 `url/locale/dir/current` 和 `th:hreflang`，勿把 `enabled()` 当作插件是否安装。主题和插件切换器之外，无插件请求切勿访问 Finder。
+- **模板和脚本**：`html[data-multilingual][data-plugin-language]` 是客户端识别插件语言的标记，两套页面布局需同步输出；搜索与热门文章请求带 `language`，不要依赖浏览器或 Cookie 偏好。`th:data-*` 和内联 URL 改写不会被插件自动扫描；服务端生成后客户端复用的路径需调用 `localizeUrl()`。插件已有语言配置时 `canonical` 由插件独占输出，未安装、停用或未配置语言时由主题输出，避免两边同时缺失或重复。
+- **首页与换页**：`body[data-home-url]` 是当前语言的首页地址（根路径或翻译前缀），`body.is-home` 是服务端页面身份；横幅、返回首页与分类导航按首页地址判定，不能硬编码 `/`。语言菜单所在的外层容器 `data-language-switcher-slot` 必须常驻；同语言 Swup 换页替换容器内容（不能只在旧、新入口都存在时替换），同步首页类、横幅覆盖层、返回首页按钮，404 等无入口页面也位于容器内；跨语言仍交还浏览器导航。换页与语言切换后不得复用上一页的 `is-home` 或语言入口状态。
 - **换页和缓存**：热门文章、一言的本地数据必须按语言分开；站外链接、管理和用户中心链接不套语言前缀。主题如读取多语言设置，使用当前请求已投影的值，不手写翻译或后台持久化已投影配置。
 
 ## 7. 常见坑（务必注意）
