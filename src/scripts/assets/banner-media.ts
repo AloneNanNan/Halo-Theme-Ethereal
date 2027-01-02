@@ -58,10 +58,6 @@
       });
     }
 
-    video.addEventListener("loadeddata", function () {
-      if (video.paused && !userPaused) playVideo();
-    });
-
     video.addEventListener("error", function () {
       video.style.display = "none";
     });
@@ -73,19 +69,37 @@
     }
 
     function restore() {
-      if (video.offsetParent === null) return;
-      if (!userPaused && video.paused) playVideo();
+      if (userPaused || !video.paused) return;
+      if (video.preload === "none") {
+        video.preload = "auto";
+        if (
+          video.readyState === 0 &&
+          video.networkState !== video.NETWORK_LOADING
+        ) {
+          video.load();
+        }
+      }
+      playVideo();
     }
 
-    document.addEventListener("visibilitychange", function () {
-      if (document.hidden) suspend();
+    function syncPlayback() {
+      if (
+        document.hidden ||
+        document.documentElement.dataset.bannerDisplay === "disabled" ||
+        video.offsetParent === null
+      )
+        suspend();
       else restore();
-    });
+    }
+
+    window.addEventListener("bannerModeChange", syncPlayback);
+    document.addEventListener("visibilitychange", syncPlayback);
+    video.addEventListener("loadeddata", syncPlayback);
 
     if ("IntersectionObserver" in window) {
       var observer = new IntersectionObserver(
         function (entries) {
-          if (entries[0].isIntersecting) restore();
+          if (entries[0].isIntersecting) syncPlayback();
           else suspend();
         },
         { rootMargin: "100px" },
