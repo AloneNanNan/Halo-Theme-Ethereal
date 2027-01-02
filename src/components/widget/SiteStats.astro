@@ -325,7 +325,7 @@ const style = Astro.props.style;
       window.__siteStatsCache = null;
     }
 
-    var STORAGE_KEY = "site_stats_v2";
+    var STORAGE_KEY = "site_stats_v3";
     var STATS_CACHE_TTL = 24 * 60 * 60 * 1000;
 
     function getCachedStats() {
@@ -362,8 +362,8 @@ const style = Astro.props.style;
       } else if (wordsEl && stats.totalWords !== null) {
         wordsEl.textContent = formatNumber(stats.totalWords);
       }
-      if (activityEl && stats.lastActivity) {
-        activityEl.textContent = stats.lastActivity;
+      if (activityEl && stats.latestDate) {
+        activityEl.textContent = formatRelativeDate(stats.latestDate);
       }
     }
 
@@ -446,13 +446,10 @@ const style = Astro.props.style;
         var running = 0;
 
         function finish() {
-          var formattedActivity = latestDate
-            ? formatRelativeDate(latestDate)
-            : "--";
-
+          // 缓存原始时间而非文案：文案随语言与当天日期变化，显示时再格式化。
           window.__siteStatsCache = {
             totalWords: skipWordCount ? null : totalWords,
-            lastActivity: formattedActivity,
+            latestDate: latestDate,
           };
           setCachedStats(window.__siteStatsCache);
           applyStatsToDOM(window.__siteStatsCache);

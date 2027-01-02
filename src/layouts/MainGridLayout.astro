@@ -159,6 +159,7 @@ const {
         th:if="${theme.config?.style?.bannerStyle?.showPauseBtn == null or theme.config?.style?.bannerStyle?.showPauseBtn}"
         type="button"
         aria-label="暂停播放"
+        th:aria-label="#{banner.pause}"
         class="absolute bottom-24 right-4 z-20 flex h-9 w-9 items-center justify-center rounded-full bg-black/60 text-white/85 transition-colors hover:bg-black/70 active:bg-black/80"
       >
         <span class="icon-[material-symbols--pause-rounded] text-[1.25rem]"></span>
@@ -228,6 +229,7 @@ const {
           th:if="${theme.config?.style?.bannerStyle?.showPauseBtn == null or theme.config?.style?.bannerStyle?.showPauseBtn}"
           type="button"
           aria-label="暂停播放"
+          th:aria-label="#{banner.pause}"
           class="absolute bottom-24 right-4 z-20 flex h-9 w-9 items-center justify-center rounded-full bg-black/60 text-white/85 transition-colors hover:bg-black/70 active:bg-black/80"
         >
           <span class="icon-[material-symbols--pause-rounded] text-[1.25rem]"></span>
@@ -334,6 +336,7 @@ const {
       id="scroll-down-indicator"
       type="button"
       aria-label="向下滚动查看内容"
+      th:aria-label="#{banner.scrollDown}"
       class="scroll-down-indicator"
     >
       <span class="scroll-down-icon icon-[material-symbols--keyboard-arrow-down-rounded]"></span>
