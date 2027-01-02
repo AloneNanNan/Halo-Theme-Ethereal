@@ -32,5 +32,5 @@ export function postListDataAttrs(): string {
 }
 
 export function postListContainerStyle(): string {
-  return "|--post-card-min-width: 320px; --post-desc-lines: ${descLines};|";
+  return "|--post-desc-lines: ${descLines};|";
 }

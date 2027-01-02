@@ -15,20 +15,22 @@ interface Props {
 const { pagination = "posts" } = Astro.props;
 ---
 
-<div
-  id="post-list-container"
-  th:with={postListContainerThWith()}
-  th:classappend={postListContainerClass()}
-  th:attr={postListDataAttrs()}
-  th:style={postListContainerStyle()}
-  class="mb-4 transition flex flex-col gap-4 rounded-(--radius-large) bg-(--card-bg) py-1 md:gap-4 md:bg-transparent md:py-0"
->
-  <div class="contents" th:each="post, postStat : ${posts.items}">
-    <div
-      class="post-card-item onload-animation"
-      th:style="|animation-delay: min(calc(var(--content-delay) + ${postStat.index} * var(--dur-entry-step)), var(--dur-entry-max, 400ms))|"
-    >
-      <PostCard />
+<div class="post-list-grid-shell">
+  <div
+    id="post-list-container"
+    th:with={postListContainerThWith()}
+    th:classappend={postListContainerClass()}
+    th:attr={postListDataAttrs()}
+    th:style={postListContainerStyle()}
+    class="mb-4 transition flex flex-col gap-4 rounded-(--radius-large) bg-(--card-bg) py-1 md:gap-4 md:bg-transparent md:py-0"
+  >
+    <div class="contents" th:each="post, postStat : ${posts.items}">
+      <div
+        class="post-card-item onload-animation"
+        th:style="|animation-delay: min(calc(var(--content-delay) + ${postStat.index} * var(--dur-entry-step)), var(--dur-entry-max, 400ms))|"
+      >
+        <PostCard />
+      </div>
     </div>
   </div>
 </div>
@@ -48,6 +50,10 @@ const { pagination = "posts" } = Astro.props;
 ></script>
 
 <style is:global>
+  .post-list-grid-shell {
+    container-type: inline-size;
+  }
+
   #post-list-container .post-card.is-pinned {
     outline: 1px solid color-mix(in oklab, var(--primary) 40%, transparent);
     outline-offset: -1px;
@@ -56,14 +62,18 @@ const { pagination = "posts" } = Astro.props;
 
   #post-list-container.post-grid-mode {
     display: grid;
-    grid-template-columns: repeat(
-      auto-fill,
-      minmax(var(--post-card-min-width, 320px), 1fr)
-    );
+    grid-template-columns: minmax(0, 1fr);
     gap: 1rem;
     border-radius: 0;
     background: transparent;
     padding: 0;
+  }
+
+  /* 内容区宽度达到 560px 排两列，再窄时每张卡片不足 272px */
+  @container (min-width: 560px) {
+    #post-list-container.post-grid-mode {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
   }
 
   #post-list-container.post-grid-mode .post-card {
