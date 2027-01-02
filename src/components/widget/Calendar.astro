@@ -416,11 +416,24 @@ const { class: className, style } = Astro.props;
           currentView === "year" ? "hidden" : "visible";
     }
 
+    function markToday() {
+      var previous = q('.cal-day[aria-current="date"]');
+      if (previous) {
+        previous.classList.remove("ring-2", "ring-(--primary)");
+        previous.removeAttribute("aria-current");
+      }
+      var key =
+        monthKey(now.getFullYear(), now.getMonth()) + "-" + pad(now.getDate());
+      var today = q('.cal-day[data-date="' + key + '"]');
+      if (today) {
+        today.classList.add("ring-2", "ring-(--primary)");
+        today.setAttribute("aria-current", "date");
+      }
+    }
+
     function renderDayView() {
       var firstDay = new Date(displayYear, displayMonth, 1).getDay();
       var daysInMonth = new Date(displayYear, displayMonth + 1, 0).getDate();
-      var isCurrentMonth =
-        displayYear === now.getFullYear() && displayMonth === now.getMonth();
 
       var grid = q(".cal-grid");
       if (!grid) return;
@@ -438,13 +451,11 @@ const { class: className, style } = Astro.props;
         .map(function (it) {
           if (!it.day)
             return '<div class="cal-day aspect-square flex items-center justify-center rounded-lg text-sm relative text-neutral-400 dark:text-neutral-600"></div>';
-          var isToday = isCurrentMonth && it.day === now.getDate();
           var cls =
             "cal-day aspect-square flex items-center justify-center rounded-lg text-sm relative" +
             (it.has ? " cursor-pointer" : "");
           if (!it.has) cls += " text-neutral-700 dark:text-neutral-300";
           else cls += " text-neutral-900 dark:text-neutral-100 font-bold";
-          if (isToday) cls += " ring-2 ring-(--primary)";
           var dot = it.has
             ? '<span class="absolute bottom-1 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-(--primary)" aria-hidden="true"></span>'
             : "";
@@ -457,7 +468,6 @@ const { class: className, style } = Astro.props;
             it.has +
             '"' +
             (it.has ? ' aria-pressed="false"' : "") +
-            (isToday ? ' aria-current="date"' : "") +
             ">" +
             it.day +
             dot +
@@ -467,6 +477,7 @@ const { class: className, style } = Astro.props;
         .join("");
       grid.innerHTML = cells;
 
+      markToday();
       showMonthlyPosts();
       setupDayClicks();
     }
@@ -631,6 +642,7 @@ const { class: className, style } = Astro.props;
     }
 
     function resetToToday() {
+      now = new Date();
       displayYear = now.getFullYear();
       displayMonth = now.getMonth();
       currentView = "day";
@@ -658,6 +670,22 @@ const { class: className, style } = Astro.props;
         renderCalendar();
       });
 
+    card.dataset.refreshDay = "";
+    card.addEventListener("ethereal:day-change", function () {
+      if (currentView !== "day") return;
+      // 仅在跟随当月且未筛选文章时自动翻月。
+      var followToday = !selectedDayEl && q('.cal-day[aria-current="date"]');
+      now = new Date();
+      if (
+        followToday &&
+        (displayYear !== now.getFullYear() || displayMonth !== now.getMonth())
+      ) {
+        resetToToday();
+        return;
+      }
+      updateHeader();
+      markToday();
+    });
     renderCalendar();
     card.dataset.calReady = "true";
   })();

@@ -434,6 +434,10 @@ import { toast } from "../../utils/toast";
     initTypeToggle();
     initCharCounter();
     initDaysCounter();
+    if (el.daysBadge && !el.daysBadge.hasAttribute("data-refresh-day")) {
+      el.daysBadge.dataset.refreshDay = "";
+      el.daysBadge.addEventListener("ethereal:day-change", initDaysCounter);
+    }
     filterCards();
   }
 
