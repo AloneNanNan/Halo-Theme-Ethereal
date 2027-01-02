@@ -127,6 +127,35 @@ function removeOnloadAnimation(e: AnimationEvent) {
 document.addEventListener("animationend", removeOnloadAnimation);
 document.addEventListener("animationcancel", removeOnloadAnimation);
 
+let localDay = new Date().toDateString();
+let midnightTimer: number;
+function syncLocalDay() {
+  window.clearTimeout(midnightTimer);
+  if (document.hidden) return;
+
+  const now = new Date();
+  const today = now.toDateString();
+  if (today !== localDay) {
+    localDay = today;
+    // 只通知当前文档中的实例，避免常驻计时器持有 Swup 已移除的页面。
+    document.querySelectorAll("[data-refresh-day]").forEach((node) => {
+      node.dispatchEvent(new Event("ethereal:day-change"));
+    });
+  }
+
+  const midnight = new Date(now);
+  midnight.setHours(24, 0, 0, 0);
+  midnightTimer = window.setTimeout(
+    syncLocalDay,
+    midnight.getTime() - now.getTime(),
+  );
+}
+
+syncLocalDay();
+document.addEventListener("visibilitychange", syncLocalDay);
+window.addEventListener("pageshow", syncLocalDay);
+window.addEventListener("focus", syncLocalDay);
+
 function showBanner() {
   const revealBanners = (window as any).__etherealRevealBanners;
   if (typeof revealBanners === "function") {
@@ -725,6 +754,7 @@ function setupSwup() {
     updateTocBtnVisibility();
   });
   window.swup.hooks.on("page:view", () => {
+    syncLocalDay();
     syncHomeClass();
     syncBannerOverlay();
     void initContentLightbox();

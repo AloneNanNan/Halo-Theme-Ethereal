@@ -566,6 +566,15 @@ const style = Astro.props.style;
       el.textContent = String(days);
     }
 
+    var statsCard = widgetRoot.querySelector('[data-id="site-stats"]');
+    if (statsCard && !statsCard.hasAttribute("data-refresh-day")) {
+      statsCard.dataset.refreshDay = "";
+      statsCard.addEventListener("ethereal:day-change", function () {
+        if (window.__siteStatsCache) applyStatsToDOM(window.__siteStatsCache);
+        updateRunningDays();
+      });
+    }
+
     function refreshSiteStats() {
       var wordsEl = widgetRoot.querySelector("#site-stats-total-words");
       var activityEl = widgetRoot.querySelector("#site-stats-last-activity");
