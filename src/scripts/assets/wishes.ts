@@ -388,6 +388,12 @@ import { toast } from "../../utils/toast";
     });
   }
 
+  function localDayNumber(date) {
+    return (
+      Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86400000
+    );
+  }
+
   function initDaysCounter() {
     var badge = el.daysBadge;
     if (!badge) return;
@@ -395,9 +401,12 @@ import { toast } from "../../utils/toast";
     var nameA = badge.getAttribute("data-name-a") || "";
     var nameB = badge.getAttribute("data-name-b") || "";
     if (!dateStr) return;
-    var start = new Date(dateStr);
+    var value = dateStr.trim();
+    var start = new Date(
+      /^\d{4}-\d{2}-\d{2}$/.test(value) ? value + "T00:00:00" : value,
+    );
     if (isNaN(start.getTime())) return;
-    var days = Math.floor((Date.now() - start.getTime()) / 86400000);
+    var days = localDayNumber(new Date()) - localDayNumber(start);
     var content = el.daysContent;
     if (!content) return;
     function esc(s) {
