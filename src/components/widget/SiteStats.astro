@@ -534,11 +534,16 @@ const style = Astro.props.style;
       if (!el) return;
       var startDate = el.getAttribute("data-start-date");
       if (!startDate) return;
-      var now = new Date();
-      var start = new Date(startDate);
+      var start = new Date(
+        /^\d{4}-\d{2}-\d{2}$/.test(startDate)
+          ? startDate + "T00:00:00"
+          : startDate,
+      );
       if (isNaN(start.getTime())) return;
-      var diffMs = Math.abs(now.getTime() - start.getTime());
-      var days = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
+      var days = Math.max(
+        0,
+        localDayNumber(new Date()) - localDayNumber(start) + 1,
+      );
       el.textContent = String(days);
     }
 
