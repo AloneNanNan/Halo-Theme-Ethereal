@@ -228,6 +228,8 @@ const recommendWith = recommendAssignments.join(",\n");
               <button
                 id="post-share-btn"
                 th:if="${theme.config?.post?.actionBar?.share != false}"
+                th:data-author="${post.owner?.displayName}"
+                th:data-publish-date="${#dates.format(post.spec.publishTime, 'yyyy-MM-dd')}"
                 data-qr-src={`${basePath}/assets/qrcode.bundle.js?v=${ASSET_VERSION}`}
                 type="button"
                 class="btn-regular group flex h-11 w-fit items-center justify-center rounded-xl px-4 text-sm font-bold active:scale-95"
