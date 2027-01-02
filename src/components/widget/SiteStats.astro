@@ -330,7 +330,7 @@ const style = Astro.props.style;
       window.__siteStatsCache = null;
     }
 
-    var STORAGE_KEY = "site_stats_v3";
+    var STORAGE_KEY = "ethereal:site-stats:v3";
     var STATS_CACHE_TTL = 24 * 60 * 60 * 1000;
 
     function getCachedStats() {
@@ -380,7 +380,7 @@ const style = Astro.props.style;
       var skipWordCount = serverHasWords || !wordsEl0;
 
       function cacheUsable(stats) {
-        return !(!serverHasWords && stats.totalWords === null);
+        return skipWordCount || stats.totalWords !== null;
       }
 
       if (window.__siteStatsCache) {
@@ -403,8 +403,14 @@ const style = Astro.props.style;
         } catch (e) {}
       }
 
+      // 多个侧栏实例共用同一轮请求，完成后各自更新所属组件。
+      if (window.__siteStatsListeners) {
+        window.__siteStatsListeners.push(applyStatsToDOM);
+        return;
+      }
+      window.__siteStatsListeners = [applyStatsToDOM];
       var allPosts = [];
-      var page = 0;
+      var page = 1;
       var size = 50;
 
       function fetchPage() {
@@ -417,14 +423,11 @@ const style = Astro.props.style;
         )
           .then(function (res) {
             if (!res.ok) {
-              console.warn("[SiteStats] List API error:", res.status);
-              processPosts(allPosts);
-              return;
+              throw new Error("HTTP " + res.status);
             }
             return res.json();
           })
           .then(function (data) {
-            if (!data) return;
             var items = data.items || [];
             allPosts = allPosts.concat(items);
             if (!data.last && page < 10) {
@@ -436,28 +439,39 @@ const style = Astro.props.style;
           })
           .catch(function (e) {
             console.warn("[SiteStats] Fetch failed:", e);
-            processPosts(allPosts);
+            window.__siteStatsListeners = null;
           });
       }
 
       function processPosts(posts) {
-        if (posts.length === 0) return;
+        if (posts.length === 0) {
+          window.__siteStatsListeners = null;
+          return;
+        }
 
         var latestDate = null;
         var totalWords = 0;
         var pending = posts.length;
+        var incomplete = false;
         var CONCURRENCY = 6;
         var queue = posts.slice();
         var running = 0;
 
         function finish() {
           // 缓存原始时间而非文案：文案随语言与当天日期变化，显示时再格式化。
-          window.__siteStatsCache = {
+          var stats = {
             totalWords: skipWordCount ? null : totalWords,
             latestDate: latestDate,
           };
-          setCachedStats(window.__siteStatsCache);
-          applyStatsToDOM(window.__siteStatsCache);
+          if (!incomplete) {
+            window.__siteStatsCache = stats;
+            setCachedStats(stats);
+          }
+          var listeners = window.__siteStatsListeners;
+          window.__siteStatsListeners = null;
+          listeners.forEach(function (apply) {
+            apply(stats);
+          });
         }
 
         function next() {
@@ -482,6 +496,7 @@ const style = Astro.props.style;
 
             var name = post.metadata && post.metadata.name;
             if (!name) {
+              incomplete = true;
               running--;
               pending--;
               if (pending === 0) finish();
@@ -509,6 +524,7 @@ const style = Astro.props.style;
                   else next();
                 })
                 .catch(function (e) {
+                  incomplete = true;
                   console.warn(
                     "[SiteStats] 文章字数获取失败:",
                     postName,
@@ -549,12 +565,6 @@ const style = Astro.props.style;
         updateSiteStats();
       }
       updateRunningDays();
-    }
-
-    if (document.readyState === "loading") {
-      document.addEventListener("DOMContentLoaded", refreshSiteStats);
-    } else {
-      refreshSiteStats();
     }
 
     refreshSiteStats();
