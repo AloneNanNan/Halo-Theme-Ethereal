@@ -419,7 +419,7 @@ const style = Astro.props.style;
             page +
             "&size=" +
             size +
-            "&sort=metadata.creationTimestamp,desc",
+            "&sort=spec.publishTime,desc",
         )
           .then(function (res) {
             if (!res.ok) {
@@ -482,7 +482,10 @@ const style = Astro.props.style;
             var pub =
               (post.spec && post.spec.publishTime) ||
               (post.metadata && post.metadata.creationTimestamp);
-            if (pub && (!latestDate || pub > latestDate)) {
+            if (
+              pub &&
+              (!latestDate || Date.parse(pub) > Date.parse(latestDate))
+            ) {
               latestDate = pub;
             }
 
